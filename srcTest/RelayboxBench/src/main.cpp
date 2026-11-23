@@ -60,6 +60,7 @@ static void help() {
     "s            Serial3-Schleifentest (Bruecke D14<->D15 an J3, 5 V an E5V noetig)\n"
     "sm           Serial3 10 s mithoeren (Hex)\n"
     "c l          CAN Loopback (intern, ohne Bus)\n"
+    "c s          CAN Silent-Loopback (Controller ganz vom Bus getrennt)\n"
     "c n          CAN 10 Frames senden, Fehlerzaehler anzeigen\n"
     "c r          CAN 10 s mithoeren\n"
     "c b <250|500> CAN-Bitrate in kbit/s (Standard 250)\n"
@@ -198,7 +199,14 @@ static bool canStart(uint32_t mode) {
   f.FilterActivation = ENABLE;
   f.SlaveStartFilterBank = 14;
   HAL_CAN_ConfigFilter(&hcan, &f);
-  if (HAL_CAN_Start(&hcan) != HAL_OK) { Serial.println("CAN Start fehlgeschlagen"); return false; }
+  if (HAL_CAN_Start(&hcan) != HAL_OK) {
+    Serial.print("CAN Start fehlgeschlagen: MSR=0x"); Serial.print(CAN1->MSR, HEX);
+    Serial.print(" (INAK=bit0, RX=bit11) ESR=0x"); Serial.print(CAN1->ESR, HEX);
+    Serial.print(" ErrorCode=0x"); Serial.print(hcan.ErrorCode, HEX);
+    Serial.print(" PA11="); Serial.println(digitalReadFast(PA_11));
+    HAL_CAN_DeInit(&hcan);
+    return false;
+  }
   canUp = true;
   Serial.print("CAN "); Serial.print(canKbit); Serial.print(" kbit/s, PCLK1 "); Serial.print(pclk / 1000000UL);
   Serial.print(" MHz, Prescaler "); Serial.println(presc);
@@ -281,6 +289,15 @@ static void handle(String cmd) {
   else if (a == "s") serialLoopback();
   else if (a == "sm") serialMonitor();
   else if (a == "c" && b == "l") canLoopback();
+  else if (a == "c" && b == "p") {
+    // Plain GPIO: drive PA12 (-> CTX) and read PA11 (<- CRX), bypassing the CAN peripheral.
+    if (canUp) { HAL_CAN_Stop(&hcan); HAL_CAN_DeInit(&hcan); canUp = false; }
+    pinMode(PA12, OUTPUT); digitalWrite(PA12, c == "0" ? LOW : HIGH); pinMode(PA11, INPUT);
+    delay(5);
+    Serial.print("PA12 (CTX) = "); Serial.print(c == "0" ? "LOW" : "HIGH");
+    Serial.print("  ->  PA11 (CRX) = "); Serial.println(digitalRead(PA11) ? "HIGH (rezessiv)" : "LOW (dominant)");
+  }
+  else if (a == "c" && b == "s") { if (canStart(CAN_MODE_SILENT_LOOPBACK)) { for (uint8_t i = 0; i < 5; i++) canSend(0x123, i); canDump(200); canStatus(); } }
   else if (a == "c" && b == "n") canNormalSend();
   else if (a == "c" && b == "r") { if (canStart(CAN_MODE_NORMAL)) canDump(10000); }
   else if (a == "c" && b == "b") { uint32_t k = c.toInt(); if (k == 250 || k == 500) { canKbit = k; Serial.print("CAN-Bitrate "); Serial.println(k); } else Serial.println("c b <250|500>"); }

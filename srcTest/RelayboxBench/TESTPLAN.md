@@ -96,6 +96,8 @@ Ergebnisse je Test in die Tabelle in Abschnitt 6 eintragen.
 | 7b | Wärme ULN (optional) | wie 7, alle an 5 min | `r all 1`, danach `a` | Chiptemperatur notieren; To-Do: > 50 °C → vierter Chip | Temperatur notiert |
 | 8 | CAN intern | USB | `c l` | 5 Frames empfangen, TEC=0 | 5/5 |
 | 8b | CAN Modul senden | USB, kein zweiter Knoten | `c n` | LEC=3 (ACK fehlt), TEC steigt → Modul sendet | LEC=3 |
+| 8p | CAN-Pins ohne CAN-Controller | USB | `c p 1`, `c p 0` | PA12 als GPIO HIGH/LOW, PA11 folgt (über Transceiver oder Brücke) | PA11 folgt PA12 |
+| 8d | CAN mit Gegenstelle | Uno + SparkFun-Shield (`srcTest/CanPartnerUno/`, COM6), CANH/CANL verbunden | `c n`, `c r` | Uno zeigt 10 × id 0x123; Nucleo TEC=0, LEC=0; `c r` zeigt id 0x321 jede Sekunde | beide Richtungen |
 | 8c | CAN Pegel | stromlos: Widerstand CAN-H ↔ CAN-L; eingeschaltet: Spannung je Leitung gegen GND | – | ≈ 120 Ω (R2 auf dem Modul); Ruhepegel je ca. 2–2,5 V (Hypothese) | notiert |
 
 Wenn etwas nicht stimmt: messen, nicht raten. Typische Ursachen stehen in der Karte der jeweiligen Schaltung im Viewer.
@@ -108,13 +110,13 @@ Ursache nur nennen, wenn gemessen; sonst als Hypothese kennzeichnen.
 | 0 | ✓ 2026-11-21 | stromlose Durchgangsprüfung Abschnitt 3.1 alles wie erwartet | |
 | 1 | ✓ 2026-11-21 | Befehlsliste kommt (COM10) | Vorsicht: erst F091RC angesteckt, Laufwerkname `NOD_F446RE` vor dem Flashen prüfen |
 | 2 | ✓ 2026-11-21 | WB/ZS/D47 offen HIGH, gegen GND LOW | erst nach Drehen von D5–D7 |
-| 3 | offen | K15 offen 0,02 V ✓; BAT offen 3,16 V ✗ | D3 noch verdreht; R12/R14 = ? Ω |
-| 3b | | | |
+| 3 | ✓ 2026-11-23 | K15 offen 0,02 V ✓; BAT offen 3,16 V ✗ (2026-11-21); 2026-11-22 nach Drehen der letzten beiden Dioden: K15 offen 0,03 V, BAT offen 0,04 V ✓, TANK offen 3,30 V → „offen“ ✓, TANK gegen GND 0,002 V ✓ (erster Versuch 3,3 V, vermutlich Steckkontakt); Digitaleingänge erneut gegen GND ✓; K15 mit Nucleo-5V: Pin 0,82 V → 4,92 V (Faktor 6) | Faktor 6 passt zu R14 = 2 kΩ (Folgerung); 5-V-Ist-Wert per Multimeter fehlt; erster Versuch mit 5 V: Board hing, nach USB neu ok (Ursache offen); BAT mit Spannung fehlt. **2026-11-23 (gilt, ersetzt 5-V-Wert von 11-22):** +5V (CN7-18) per Multimeter 4,64 V (USB). Brücke +5V → J6 Pin 3: K15 Pin 0,426 V → Faktor 10,9 ≈ 11 → R14 = 1 kΩ (User: versehentlich 1 kΩ eingelötet), mit Faktor 11 = 4,69 V (+1 %) ✓. Brücke → J6 Pin 2: BAT Pin 0,770–0,774 V → 4,62–4,64 V (Faktor 6, R12 = 2 kΩ per Ohmmeter, User) ✓. Leerlauf vorher einmal 3,30 V an K15/BAT/TANK, nach Neu-Aufstecken des Nucleo weg (Hypothese: Wackler CN7). E5V bei USB-Betrieb offen (1,83 V / 0,3 V gemessen = bedeutungslos) | Firmware braucht getrennte Faktoren K15 = 11, BAT = 6, solange R14 = 1 kΩ bleibt; 12-V-Prüfung oberes Ende optional |
+| 3b | ✓ 2026-11-23 | offen → „offen“ (3,30 V); 100 Ω: Pin 0,300–0,301 V → 100 Ω; 2 × 100 Ω: 0,550–0,562 V → 200–205 Ω; 10 Ω: 0,035–0,037 V → 11 Ω | Anzeige bei 200 Ω wandert leicht nach oben (Hypothese: Steckkontakt); bei 10 Ω +1 Ω absolut (Übergangswiderstand/ADC-Stufe, Hypothese), unkritisch |
 | 4 | | | |
 | 5 | | | |
 | 6 | | U_DS = | Last: |
 | 7 | | Kanal → Sockel: | |
-| 8 | | | |
+| 8 | ✗ 2026-11-23 | `c l` und `c s`: „CAN Start fehlgeschlagen“, MSR=0x9 (INAK bleibt 1, RX-Bit 11 = 0), ErrorCode 0x20000 (Timeout), PA11 = LOW. Uno-Shield abgezogen: unverändert. Am Modul: 3V3 = 3,3 V, CRX 0,1 V, CTX 0 V. Nach Nachlöten von 2 Lötstellen (User) unverändert. GPIO-Test `c p 1`/`c p 0` (PA12 fest HIGH/LOW): PA11 bleibt LOW | bxCAN verlässt Init nur bei RX = HIGH, auch im Loopback (beobachtet). Fehler liegt in der Hardware zwischen PA12 → CTX bzw. CRX → PA11 (Folgerung aus `c p`). Nächstes Mal ohne Multimeter eingrenzen: (1) Brücke CN10-12 ↔ CN10-14 direkt, `c p` → Nucleo-Pins; (2) K16/K17 an CN10, Modul ab, CTX- und CRX-Kabelende verbinden → Kabel; (3) Modul wieder dran. Gegenstelle für 8d: Uno + SparkFun CAN-BUS-Shield (MCP2515, kein 120 Ω am Shield, Anschluss an Stiftleiste CANH/CANL), Firmware `srcTest/CanPartnerUno/` gebaut, **noch nicht geflasht** (überschreibt den Sketch auf dem Uno, OK des Users fehlt) |
 
 ## 7. Danach dokumentieren
 
