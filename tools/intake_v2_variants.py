@@ -5,6 +5,7 @@ usage: intake_v2_variants.py <fdm|fdm_kurz|fdm_opt|fdm_power|fdm_modular|sls|sls
 --step (fdm_modular only): additionally build the part as BREP with build123d and export STEP
 run long jobs via run_watchdog.sh, e.g. run_watchdog.sh 900 300 out/log.txt -- python intake_v2_variants.py fdm_modular out --step
 --test-runners (fdm_modular only): additionally export fit-test pieces of the outer runners 1 and 6
+--joint-coupons (fdm_modular only): additionally export fit coupons of the half joint (B tongue, A groove 0.10/0.15/0.20)
 (normal: ~2.5 min mesh only, ~6 min with --step; OCC booleans can hang on near-coincident surfaces)
 """
 import sys, os, json, math, tempfile
@@ -19,6 +20,7 @@ from build123d import (import_step, export_stl, export_step, Plane, Keep, Pos, B
 MODE, OUT = sys.argv[1], sys.argv[2]
 STEP = "--step" in sys.argv[3:]
 TEST_RUNNERS = "--test-runners" in sys.argv[3:]
+JOINT_COUPONS = "--joint-coupons" in sys.argv[3:]
 os.makedirs(OUT, exist_ok=True)
 CFG = {
     "sls": dict(wall=4.0, spigot_od=41.0, cone=4.0, tag="SLS", eyes=True),
@@ -242,7 +244,10 @@ TAB = dict(w=24.0, zc=120.0, hole=6.6, fillet=20.0)  # hole at z 120 (12 mm beyo
 # A vertical (z-inserted) joint cannot share clamping both ways: only the half put on last could press the other.
 # Tongue on half B, groove in half A (A has the thicker web: port-collar pocket at x -86.3, B already at -106.3).
 # Groove closed at the bolt end (y -2.7) = stop that aligns the halves in y, open at the flange edge y +30.2.
-DT = dict(depth=4.0, n0=8.0, n1=16.3, chamfer=2.0, y0=-2.5, y1=30.0, clr=0.2)  # A floor 2.8 mm at the root, 4.8 under the flat
+# Codex review 2026-11-25: roof of A over the groove tip was only 2.2 mm (hook load across the layers) -> tongue top
+# 1 mm lower (roof 3.2 mm); chamfer bore only 0.08 mm after the flat -> extra clearance on the chamfer (clr_ch).
+# Play is inherent in the printing clearance -> fit coupons with several clearances (--joint-coupons).
+DT = dict(depth=4.0, n0=8.0, n1=15.3, chamfer=2.0, y0=-2.5, y1=30.0, clr=0.2, clr_ch=0.4)  # A floor 2.8 mm at the root, 4.8 under the flat
 
 
 def dovetail_pts(grow, xback):
@@ -255,12 +260,13 @@ def dovetail_pts(grow, xback):
     if not grow:
         return pts
     n = len(pts)
+    gk = [grow + d["clr_ch"] - d["clr"]] + [grow] * (n - 1)   # edge 0 = root chamfer gets the extra clearance
     lines = []
     for k in range(n):                       # offset every edge outward (CCW polygon -> outward normal = (dy, -dx))
         (x0, z0), (x1, z1) = pts[k], pts[(k + 1) % n]
         L = math.hypot(x1 - x0, z1 - z0)
         nx, nz = (z1 - z0) / L, -(x1 - x0) / L
-        lines.append(((x0 + nx * grow, z0 + nz * grow), (x1 - x0, z1 - z0)))
+        lines.append(((x0 + nx * gk[k], z0 + nz * gk[k]), (x1 - x0, z1 - z0)))
     out = []
     for k in range(n):                       # vertex k = intersection of offset edges k-1 and k
         (p, u), (q, v) = lines[k - 1], lines[k]
@@ -429,6 +435,17 @@ if MODE in ("sls", "fdm", "fdm_kurz", "fdm_opt", "fdm_power", "sls_power", "fdm_
         a = (part - groove).trim_by_plane((1, 0, 0), G.SPLIT_X)
         b += tongue
         info["dovetail"] = dict(DT, tongue_mm3=round(tongue.volume(), 1))
+        if JOINT_COUPONS:
+            # fit coupons: flange web around the joint only (z 5-23), A with several groove clearances, one B tongue;
+            # x limits stay clear of the port-collar pockets (A -86.3, B -106.3), y from -5 (bolt counterbore ends -5.3)
+            web = mf.Manifold.cube((1000, 1000, 18.0)).translate((-500, -500, 5.0))
+            boxA = mf.Manifold.cube((11.0, 35.4, 30.0)).translate((G.SPLIT_X, -5.0, 0.0)) ^ web
+            boxB = mf.Manifold.cube((8.0, 35.4, 30.0)).translate((G.SPLIT_X - 8.0, -5.0, 0.0)) ^ web
+            info["coupon_B"] = save((part.trim_by_plane((-1, 0, 0), -G.SPLIT_X) ^ boxB) + tongue,
+                                    f"{OUT}/Ansaugung_v2_Probe_Verbindung_B_Zunge.stl")
+            for c in (0.10, 0.15, 0.20):
+                g = dovetail(c, 1.0, DT["y0"] - c, DT["y1"] + 2.0)
+                info[f"coupon_A_{c:.2f}"] = save((part - g) ^ boxA, f"{OUT}/Ansaugung_v2_Probe_Verbindung_A_Nut_Spiel{c:.2f}.stl")
     info["A"] = save(a, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Haelfte_A_x-plus.stl")
     info["B"] = save(b, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Haelfte_B_x-minus.stl")
 else:
