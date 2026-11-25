@@ -1,8 +1,8 @@
 # Lochraster-Steckplatinen für die Nucleo-F446RE (Relaisbox und Front-Controller)
 
 Anleitung und Regeln aus der Session 2026-11-19/20 (Relaisbox-Controller, linke Seite CN7).
-Zweck: Der Front-Controller (`left.py`, `right.py`, Viewer `viewer/nucleo-front.html`) soll in einer neuen Session
-genauso umgebaut werden. Alles hier ist **Vorschlag Claude**, außer was als **Festgelegt (User, Datum)** markiert ist.
+Der Front-Controller (`left.py`, `right.py`, Viewer `viewer/nucleo-front.html`) ist seit 2026-11-25 nach diesen Regeln umgebaut
+(Lager-Platinen, Kabel eingelötet, keine Drahtbrücke; Notch `'T'` = DIP stehend mit Kerbe oben, SIP senkrecht wird im Viewer gezeichnet). Alles hier ist **Vorschlag Claude**, außer was als **Festgelegt (User, Datum)** markiert ist.
 
 ## 1. Rahmenbedingungen (vom User)
 
@@ -34,7 +34,7 @@ genauso umgebaut werden. Alles hier ist **Vorschlag Claude**, außer was als **F
 | Datei | Inhalt |
 |---|---|
 | `router.py` | Labyrinth-Router: verbindet die Anschlüsse jedes Netzes mit Lötbahnen (orthogonal), notfalls mit Drahtbrücken (`jumpers`); 1 Netz je Loch. `Board(name, cols, rows, header)`, `part()`, `pad()`, `preroute()`, `take()`, `route()`, `check()`, `ascii()` |
-| `left.py`, `right.py`, `export.py` | Front-Controller (Stand 2026-11-18, noch auf den alten großen Maßen) |
+| `left.py`, `right.py`, `export.py` | Front-Controller auf Lager-Platinen (2026-11-25): links 4 × 6 cm (cols 13–26, rows 11–30, komplett unter dem Nucleo), rechts 6 × 8 cm (cols 29–50, rows 10–36, innen flach, außen stehend). `python3 export.py <datei.json>` → JSON als `const DATA = …;` in `viewer/nucleo-front.html` |
 | `heck_left.py` | Relaisbox CN7 auf 6 × 8 cm (Stand 2026-11-20) – **Vorlage für den Front-Umbau** |
 | `heck_export.py` | routet, prüft (`check`), schreibt JSON für den Viewer |
 

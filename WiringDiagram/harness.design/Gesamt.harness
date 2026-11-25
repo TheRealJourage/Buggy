@@ -556,7 +556,7 @@
         },
         {
           "id": "coVo_t",
-          "signal": "CAN-H (J7/1, SN65HVD230, PB9 TX / PB8 RX)"
+          "signal": "CAN-H (J7/1, SN65HVD230, PA12 TX / PA11 RX)"
         },
         {
           "id": "H7vsSz",
