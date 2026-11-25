@@ -38,7 +38,7 @@
   <span class="hint">Maus: drehen · Rad: zoomen · rechts: verschieben · über Teile fahren = Name</span>
 </div>
 <div id="info">
-  <h3>Stand 2026-11-11 · Vault Buggy/Relaisbox.md (Maßblatt)</h3>
+  <h3>Stand 2026-11-25 · Vault Buggy/Relaisbox.md (Maßblatt, Steuerseite)</h3>
   Geschweißte Wanne, außen <b>500 × 430 × 107</b> (115 mit Dichtung + Deckel, festgelegt 2026-11-11). Material: <b>Edelstahl</b> (festgelegt 2026-11-11), Alu nur zum Vergleich.
   <table>
     <tr><td>Flansch oben</td><td>25 mm nach innen, umlaufend, dicht verschweißt; Schrauben 9 mm, Dichtung 19 mm von der Außenkante</td></tr>
@@ -49,6 +49,7 @@
     <tr><td>Verschraubung</td><td><span id="nScrews"></span> × M5 Edelstahl in Einnietmuttern, Löcher im Deckel Ø 7</td></tr>
     <tr><td>Dichtung</td><td>EPDM-Moosgummi ca. 10 × 3, innen neben den Schrauben</td></tr>
     <tr><td>Gewicht Wanne</td><td id="weight"></td></tr>
+    <tr><td>Steuerseite innen</td><td>ca. 497 × 188, Höhe ca. 104 unter dem Flansch; Grundplatte 440 × 160; von hinten: Speeduino · Nucleo + ULN · Kleinrelais/Dioden · ZL180 + 5 V (Vorschlag Claude, Speeduino hinten = Plan User)</td></tr>
   </table>
   <span class="warn">Vorschlag Claude, Maße der Teile innen und Lage von Balken, Kabelverschraubungen und Laschen sind Platzhalter.
   Keine Schraube unter den Sitzquerbalken (rot).</span>
@@ -161,6 +162,8 @@ function buildShell(key) {
   // pressure equalisation + cable glands on front wall
   const glands = [['Kabelverschraubung Lastseite (Platzhalter, Größe nach Kabelbündel)', 110, 13], ['Kabelverschraubung Lastseite', 160, 13], ['Kabelverschraubung dicke Zuleitung Kl. 30 (Platzhalter)', 60, 16], ['Kabelverschraubung Steuerseite / CAN', -80, 10], ['Kabelverschraubung Steuerseite', -150, 10]];
   for (const [n, y, r] of glands) { const m = cyl(n, r, 18, L / 2, y, 50, 0x303030, shell); m.rotation.set(0, Math.PI / 2, 0); m.position.set(L / 2 + 9, y, 55); m.userData.shell = true; }
+  const sg = cyl('Kabelverschraubung Speeduino → Motor, Stirnwand hinten (Vorschlag, Speeduino liegt hinten)', 12, 18, 0, 0, 0, 0x303030, shell);
+  sg.rotation.set(0, Math.PI / 2, 0); sg.position.set(-L / 2 - 9, -90, 55); sg.userData.shell = true;
   const dv = cyl('Druckausgleichselement M12 (Membran, gegen Kondenswasser) – Vorschlag', 8, 12, 0, 0, 0, 0xffffff, shell);
   dv.rotation.set(0, Math.PI / 2, 0); dv.position.set(-L / 2 - 6, -150, 80); dv.userData.shell = true;
   box('Warnblinkschalter an der Relaisbox (festgelegt 2026-10-23) – Lage offen', 25, 18, 25, 60, -W / 2 - 9, 50, 0xe0c000, { parent: shell });
@@ -213,13 +216,24 @@ for (let i = 0; i < 2; i++)
   I('Sicherungsbox (2 Stück mittig, je ca. 10 Plätze; Maße aus Foto geschätzt)', 120, 35, 40, stripX0 + 80 + i * 140, yLoad, floor, 0x2f6fbf);
 I('12-V-Verteilerschiene am Trägerende, ca. 20 Abgänge (Foto 2026-10-30; welches Ende im Auto offen)', 130, 50, 30, stripX1 + 75, yLoad, floor, 0xb05030, { metal: true });
 I('Steuerleitungs-Stecker (baut der User neu)', 25, 20, 25, stripX1 + 25, yLoad + CARRIER_W / 2 + 15, floor, 0x222222);
-I('Relaisbox-Controller (Typ offen, Platzhalter)', 100, 80, 25, -150, yCtrl + 35, floor, 0x2e7d4f);
-I('Speeduino (laut Kabelbaum-Übersicht in der Box; Platz offen, Maße nicht gemessen)', 150, 110, 30, 20, yCtrl + 20, floor, 0x1f5f3f);
-for (let i = 0; i < 2; i++) I('EPB-Endstufe BTS7960 (Vorschlag Claude, Platzhalter)', 50, 50, 30, -170 + i * 65, yCtrl - 55, floor, 0x8a6a2a);
-I('Lüfter-PWM-Stufe (Platzhalter)', 50, 40, 25, -20, yCtrl - 65, floor, 0x8a5fbf);
-I('Bremslicht-Dioden-ODER (2 × 1N5819)', 40, 30, 15, 50, yCtrl - 65, floor, 0xbf5f8a);
-I('200-A-Relais ZL180 (45 × 45 × 45, Teile-Bestand) – Lage offen', 45, 45, 45, 180, yCtrl + 40, floor, 0x777777);
-I('Kleiner 5-V-Wandler 2 A (Lage offen)', 50, 40, 20, 180, yCtrl - 50, floor, 0x666688);
+// control side layout (Vorschlag Claude 2026-11-25; Speeduino towards the rear = Plan User 2026-11-25)
+// channel: y -25 (angle wall) .. -213.5 (side wall), clear height ~104 under flange/web
+const UNDER = H - 2 * 1.5;                 // floor top -> flange underside, Edelstahl 1.5
+const PLATE_T = 4, PZ = floor + PLATE_T;
+const fromRear = p => REAR + p;
+const free = h => `oben frei ca. ${Math.round(UNDER - PLATE_T - h)} mm bis Unterkante Flansch`;
+const C = (name, sx, sy, h, p, y, color) => I(`${name} · ${free(h)}`, sx, sy, h, fromRear(p), y, PZ, color);
+I('Grundplatte Steuerseite 440 × 160 × 4, Kunststoff (PP/HPL, keine Alu am Edelstahl), herausnehmbar, passt durch die Öffnung 450 × 165; gehalten von 4 Schweißbolzen M5 am Boden (muss vor dem Schweißen zum Kollegen) – Vorschlag Claude',
+  440, 160, PLATE_T, fromRear(250), -119, floor, 0xd8d8c8);
+C('Speeduino v0.4 auf Mega, Richtung Heck (Plan User 2026-11-25); Maße nicht gemessen, Platzhalter 150 × 110 × 45; USB zeigt nach vorn in den Bereich zwischen den Balken (TunerStudio umstecken)', 150, 110, 45, 110, -140, 0x1f5f3f);
+C('Nucleo-F446RE mit CN7-/CN10-Platine (Nucleo 70 × 82,5 laut UM1724; Stapel ca. 110 × 85 geschätzt), 20 mm Abstand für die Kabel nach unten; zwischen den Balken = Flashen per USB erreichbar', 110, 85, 50, 255, -150, 0x2e7d4f);
+C('ULN2003-Treiberplatine 65 × 30 (gebaut 2026-11-07) am mittleren Wandausschnitt → kurze Bündel zum Relaisträger; hier NTC für die Chip-Temperatur (PC2/PC3, Vorschlag)', 65, 30, 20, 248, -60, 0x8a5fbf);
+C('Kleinrelais-Platine: Parkmodus-Selbsthaltung + Servolenkung X1/7 (Vorschlag, Maße geschätzt)', 60, 40, 20, 355, -150, 0x6a6a3a);
+C('Bremslicht-Dioden-ODER (festgelegt 2026-10-24), Klemmleiste', 40, 30, 15, 355, -60, 0xbf5f8a);
+C('200-A-Relais ZL180 (45 × 45 × 45, Teile-Bestand) vorn an der Kl.-30-Einführung, Spule 4,8 W = größte Wärmequelle der Steuerseite; Wärmeleitpad zum Boden (Vorschlag)', 45, 45, 45, 440, -160, 0x777777);
+C('Kleiner 5-V-Wandler XW1224 2 A (Maße nicht gemessen, Platzhalter)', 50, 40, 20, 440, -75, 0x666688);
+cyl('Zentraler Massepunkt (festgelegt 2026-11-06), Bolzen am vorderen Wandausschnitt → von beiden Seiten erreichbar (Lage Vorschlag)', 6, 25, fromRear(400), -45, PZ, 0xc08040, inside);
+box('Platz freigehalten: Umluftlüfter 40 mm (nur falls die Messung > 50 °C am ULN zeigt; Frischluft nein = Dichtheit)', 40, 12, 40, fromRear(180), -45, PZ, 0x5fa0c0, { parent: inside, opacity: .35 });
 
 // controls
 let mode = 'closed';
