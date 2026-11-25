@@ -49,7 +49,7 @@
     <tr><td>Verschraubung</td><td><span id="nScrews"></span> × M5 Edelstahl in Einnietmuttern, Löcher im Deckel Ø 7</td></tr>
     <tr><td>Dichtung</td><td>EPDM-Moosgummi ca. 10 × 3, innen neben den Schrauben</td></tr>
     <tr><td>Gewicht Wanne</td><td id="weight"></td></tr>
-    <tr><td>Steuerseite innen</td><td>ca. 497 × 188, Höhe ca. 104 unter dem Flansch; Druckplatte 2-teilig (PETG) füllt den Kanal; von hinten: Speeduino · ULN | Nucleo · Kleinrelais/Dioden/Masse · ZL180 + 5 V frei (Vorschlag Claude, Speeduino hinten = Plan User). Teile überfahren = Befestigung + freie Höhe</td></tr>
+    <tr><td>Steuerseite innen</td><td>ca. 497 × 188, Höhe ca. 104 unter dem Flansch; 4 PETG-Wannen füllen den Kanal, 8 mm Luftspalt darunter, Umwälzlüfter vorn (Kreislauf: oben nach hinten, unten nach vorn); von hinten: Speeduino · Nucleo + ULN · Kleinrelais/Dioden/Masse · Universal (ZL180/5 V/Erweiterung). Teile überfahren = Befestigung + Luftweg</td></tr>
   </table>
   <span class="warn">Vorschlag Claude, Maße der Teile innen und Lage von Balken, Kabelverschraubungen und Laschen sind Platzhalter.
   Keine Schraube unter den Sitzquerbalken (rot).</span>
@@ -217,29 +217,29 @@ for (let i = 0; i < 2; i++)
   I('Sicherungsbox (2 Stück mittig, je ca. 10 Plätze; Maße aus Foto geschätzt)', 120, 35, 40, stripX0 + 80 + i * 140, yLoad, floor, 0x2f6fbf);
 I('12-V-Verteilerschiene am Trägerende, ca. 20 Abgänge (Foto 2026-10-30; welches Ende im Auto offen)', 130, 50, 30, stripX1 + 75, yLoad, floor, 0xb05030, { metal: true });
 I('Steuerleitungs-Stecker (baut der User neu)', 25, 20, 25, stripX1 + 25, yLoad + CARRIER_W / 2 + 15, floor, 0x222222);
-// control side: printed filler plate + part envelopes from tools/relaisbox_inner.py (Vorschlag Claude 2026-11-25;
-// Speeduino towards the rear = Plan User 2026-11-25). Files + layout.json in downloads/relaisbox-innen/.
+// control side: printed PETG trays (Wannen) with an air gap, from tools/relaisbox_inner.py (Vorschlag Claude 2026-11-25;
+// trays fill the channel + air gap, no heat sinks = User 2026-11-25). Files + layout.json in downloads/relaisbox-innen/.
 const INNER = 'downloads/relaisbox-innen/';
 const PART_COLOR = { speeduino: 0x1f5f3f, nucleo: 0x2e7d4f, uln: 0x8a5fbf, kleinrelais: 0x6a6a3a, dioden: 0xbf5f8a, masse: 0xc08040 };
+const TRAY_COLOR = { S: 0xd9d2b8, N: 0xcfd8c0, K: 0xd8c8c8, U: 0xc8d0dc };
 const stl = new STLLoader();
-const addStl = (file, name, color, opts = {}) => stl.load(INNER + file, geo => {
+const addStl = (file, name, color, opacity) => stl.load(INNER + file, geo => {
   geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: .75, transparent: !!opts.opacity, opacity: opts.opacity ?? 1 }));
-  m.position.z = opts.z ?? 0;
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: .75, transparent: !!opacity, opacity: opacity ?? 1 }));
   m.userData.name = name;
   pickables.push(m);
   inside.add(m);
 });
 fetch(INNER + 'layout.json').then(r => r.json()).then(L => {
-  const lid = H + GASKET;
-  for (const k of ['A', 'B'])
-    addStl(`platte-${k}.stl`, `Druckplatte Segment ${k} (PETG, ${L.segments[k].size.join(' × ')} mm): füllt den Kanal mit ${L.clr} mm Luft je Seite, Schwalbenschwanz bei x = ${L.split}; Domen + Kabelbinderschlitze. STL/STEP: downloads/relaisbox-innen/platte-${k}.*`, k === 'A' ? 0xd9d2b8 : 0xcfd8c0, { z: L.floor });
-  for (const p of L.parts)
-    addStl(`huelle-${p.key}.stl`, `${p.name} · Befestigung: ${p.screw} auf ${p.standoff} mm Domen · Oberkante ${p.top} mm, frei bis Deckel ${(lid - p.top).toFixed(0)} mm${p.note ? ' · ' + p.note : ''}`, PART_COLOR[p.key] ?? 0x777777);
-  for (const f of L.free)
-    box(`Freifläche: ${f.name}`, f.x1 - f.x0, f.y1 - f.y0, 45, (f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, L.floor + L.plate, 0x5fa0c0, { parent: inside, opacity: .25 });
-  for (const [x, y] of L.studs)
-    cyl('Option: Bolzen M5, vom User eingeschweißt (2026-11-25); Platte dient als Bohr-/Anreißschablone', 2.5, 20, x, y, L.floor, 0xdddddd, inside);
+  for (const t of L.trays) {
+    addStl(`wanne-${t.key}.stl`, `${t.name} (Wanne ${t.key}, PETG, ${t.size.join(' × ')} mm): steht auf Kufen, ${L.gap} mm Luftspalt darunter; Bolzen M5 im Langloch bei x ${t.stud[0]} (Option, User schweißt). STL/STEP: downloads/relaisbox-innen/wanne-${t.key}.*`, TRAY_COLOR[t.key] ?? 0xcccccc);
+    for (const p of t.parts)
+      addStl(`huelle-${p.key}.stl`, `${p.name} · ${p.screw} · Domen ${p.standoff} mm · Oberkante ${p.top} mm, Luftweg bis Deckel ${(L.lid - p.top).toFixed(0)} mm${p.note ? ' · ' + p.note : ''}`, PART_COLOR[p.key] ?? 0x777777);
+    if (t.fan) {
+      addStl('huelle-luefter.stl', 'Umwälzlüfter 40 × 40 × 10, 12 V mit PWM (zu kaufen), bläst über die Elektronik nach hinten; Luft kommt unten durch den Spalt zurück', 0x3a6ea5);
+      addStl('schott.stl', 'Schott unter dem Flansch (eigenes Druckteil, vor Wanne U einsetzen): verhindert Kurzschluss der Luft am Lüfter vorbei', 0x9a9a9a);
+    }
+  }
 });
 // controls
 let mode = 'closed';

@@ -1,137 +1,149 @@
 {
  "floor": 1.5,
- "plate": 5.0,
- "clr": 1.5,
- "split": 0.0,
- "studs": [
-  [
-   -210.0,
-   -40.0
-  ],
-  [
-   -210.0,
-   -185.0
-  ],
-  [
-   232.0,
-   -40.0
-  ],
-  [
-   185.0,
-   -185.0
-  ]
+ "gap": 8.0,
+ "ft": 4.0,
+ "lid": 108.4,
+ "ty": [
+  -188.0,
+  -26.5
  ],
- "free": [
+ "trays": [
   {
-   "name": "ZL180 (45 x 45 x 45) - in der Box oder aussen: offen (User 2026-11-25)",
-   "x0": 195,
-   "x1": 245,
-   "y0": -205,
-   "y1": -140
-  },
-  {
-   "name": "Kleiner 5-V-Wandler XW1224 2 A (Masse nicht gemessen)",
-   "x0": 195,
-   "x1": 245,
-   "y0": -125,
-   "y1": -55
-  },
-  {
-   "name": "Platz Umluftluefter 40 mm (nur falls Messung > 50 C am ULN)",
-   "x0": -115,
-   "x1": -85,
-   "y0": -70,
-   "y1": -30
-  }
- ],
- "parts": [
-  {
-   "key": "speeduino",
-   "name": "Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)",
-   "screw": "6 x M3 x 10 Kunststoffschraube (Mega-Loecher D3.2, .brd)",
-   "note": "IDC J4 und USB-B an der Kante u-, zeigt zur Winkelwand (Kabel entlang der Wand, USB von oben erreichbar)",
-   "standoff": 6.0,
-   "x0": -235.0,
-   "x1": -135.0,
-   "y0": -162.07,
-   "y1": -54.16,
-   "top": 51.5
-  },
-  {
-   "key": "nucleo",
-   "name": "Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)",
-   "screw": "4 x M2 x 8 (Lochrasterbohrung ~D2 aus dem Scan)",
-   "note": "Kabel der CN7-Platine gehen nach unten -> 20 mm Abstand; ST-LINK/USB zeigt nach hinten in den freien Bereich",
-   "standoff": 20.0,
-   "x0": -20.0,
-   "x1": 110.2,
-   "y0": -183.0,
-   "y1": -82.5,
-   "top": 50.0
-  },
-  {
-   "key": "uln",
-   "name": "ULN2003-Treiberplatine 3 Chips (gebaut 2026-11-07, ca. 65 x 30 x 10; Loecher unbekannt)",
-   "screw": "2 Kabelbinder quer ueber die Platinenenden",
-   "note": "am mittleren Wandausschnitt (x=0): kurze Buendel A/B/C zum Relaistraeger",
-   "standoff": 3.0,
-   "x0": -82.5,
-   "x1": -17.5,
-   "y0": -60.0,
-   "y1": -30.0,
-   "top": 20.5
-  },
-  {
-   "key": "kleinrelais",
-   "name": "Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut; Flaeche 60 x 40 freigehalten)",
-   "screw": "4 x M3 (Lochraster mit D3-Loechern, Annahme)",
-   "note": "Vorschlag",
-   "standoff": 6.0,
-   "x0": 125.0,
-   "x1": 185.0,
-   "y0": -170.0,
-   "y1": -130.0,
-   "top": 32.5
-  },
-  {
-   "key": "dioden",
-   "name": "Bremslicht-Dioden-ODER (Klemmleiste, festgelegt 2026-10-24)",
-   "screw": "2 x M3",
-   "note": "Vorschlag",
-   "standoff": 4.0,
-   "x0": 133.0,
-   "x1": 177.0,
-   "y0": -69.0,
-   "y1": -51.0,
-   "top": 26.5
-  },
-  {
-   "key": "masse",
-   "name": "Zentraler Massepunkt (festgelegt 2026-11-06): Schiene/Bolzen auf 2 Domen, Ausfuehrung offen",
-   "screw": "2 x M4 Einschmelzmutter (Loch D4)",
-   "note": "am vorderen Wandausschnitt x=150, von beiden Seiten erreichbar",
-   "standoff": 8.0,
-   "x0": 122.0,
-   "x1": 178.0,
-   "y0": -42.0,
-   "y1": -30.0,
-   "top": 28.5
-  }
- ],
- "segments": {
-  "A": {
+   "key": "S",
+   "name": "Wanne Speeduino",
+   "x0": -247.5,
+   "x1": -125.5,
    "size": [
-    259.0,
-    185.5,
-    13.0
-   ]
+    122.0,
+    161.5,
+    24.0
+   ],
+   "stud": [
+    -180.5,
+    -176.0
+   ],
+   "fan": null,
+   "parts": [
+    {
+     "key": "speeduino",
+     "name": "Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)",
+     "screw": "6 x M3 x 10 Kunststoffschraube in die Mega-Loecher (D3.2); Shield hat keine eigenen Loecher",
+     "note": "IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar",
+     "standoff": 6.0,
+     "top": 58.5
+    }
+   ],
+   "free": []
   },
-  "B": {
+  {
+   "key": "N",
+   "name": "Wanne Nucleo + ULN",
+   "x0": -125.0,
+   "x1": 14.0,
    "size": [
-    247.0,
-    185.5,
-    25.0
+    139.0,
+    161.5,
+    32.0
+   ],
+   "stud": [
+    -55.5,
+    -176.0
+   ],
+   "fan": null,
+   "parts": [
+    {
+     "key": "nucleo",
+     "name": "Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)",
+     "screw": "4 x M2 x 8 in die Eckbohrungen der CN7-Platine (~D2, Scan)",
+     "note": "Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten",
+     "standoff": 20.0,
+     "top": 57.0
+    },
+    {
+     "key": "uln",
+     "name": "ULN2003-Treiberplatine (gebaut 2026-11-07, ca. 65 x 30 x 10, Loecher unbekannt)",
+     "screw": "Randfuehrung + 2 Kabelbinder",
+     "note": "am mittleren Wandausschnitt (x = 0): kurze Buendel A/B/C zum Relaistraeger; NTC hier",
+     "standoff": 3.0,
+     "top": 27.5
+    }
+   ],
+   "free": []
+  },
+  {
+   "key": "K",
+   "name": "Wanne Kleinrelais / Dioden / Masse",
+   "x0": 14.5,
+   "x1": 83.5,
+   "size": [
+    69.0,
+    161.5,
+    24.0
+   ],
+   "stud": [
+    49.0,
+    -176.0
+   ],
+   "fan": null,
+   "parts": [
+    {
+     "key": "kleinrelais",
+     "name": "Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut, Flaeche 60 x 40)",
+     "screw": "4 x M3 (Annahme Lochraster D3)",
+     "note": "Vorschlag",
+     "standoff": 6.0,
+     "top": 39.5
+    },
+    {
+     "key": "dioden",
+     "name": "Bremslicht-Dioden-ODER, Klemmleiste (festgelegt 2026-10-24)",
+     "screw": "2 x M3",
+     "note": "Vorschlag",
+     "standoff": 4.0,
+     "top": 33.5
+    },
+    {
+     "key": "masse",
+     "name": "Zentraler Massepunkt (festgelegt 2026-11-06), Schiene/Bolzen, Ausfuehrung offen",
+     "screw": "2 x M4 Einschmelzmutter (Loch D4)",
+     "note": "Vorschlag",
+     "standoff": 8.0,
+     "top": 35.5
+    }
+   ],
+   "free": []
+  },
+  {
+   "key": "U",
+   "name": "Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn",
+   "x0": 84.0,
+   "x1": 247.5,
+   "size": [
+    163.5,
+    161.5,
+    98.5
+   ],
+   "stud": [
+    149.2,
+    -176.0
+   ],
+   "fan": [
+    222.5,
+    -100.0,
+    74.0
+   ],
+   "parts": [],
+   "free": [
+    {
+     "name": "ZL180 45 x 45 x 45 (in der Box oder aussen: offen)"
+    },
+    {
+     "name": "Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)"
+    },
+    {
+     "name": "Erweiterung"
+    }
    ]
   }
- }
+ ]
 }
