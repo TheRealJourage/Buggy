@@ -231,25 +231,25 @@ J = dict(fw=62.0, fd=52.0, ft=10.0, adp_ft=8.0, bore_r=19.0,
 
 
 TAB = dict(w=24.0, zc=120.0, hole=6.6, fillet=20.0)  # hole at z 120 (12 mm beyond the plate edge), round end r 12, root fillets r 20
-# half joint (user 2026-11-25): lying dovetail in the head-flange web at the split, profile in the x-z plane,
+# half joint (user 2026-11-25): lying hook tongue in the head-flange web at the split, profile in the x-z plane,
 # runs along y and is slid together along y (halves joined off the engine, then mounted as one part).
-# Locks pulling apart (x) and z in both directions, so a clamping force on one half also presses the other half
-# onto the head. A vertical (z-inserted) joint cannot do that: only the half put on last could press the other.
-# All flanks 45 deg so both halves print flange-down without supports; the tongue tip stands on the bed (z = 5).
+# Profile = parallelogram rising 45 deg into A: its underside presses on A's floor (B pushed down takes A along),
+# its top sits under A's roof (A pushed down takes B along), and the upward slant locks pulling apart (x).
+# A vertical (z-inserted) joint cannot share clamping both ways: only the half put on last could press the other.
+# First lying version had the tongue tip on the gasket face; user: it showed through the face -> A keeps a closed
+# floor now. All faces 45 deg or vertical, both halves print flange-down without supports.
 # Tongue on half B, groove in half A (A has the thicker web: port-collar pocket at x -86.3, B already at -106.3).
 # Groove closed at the bolt end (y -2.7) = stop that aligns the halves in y, open at the flange edge y +30.2.
-DT = dict(depth=4.0, n0=8.0, n1=16.5, h1=20.5, flat=1.0, y0=-2.5, y1=30.0, clr=0.2)  # 45 deg: play = clr / sin 45 = 0.28 mm
+DT = dict(depth=4.0, n0=8.0, n1=16.3, slope=1.0, y0=-2.5, y1=30.0, clr=0.2)  # 45 deg: play = clr / sin 45 = 0.28 mm
 
 
 def dovetail_pts(grow, xback):
-    """x-z outline (counter-clockwise) of the tongue; grow = outward offset for the groove; xback = overlap behind
-    the split face along the flank lines (no vertex on the split plane: coplanar edges there left mesh slivers)"""
+    """x-z outline (counter-clockwise) of the tongue; n0/n1 = underside/top at the split face; grow = outward offset
+    for the groove; xback = overlap behind the split face along the flank lines (no vertex on the split plane:
+    coplanar edges there left mesh slivers)"""
     xs, d = G.SPLIT_X, DT
-    xt = xs + d["depth"]
-    lo = (d["n0"] - FACE_Z) / (d["depth"] - d["flat"])          # lower flank slope (1 = 45 deg)
-    up = (d["h1"] - d["n1"]) / d["depth"]                       # upper flank slope
-    pts = [(xs - xback, d["n0"] + xback * lo), (xt - d["flat"], FACE_Z), (xt, FACE_Z),
-           (xt, d["h1"]), (xs - xback, d["n1"] - xback * up)]
+    xb, xt, k = xs - xback, xs + d["depth"], d["slope"]
+    pts = [(xb, d["n0"] - xback * k), (xt, d["n0"] + d["depth"] * k), (xt, d["n1"] + d["depth"] * k), (xb, d["n1"] - xback * k)]
     if not grow:
         return pts
     n = len(pts)
