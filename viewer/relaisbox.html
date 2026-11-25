@@ -206,8 +206,8 @@ beams.add(cable);
 // interior placeholders (load side left, control side right)
 // relay carrier from photo 2026-10-30: 2 strips x 10 sockets, 300 mm each, ~120 mm wide, ~450 mm incl. bus bar
 const yLoad = WEB / 2 + OPEN / 2, yCtrl = -yLoad, floor = 2;
-const CARRIER_W = 120, STRIP_L = 300, STRIP_W = 40, CARRIER_L = 450;
-const loadX0 = -CARRIER_L / 2, stripX0 = loadX0, stripX1 = loadX0 + STRIP_L;
+const CH_HALF = L / 2 - 1.5, CARRIER_W = 120, STRIP_L = 300, STRIP_W = 40, CARRIER_L = 450;
+const loadX0 = -CH_HALF + 1.5, stripX0 = loadX0, stripX1 = loadX0 + STRIP_L;
 const I = (...a) => box(...a, { parent: inside });
 for (const side of [-1, 1]) {
   const ys = yLoad + side * (CARRIER_W / 2 - STRIP_W / 2);
@@ -226,6 +226,7 @@ const TRAY_COLOR = { S: 0xd9d2b8, N: 0xcfd8c0, K: 0xd8c8c8, U: 0xc8d0dc };
 const stl = new STLLoader();
 const tags = new THREE.Group(), TAG_PX = .00045;
 scene.add(tags);
+queueMicrotask(() => tag('ZL180', ZL.x, ZL.y, floor + ZL.s + 14, '#ffe08a', 2));
 // text label that stays readable from every angle; lift = mm above the part, low = put it at the tray's outer edge
 function tag(text, x, y, z, color = '#ffe08a', prio = 0) {
   const c = document.createElement('canvas'), ctx = c.getContext('2d'), font = 'bold 30px system-ui';
@@ -240,6 +241,10 @@ function tag(text, x, y, z, color = '#ffe08a', prio = 0) {
   sp.userData.prio = prio;
   tags.add(sp);
 }
+// ZL180 on the load side at the bus bar end (Plan User 2026-11-25); placeholder, cube 45 + 2 studs on top
+const ZL = { x: CH_HALF - 1.5 - 22.5, y: yLoad, s: 45 };
+I('200-A-Relais ZL180 (45 × 45 × 45, Teile-Bestand) auf der Lastseite an der Verteilerschiene (Plan User 2026-11-25): kurze Brücke Kl. 30, Spule 4,8 W weg vom ULN; nur Spule − und Source (J2, je ca. 0,5 A) gehen durch einen Wandausschnitt zur Steuerseite. Lage am Trägerende = Vorschlag Claude', ZL.s, ZL.s, ZL.s, ZL.x, ZL.y, floor, 0x777777);
+for (const dy of [-12, 12]) cyl('ZL180 Hauptbolzen (30 / 87)', 4, 10, ZL.x, ZL.y + dy, floor + ZL.s, 0xc0a060, inside);
 const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-F446RE', uln: 'ULN2003 (3×)', kleinrelais: 'Kleinrelais', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
 const addStl = (file, name, color, opacity, label) => stl.load(INNER + file, geo => {
   geo.computeVertexNormals();

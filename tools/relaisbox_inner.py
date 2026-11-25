@@ -105,9 +105,8 @@ TRAYS = [
     dict(key='K', name='Wanne Kleinrelais / Dioden / Masse', length=69.0,
          parts=[('kleinrelais', 0.0, -140.0), ('dioden', 0.0, -62.0), ('masse', 0.0, -38.0)], free=[]),
     dict(key='U', name='Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn', length=None, fan=True,
-         parts=[], free=[('ZL180 45 x 45 x 45 (in der Box oder aussen: offen)', -45.0, -140.0, 50, 50),
-                         ('Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)', -45.0, -70.0, 50, 60),
-                         ('Erweiterung', 20.0, -100.0, 50, 130)]),
+         parts=[], free=[('Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)', -45.0, -70.0, 50, 60),
+                         ('Erweiterung', 10.0, -130.0, 100, 90)]),   # ZL180 -> load side (Plan User 2026-11-25)
 ]
 
 
