@@ -352,7 +352,7 @@
       "cavities": [
         {
           "id": "Fk7kB9",
-          "signal": "+12 V Kl. 30 (X1/8)"
+          "signal": "+5 V kleine Schiene (J2, E5V) - Zuleitung aus der Box, Pin offen"
         },
         {
           "id": "5pIaqS",
@@ -1047,7 +1047,7 @@
       "id": "fZETdy",
       "schematicPosition": {
         "x": 1110,
-        "y": -1140
+        "y": -540
       }
     }
   ],
@@ -2146,19 +2146,6 @@
       "target": {
         "id": "fZETdy",
         "handle": "Splice"
-      },
-      "stripeColor": "White"
-    },
-    {
-      "id": "3aLTqw",
-      "color": "Red",
-      "source": {
-        "id": "fZETdy",
-        "handle": "Splice"
-      },
-      "target": {
-        "id": "Caf3c_",
-        "handle": "Fk7kB9"
       },
       "stripeColor": "White"
     },

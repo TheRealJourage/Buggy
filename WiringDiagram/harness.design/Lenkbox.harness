@@ -1,0 +1,548 @@
+{
+  "$schema": "https://docs.harness.design/files/harness/schema/v1.2.json",
+  "$docs": "https://docs.harness.design/files/harness/editing-guide.md",
+  "version": 1.2,
+  "lengthUnit": "mm",
+  "pdfExportSettings": {
+    "includeSchematic": true,
+    "includeLayout": false,
+    "schematic": {
+      "showParts": true,
+      "showAccessories": true,
+      "showComponentIds": true
+    },
+    "layout": {
+      "showParts": false,
+      "showAccessories": false,
+      "showComponentIds": false
+    },
+    "wireThickness": "Regular",
+    "includeTitleBlock": false,
+    "includeNotes": false,
+    "includeParts": false,
+    "parts": {
+      "columns": [
+        "PartNumber",
+        "Manufacturer",
+        "Details",
+        "Description",
+        "Quantity",
+        "Price",
+        "TotalPrice"
+      ],
+      "pageMode": "Single",
+      "pageSize": "A4"
+    },
+    "includeConnections": false,
+    "connections": {
+      "includeAll": true,
+      "includeComponents": false,
+      "columns": [
+        "Conductor",
+        "PartNumber",
+        "Ident",
+        "Length",
+        "Contact"
+      ],
+      "showConductorIds": false,
+      "pageMode": "Multiple",
+      "pageSize": "A4",
+      "showPart": true,
+      "showPartImage": true,
+      "showAccessories": true,
+      "showPinout": true,
+      "showUnconnected": true
+    }
+  },
+  "titleBlock": {
+    "title": "Buggy Lenksaeulen-Box (Front-Controller Stecker, Vorschlag 2026-11-18)",
+    "date": "2026-11-25",
+    "drawnBy": "TheRealJourage + Claude"
+  },
+  "connectors": [
+    {
+      "id": "8bw9yk",
+      "label": "Front-Controller (Nucleo) Lenkbox-Stecker",
+      "schematicPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "cavities": [
+        {
+          "id": "yjEodN",
+          "signal": "J1/1 12 V Zuendschalter (MCP2003 VBB)"
+        },
+        {
+          "id": "6yQVP9",
+          "signal": "J1/2 LIN (UART4 PC10/PC11, CS PD2)"
+        },
+        {
+          "id": "wx4ldB",
+          "signal": "J1/3 GND"
+        },
+        {
+          "id": "3ZQlFr",
+          "signal": "J3/1 GND"
+        },
+        {
+          "id": "3WZ1dq",
+          "signal": "J3/2 Wischer hinten PB0"
+        },
+        {
+          "id": "YO28s0",
+          "signal": "J3/3 Fernlicht PA4"
+        },
+        {
+          "id": "iMRZEY",
+          "signal": "J3/4 Wischer vorn PA1"
+        },
+        {
+          "id": "pP0YYP",
+          "signal": "J3/5 Blinker PA0"
+        },
+        {
+          "id": "pkFy5Y",
+          "signal": "J5/1 LED DIN (PC8, 74AHCT125, 330 Ohm)"
+        },
+        {
+          "id": "V0CspA",
+          "signal": "J5/2 GND"
+        },
+        {
+          "id": "w2PKEh",
+          "signal": "J5/3 +5 V grosse Schiene"
+        },
+        {
+          "id": "aqvhZX",
+          "signal": "J10/1 Kompressor AN PB6"
+        },
+        {
+          "id": "W_QFII",
+          "signal": "J10/2 Kompressor AUTO PC7"
+        },
+        {
+          "id": "IPtYJP",
+          "signal": "J10/3 Luefter A/M PA9"
+        },
+        {
+          "id": "E5tWrX",
+          "signal": "J10/4 GND"
+        },
+        {
+          "id": "axztNF",
+          "signal": "J11/1 +3,3 V"
+        },
+        {
+          "id": "Rl89OD",
+          "signal": "J11/2 GND"
+        },
+        {
+          "id": "ivV4Q8",
+          "signal": "J11/3 Luefter-Poti Schleifer PA6"
+        }
+      ]
+    },
+    {
+      "id": "Cx2NEv",
+      "label": "Lenkrad (3 Kontakte, SteeringControl)",
+      "schematicPosition": {
+        "x": 1200,
+        "y": -900
+      },
+      "cavities": [
+        {
+          "id": "wS2v_6",
+          "signal": "+12 V"
+        },
+        {
+          "id": "km97eV",
+          "signal": "GND"
+        },
+        {
+          "id": "QArzOz",
+          "signal": "LIN"
+        }
+      ]
+    },
+    {
+      "id": "ZtnWZ_",
+      "label": "Lenkstockschalter (STM32Wiper)",
+      "schematicPosition": {
+        "x": 1200,
+        "y": -400
+      },
+      "cavities": [
+        {
+          "id": "3Np3BG",
+          "signal": "Masse"
+        },
+        {
+          "id": "thcxOq",
+          "signal": "Wischer hinten"
+        },
+        {
+          "id": "6csRHp",
+          "signal": "Fernlicht"
+        },
+        {
+          "id": "YntCcx",
+          "signal": "Wischer vorn"
+        },
+        {
+          "id": "kgRJOI",
+          "signal": "Blinker"
+        }
+      ]
+    },
+    {
+      "id": "jIzLiq",
+      "label": "LED-Leiste vorn",
+      "schematicPosition": {
+        "x": 1200,
+        "y": 100
+      },
+      "cavities": [
+        {
+          "id": "pUMBC6",
+          "signal": "DIN"
+        },
+        {
+          "id": "xdcV1c",
+          "signal": "GND"
+        },
+        {
+          "id": "QGWesq",
+          "signal": "+5 V"
+        }
+      ]
+    },
+    {
+      "id": "KHrB7c",
+      "label": "Panel Motor (rechte Box)",
+      "schematicPosition": {
+        "x": 1200,
+        "y": 600
+      },
+      "cavities": [
+        {
+          "id": "k6J5_m",
+          "signal": "Kompressor AN"
+        },
+        {
+          "id": "tEPWyw",
+          "signal": "Kompressor AUTO"
+        },
+        {
+          "id": "WGLHm6",
+          "signal": "Luefter Auto/manuell"
+        },
+        {
+          "id": "_5TyzX",
+          "signal": "Masse Schalter"
+        },
+        {
+          "id": "LebxvT",
+          "signal": "Poti +3,3 V"
+        },
+        {
+          "id": "Rf4w0Y",
+          "signal": "Poti GND"
+        },
+        {
+          "id": "1Q8oyi",
+          "signal": "Poti Schleifer"
+        },
+        {
+          "id": "aijAdb",
+          "signal": "Zuendschalter Schaltkontakt (schaltet gegen Masse)"
+        },
+        {
+          "id": "d7mluW",
+          "signal": "Zuendschalter Masse"
+        },
+        {
+          "id": "BtDELJ",
+          "signal": "Zuendschalter LED"
+        },
+        {
+          "id": "tPjh1T",
+          "signal": "Motor-Schalter Eingang (Kl. 15)"
+        },
+        {
+          "id": "lAQxUl",
+          "signal": "Motor-Schalter Ausgang -> Motor-Relais 85"
+        },
+        {
+          "id": "bAeYFA",
+          "signal": "Start Eingang"
+        },
+        {
+          "id": "b9AVWh",
+          "signal": "Start Ausgang -> Anlasser-Relais"
+        }
+      ]
+    }
+  ],
+  "terminals": [],
+  "splices": [
+    {
+      "id": "94qR0D",
+      "schematicPosition": {
+        "x": 600,
+        "y": -900
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "3Qwrx_",
+      "color": "Red",
+      "source": {
+        "id": "94qR0D",
+        "handle": "Splice"
+      },
+      "target": {
+        "id": "8bw9yk",
+        "handle": "yjEodN"
+      },
+      "stripeColor": "Yellow",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "mnaqiY",
+      "color": "Red",
+      "source": {
+        "id": "94qR0D",
+        "handle": "Splice"
+      },
+      "target": {
+        "id": "Cx2NEv",
+        "handle": "wS2v_6"
+      },
+      "stripeColor": "Yellow",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "b1VOJy",
+      "color": "White",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "6yQVP9"
+      },
+      "target": {
+        "id": "Cx2NEv",
+        "handle": "QArzOz"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "TL_H_M",
+      "color": "Brown",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "wx4ldB"
+      },
+      "target": {
+        "id": "Cx2NEv",
+        "handle": "km97eV"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "25dPdz",
+      "color": "Brown",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "3ZQlFr"
+      },
+      "target": {
+        "id": "ZtnWZ_",
+        "handle": "3Np3BG"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "_51nFS",
+      "color": "Gray",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "3WZ1dq"
+      },
+      "target": {
+        "id": "ZtnWZ_",
+        "handle": "thcxOq"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "EvtLwk",
+      "color": "Blue",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "YO28s0"
+      },
+      "target": {
+        "id": "ZtnWZ_",
+        "handle": "6csRHp"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "qQxFbi",
+      "color": "Green",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "iMRZEY"
+      },
+      "target": {
+        "id": "ZtnWZ_",
+        "handle": "YntCcx"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "tWSq8Y",
+      "color": "Yellow",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "pP0YYP"
+      },
+      "target": {
+        "id": "ZtnWZ_",
+        "handle": "kgRJOI"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "wr_dVQ",
+      "color": "Green",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "pkFy5Y"
+      },
+      "target": {
+        "id": "jIzLiq",
+        "handle": "pUMBC6"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "fAmQ9A",
+      "color": "Black",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "V0CspA"
+      },
+      "target": {
+        "id": "jIzLiq",
+        "handle": "xdcV1c"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "qGV7Rg",
+      "color": "Red",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "w2PKEh"
+      },
+      "target": {
+        "id": "jIzLiq",
+        "handle": "QGWesq"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "xErcZo",
+      "color": "Orange",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "aqvhZX"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "k6J5_m"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "oj1dDB",
+      "color": "Orange",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "W_QFII"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "tEPWyw"
+      },
+      "stripeColor": "White",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "dVVZ5k",
+      "color": "Blue",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "IPtYJP"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "WGLHm6"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "loXPFh",
+      "color": "Brown",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "E5tWrX"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "_5TyzX"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "3Qe9vE",
+      "color": "Red",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "axztNF"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "LebxvT"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "uK8NjP",
+      "color": "Black",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "Rl89OD"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "Rf4w0Y"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "59_hcZ",
+      "color": "Violet",
+      "source": {
+        "id": "8bw9yk",
+        "handle": "ivV4Q8"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "1Q8oyi"
+      },
+      "identLabel": "Farbe offen"
+    }
+  ]
+}

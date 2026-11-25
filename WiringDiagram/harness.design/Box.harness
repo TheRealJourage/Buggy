@@ -1,0 +1,709 @@
+{
+  "$schema": "https://docs.harness.design/files/harness/schema/v1.2.json",
+  "$docs": "https://docs.harness.design/files/harness/editing-guide.md",
+  "version": 1.2,
+  "lengthUnit": "mm",
+  "pdfExportSettings": {
+    "includeSchematic": true,
+    "includeLayout": false,
+    "schematic": {
+      "showParts": true,
+      "showAccessories": true,
+      "showComponentIds": true
+    },
+    "layout": {
+      "showParts": false,
+      "showAccessories": false,
+      "showComponentIds": false
+    },
+    "wireThickness": "Regular",
+    "includeTitleBlock": false,
+    "includeNotes": false,
+    "includeParts": false,
+    "parts": {
+      "columns": [
+        "PartNumber",
+        "Manufacturer",
+        "Details",
+        "Description",
+        "Quantity",
+        "Price",
+        "TotalPrice"
+      ],
+      "pageMode": "Single",
+      "pageSize": "A4"
+    },
+    "includeConnections": false,
+    "connections": {
+      "includeAll": true,
+      "includeComponents": false,
+      "columns": [
+        "Conductor",
+        "PartNumber",
+        "Ident",
+        "Length",
+        "Contact"
+      ],
+      "showConductorIds": false,
+      "pageMode": "Multiple",
+      "pageSize": "A4",
+      "showPart": true,
+      "showPartImage": true,
+      "showAccessories": true,
+      "showPinout": true,
+      "showUnconnected": true
+    }
+  },
+  "titleBlock": {
+    "title": "Buggy Relaisbox Steuerseite (Nucleo wie gebaut 2026-11-20)",
+    "date": "2026-11-25",
+    "drawnBy": "TheRealJourage + Claude"
+  },
+  "connectors": [
+    {
+      "id": "bNs6UP",
+      "label": "Relaisbox-Nucleo J6 (6-pol)",
+      "schematicPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "cavities": [
+        {
+          "id": "26auCJ",
+          "signal": "1 Tankgeber (PC0, 1k Pull-up + 1k)"
+        },
+        {
+          "id": "p8cHzl",
+          "signal": "2 Batterie +12 V (PC1, Teiler 10k/2k)"
+        },
+        {
+          "id": "QEW_ht",
+          "signal": "3 Kl. 15 Rueckmeldung ZL180-Ausgang (PB0, Teiler 10k/1k)"
+        },
+        {
+          "id": "8NC1Wd",
+          "signal": "4 Warnblinkschalter (PA4, 10k + 1N4007)"
+        },
+        {
+          "id": "3N52OW",
+          "signal": "5 Zuendschalter (PA1, 10k + 1N4007)"
+        },
+        {
+          "id": "t3O2Vc",
+          "signal": "6 Speeduino D47 Luefter (PA0, 5k + 1N4007)"
+        }
+      ]
+    },
+    {
+      "id": "xSrWLY",
+      "label": "Relaisbox-Nucleo J3 Serial3 (2-pol, Pinfolge offen)",
+      "schematicPosition": {
+        "x": 0,
+        "y": -600
+      },
+      "cavities": [
+        {
+          "id": "KlNfpr",
+          "signal": "D14 TX3 -> PC11 RX (R8 10k)"
+        },
+        {
+          "id": "BQuXpx",
+          "signal": "D15 RX3 <- PC10 TX (Pegelwandler HV4)"
+        }
+      ]
+    },
+    {
+      "id": "hTCjoA",
+      "label": "Relaisbox-Nucleo J1 Luefter (2-pol, Pinfolge offen)",
+      "schematicPosition": {
+        "x": 0,
+        "y": -900
+      },
+      "cavities": [
+        {
+          "id": "ubZWWu",
+          "signal": "Kl. 15 fuer PWM-Pull-up (2 x 2k)"
+        },
+        {
+          "id": "ONUCzD",
+          "signal": "Luefter-PWM 25 Hz (PA15, BC547B, TVS)"
+        }
+      ]
+    },
+    {
+      "id": "tFehhI",
+      "label": "Relaisbox-Nucleo J5 CAN (2-pol, Pinfolge offen)",
+      "schematicPosition": {
+        "x": 0,
+        "y": -1200
+      },
+      "cavities": [
+        {
+          "id": "CmMCdN",
+          "signal": "CAN-H"
+        },
+        {
+          "id": "674VPm",
+          "signal": "CAN-L"
+        }
+      ]
+    },
+    {
+      "id": "6sbSbl",
+      "label": "Relaisbox-Nucleo J2 ZL180 (JST XH 3)",
+      "schematicPosition": {
+        "x": 0,
+        "y": 600
+      },
+      "cavities": [
+        {
+          "id": "Rz5S16",
+          "signal": "1 Source IRLZ44N -> Massepunkt (eigene Ader)"
+        },
+        {
+          "id": "IlLZuK",
+          "signal": "2 ZL180-Spule (-)"
+        },
+        {
+          "id": "SPCmDL",
+          "signal": "3 GND -> Massepunkt"
+        }
+      ]
+    },
+    {
+      "id": "AAXepS",
+      "label": "Relaisbox-Nucleo K4/K5 (Loetpads 5 V)",
+      "schematicPosition": {
+        "x": 0,
+        "y": 1000
+      },
+      "cavities": [
+        {
+          "id": "e9uhXq",
+          "signal": "K4 +5 V kleine Schiene (E5V)"
+        },
+        {
+          "id": "2G9xrZ",
+          "signal": "K5 GND"
+        }
+      ]
+    },
+    {
+      "id": "WTNdd0",
+      "label": "Relaisbox-Nucleo K10 (Loetpad Tank-GND)",
+      "schematicPosition": {
+        "x": 0,
+        "y": 1300
+      },
+      "cavities": [
+        {
+          "id": "pw6ACE",
+          "signal": "K10 GND Tankgeber"
+        }
+      ]
+    },
+    {
+      "id": "6Mppmd",
+      "label": "Speeduino Serial3 (D14/D15 herausgefuehrt)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": -600
+      },
+      "cavities": [
+        {
+          "id": "WJ_hLO",
+          "signal": "D14 TX3 (rot)"
+        },
+        {
+          "id": "kXToEr",
+          "signal": "D15 RX3 (weiss)"
+        },
+        {
+          "id": "LugaBQ",
+          "signal": "GND ueber zentralen Massepunkt"
+        }
+      ]
+    },
+    {
+      "id": "_cY04P",
+      "label": "Speeduino 2-Pin-Stecker (Pin 29 / Pin 31)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": -200
+      },
+      "cavities": [
+        {
+          "id": "uKdMcb",
+          "signal": "Pin 29 D47 Luefter-Anforderung (weiss)"
+        },
+        {
+          "id": "aKEFJg",
+          "signal": "Pin 31 D45 Pumpenausgang (grau)"
+        }
+      ]
+    },
+    {
+      "id": "MuUAJ0",
+      "label": "Motor-Relais (Sockel 5, Hella 4RD)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 200
+      },
+      "cavities": [
+        {
+          "id": "X6cOtm",
+          "signal": "30 Kl.-30-Schiene"
+        },
+        {
+          "id": "rMwKx9",
+          "signal": "85 Spule + vom Motor-Schalter (Panel Motor, Leitung offen)"
+        },
+        {
+          "id": "v0YgYc",
+          "signal": "86 Spule - Speeduino Pin 31"
+        },
+        {
+          "id": "_S9mDy",
+          "signal": "87 Motor-Gruppe (Pumpe, Spulen, Duesen, Lambda)"
+        },
+        {
+          "id": "Qk2nH1",
+          "notConnected": true
+        }
+      ]
+    },
+    {
+      "id": "6DuKOa",
+      "label": "ZL180 Kl.-15-Relais (200 A)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 600
+      },
+      "cavities": [
+        {
+          "id": "2RyPA2",
+          "signal": "Spule + (Zuend-Plus geschaltet, Anbindung offen)"
+        },
+        {
+          "id": "EFAV29",
+          "signal": "Spule -"
+        }
+      ]
+    },
+    {
+      "id": "UxY44T",
+      "label": "Luefter-Steuergeraet J293 (RIDEX 508R0028)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": -900
+      },
+      "cavities": [
+        {
+          "id": "Y15QMh",
+          "signal": "PWM-Eingang (Pin laut luefter.html, Hypothese)"
+        }
+      ]
+    },
+    {
+      "id": "C5JkAk",
+      "label": "CAN Box (Gegenstueck CAN Front)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": -1200
+      },
+      "cavities": [
+        {
+          "id": "RWhbQw",
+          "signal": "CAN-H"
+        },
+        {
+          "id": "8KdzKY",
+          "signal": "CAN-L"
+        }
+      ]
+    },
+    {
+      "id": "GiFqud",
+      "label": "Tankgeber (0-190 Ohm)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 1000
+      },
+      "cavities": [
+        {
+          "id": "JyGX1q",
+          "signal": "Signal"
+        },
+        {
+          "id": "wRKlpG",
+          "signal": "Masse"
+        }
+      ]
+    },
+    {
+      "id": "71uCPL",
+      "label": "Warnblinkschalter an der Relaisbox",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 1300
+      },
+      "cavities": [
+        {
+          "id": "VROzLp",
+          "signal": "Schaltkontakt (gegen Masse)"
+        },
+        {
+          "id": "F0CVYy",
+          "signal": "Masse"
+        }
+      ]
+    },
+    {
+      "id": "djaNtE",
+      "label": "Kleiner 5-V-Wandler XWST XW1224-5-10W",
+      "schematicPosition": {
+        "x": 900,
+        "y": 1500
+      },
+      "cavities": [
+        {
+          "id": "YV9nub",
+          "signal": "In +12 V (Zuend-Plus / Parkmodus-Relais, Anbindung offen)"
+        },
+        {
+          "id": "uDbh4I",
+          "signal": "In GND"
+        },
+        {
+          "id": "TjNqEV",
+          "signal": "Out +5 V"
+        },
+        {
+          "id": "Qs0fzG",
+          "signal": "Out GND"
+        }
+      ]
+    }
+  ],
+  "terminals": [
+    {
+      "id": "U7xvOd",
+      "schematicPosition": {
+        "x": 900,
+        "y": 300
+      },
+      "signal": "Zentraler Massepunkt Box",
+      "type": "Ring"
+    },
+    {
+      "id": "LMfxM1",
+      "schematicPosition": {
+        "x": 900,
+        "y": -300
+      },
+      "signal": "Kl.-30-Verteilerschiene",
+      "type": "Ring"
+    },
+    {
+      "id": "Yv_SOm",
+      "schematicPosition": {
+        "x": 900,
+        "y": 700
+      },
+      "signal": "ZL180 Bolzen Kl. 15 (Ausgang)",
+      "type": "Ring"
+    }
+  ],
+  "splices": [],
+  "wires": [
+    {
+      "id": "qFiQmA",
+      "color": "Red",
+      "source": {
+        "id": "xSrWLY",
+        "handle": "KlNfpr"
+      },
+      "target": {
+        "id": "6Mppmd",
+        "handle": "WJ_hLO"
+      }
+    },
+    {
+      "id": "5eJyQ9",
+      "color": "White",
+      "source": {
+        "id": "xSrWLY",
+        "handle": "BQuXpx"
+      },
+      "target": {
+        "id": "6Mppmd",
+        "handle": "kXToEr"
+      }
+    },
+    {
+      "id": "0igFSN",
+      "color": "Black",
+      "source": {
+        "id": "6Mppmd",
+        "handle": "LugaBQ"
+      },
+      "target": {
+        "id": "U7xvOd",
+        "handle": "Terminal"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "WEnz91",
+      "color": "White",
+      "source": {
+        "id": "bNs6UP",
+        "handle": "t3O2Vc"
+      },
+      "target": {
+        "id": "_cY04P",
+        "handle": "uKdMcb"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "_eO9jo",
+      "color": "Gray",
+      "source": {
+        "id": "_cY04P",
+        "handle": "aKEFJg"
+      },
+      "target": {
+        "id": "MuUAJ0",
+        "handle": "v0YgYc"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "ovm4gf",
+      "color": "Red",
+      "source": {
+        "id": "MuUAJ0",
+        "handle": "X6cOtm"
+      },
+      "target": {
+        "id": "LMfxM1",
+        "handle": "Terminal"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "nvE_0r",
+      "color": "Red",
+      "source": {
+        "id": "bNs6UP",
+        "handle": "p8cHzl"
+      },
+      "target": {
+        "id": "LMfxM1",
+        "handle": "Terminal"
+      },
+      "stripeColor": "White",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "GRV3XM",
+      "color": "Red",
+      "source": {
+        "id": "bNs6UP",
+        "handle": "QEW_ht"
+      },
+      "target": {
+        "id": "Yv_SOm",
+        "handle": "Terminal"
+      },
+      "stripeColor": "Black",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "4Z4U2h",
+      "color": "Red",
+      "source": {
+        "id": "hTCjoA",
+        "handle": "ubZWWu"
+      },
+      "target": {
+        "id": "Yv_SOm",
+        "handle": "Terminal"
+      },
+      "stripeColor": "Black",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "tVAZDV",
+      "color": "Violet",
+      "source": {
+        "id": "hTCjoA",
+        "handle": "ONUCzD"
+      },
+      "target": {
+        "id": "UxY44T",
+        "handle": "Y15QMh"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "xGm5fr",
+      "color": "Yellow",
+      "source": {
+        "id": "tFehhI",
+        "handle": "CmMCdN"
+      },
+      "target": {
+        "id": "C5JkAk",
+        "handle": "RWhbQw"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "KvHxBj",
+      "color": "Green",
+      "source": {
+        "id": "tFehhI",
+        "handle": "674VPm"
+      },
+      "target": {
+        "id": "C5JkAk",
+        "handle": "8KdzKY"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "3OIgKf",
+      "color": "Black",
+      "source": {
+        "id": "6sbSbl",
+        "handle": "Rz5S16"
+      },
+      "target": {
+        "id": "U7xvOd",
+        "handle": "Terminal"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "dvGHna",
+      "color": "Black",
+      "source": {
+        "id": "6sbSbl",
+        "handle": "SPCmDL"
+      },
+      "target": {
+        "id": "U7xvOd",
+        "handle": "Terminal"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "Zoxd38",
+      "color": "Brown",
+      "source": {
+        "id": "6sbSbl",
+        "handle": "IlLZuK"
+      },
+      "target": {
+        "id": "6DuKOa",
+        "handle": "EFAV29"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "PqaMtn",
+      "color": "Violet",
+      "source": {
+        "id": "bNs6UP",
+        "handle": "26auCJ"
+      },
+      "target": {
+        "id": "GiFqud",
+        "handle": "JyGX1q"
+      },
+      "stripeColor": "White",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "5C3Fxa",
+      "color": "Brown",
+      "source": {
+        "id": "WTNdd0",
+        "handle": "pw6ACE"
+      },
+      "target": {
+        "id": "GiFqud",
+        "handle": "wRKlpG"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "L7kZdw",
+      "color": "Gray",
+      "source": {
+        "id": "bNs6UP",
+        "handle": "8NC1Wd"
+      },
+      "target": {
+        "id": "71uCPL",
+        "handle": "VROzLp"
+      },
+      "stripeColor": "White",
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "gKPvWO",
+      "color": "Brown",
+      "source": {
+        "id": "71uCPL",
+        "handle": "F0CVYy"
+      },
+      "target": {
+        "id": "U7xvOd",
+        "handle": "Terminal"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "fHc6H_",
+      "color": "Red",
+      "source": {
+        "id": "AAXepS",
+        "handle": "e9uhXq"
+      },
+      "target": {
+        "id": "djaNtE",
+        "handle": "TjNqEV"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "wgG1Bn",
+      "color": "Black",
+      "source": {
+        "id": "AAXepS",
+        "handle": "2G9xrZ"
+      },
+      "target": {
+        "id": "djaNtE",
+        "handle": "Qs0fzG"
+      },
+      "identLabel": "Farbe offen"
+    },
+    {
+      "id": "PvDkPp",
+      "color": "Black",
+      "source": {
+        "id": "djaNtE",
+        "handle": "uDbh4I"
+      },
+      "target": {
+        "id": "U7xvOd",
+        "handle": "Terminal"
+      },
+      "identLabel": "Farbe offen"
+    }
+  ]
+}
