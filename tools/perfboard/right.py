@@ -43,9 +43,9 @@ def build():
     W((30, 24), 'BRKL', 'Bremslicht (12 V)', 'brake')
     W((32, 17), 'GND', 'Bremslicht GND', 'brake')
     # ---- pump / clutch (CN10-23/25/27): inward, down, under the header end to the outer side ----
-    b.preroute('S1', [(38, 25), (37, 25), (37, 31), (40, 31), (40, 29), (44, 29)])
-    b.preroute('S2', [(38, 24), (36, 24), (36, 32), (41, 32), (41, 30), (44, 30)])
-    b.preroute('PMP', [(38, 23), (35, 23), (35, 33), (42, 33), (42, 31), (44, 31)])
+    b.preroute('S1', [(38, 25), (37, 25), (37, 31), (40, 31), (40, 30), (45, 30)])
+    b.preroute('S2', [(38, 24), (36, 24), (36, 32), (43, 32)])
+    b.preroute('PMP', [(38, 23), (35, 23), (35, 34), (45, 34)])
 
     # ================= outer side (outside the Nucleo, standing parts ok) =================
     # ---- LED driver 74AHCT125 (CN10-2, PC8), notch left, pins 1-7 in row 13, 14-8 in row 10 ----
@@ -74,25 +74,27 @@ def build():
     b.preroute('GNDL', [(39, 21), (40, 21)])
     W((40, 19), 'CANH', 'CAN-H (Bus)', 'can')
     W((40, 20), 'CANL', 'CAN-L (Bus)', 'can')
-    # ---- panel switches (CN10-26/28/30) + pump/clutch: staircase onto one SIP-7 in col 44 ----
-    b.preroute('FAN', [(39, 26), (40, 26), (40, 28), (44, 28)])
-    b.preroute('KAU', [(39, 25), (41, 25), (41, 27), (44, 27)])
-    b.preroute('KAN', [(39, 24), (42, 24), (42, 26), (44, 26)])
-    b.part('RN2', 'SIP', '6 × 10 kΩ (SIP-7, gemeinsamer Pin)', [((44, 25), '3V3', '1'), ((44, 26), 'KAN', '2'), ((44, 27), 'KAU', '3'), ((44, 28), 'FAN', '4'),
-           ((44, 29), 'S1', '5'), ((44, 30), 'S2', '6'), ((44, 31), 'PMP', '7')], 'comp', 'stehend, gemeinsamer Pin 1 (Punkt) oben an 3,3 V',
-           names=['3V3', 'An', 'Au', 'Lü', 'S1', 'S2', 'Pu'])
-    b.preroute('3V3', [(44, 25), (49, 25)])
-    W((45, 26), 'KAN', 'Kompressor AN', 'comp')
-    W((45, 27), 'KAU', 'Kompressor AUTO', 'comp')
-    W((45, 28), 'FAN', 'Lüfter A/M', 'fan')
+    # ---- panel switches (CN10-26/28/30) + pump/clutch: lanes on every second row (24..34), 3V3 fingers in between
+    #      (rows 25..35, from the 3V3 rail in col 49); single 10 kOhm pull-ups standing between lane and finger ----
+    b.preroute('KAN', [(39, 24), (43, 24)])
+    b.preroute('KAU', [(39, 25), (41, 25), (41, 26), (45, 26)])
+    b.preroute('FAN', [(39, 26), (40, 26), (40, 28), (43, 28)])
+    pu = (('R7', 'KAN', 24, 43, 'comp'), ('R8', 'KAU', 26, 45, 'comp'), ('R9', 'FAN', 28, 43, 'fan'),
+          ('R10', 'S1', 30, 45, 'clutch'), ('R11', 'S2', 32, 43, 'clutch'), ('R12', 'PMP', 34, 45, 'pump'))
+    for ref, net, row, c, card in pu:
+        b.part(ref, 'R', '10 kΩ', [((c, row), net, 'a'), ((c, row + 1), '3V3', 'b')], card,
+               'stehend (außerhalb des Nucleo), Körper über dem unteren Loch (3,3 V); Pull-up an 3,3 V')
+        b.preroute('3V3', [(c, row + 1), (49, row + 1)])
+    W((47, 24), 'KAN', 'Kompressor AN', 'comp')
+    W((47, 26), 'KAU', 'Kompressor AUTO', 'comp')
+    W((47, 28), 'FAN', 'Lüfter A/M', 'fan')
     W((50, 27), 'GNDC', 'Panel „Motor“ GND', 'comp')
-    b.part('D_S1', 'D', '1N5819', [((45, 29), 'S1', 'a'), ((46, 29), 'S1L', 'k')], 'clutch', 'stehend, Körper über dem Ring-Loch (rechts)')
-    b.part('D_S2', 'D', '1N5819', [((46, 30), 'S2', 'a'), ((47, 30), 'S2L', 'k')], 'clutch', 'stehend, Körper über dem Ring-Loch (rechts), versetzt')
-    b.part('D_PMP', 'D', '1N5819', [((45, 31), 'PMP', 'a'), ((46, 31), 'PMPL', 'k')], 'pump', 'stehend, Körper über dem Ring-Loch (rechts)')
-    b.preroute('S2', [(44, 30), (46, 30)])
-    W((47, 29), 'S1L', 'Kupplung S1', 'clutch')
-    W((48, 30), 'S2L', 'Kupplung S2', 'clutch')
-    W((47, 31), 'PMPL', 'Pumpe K3/87a', 'pump')
+    b.part('D_S1', 'D', '1N5819', [((46, 30), 'S1', 'a'), ((47, 30), 'S1L', 'k')], 'clutch', 'stehend, Körper über dem Ring-Loch (rechts)')
+    b.part('D_S2', 'D', '1N5819', [((46, 32), 'S2', 'a'), ((47, 32), 'S2L', 'k')], 'clutch', 'stehend, Körper über dem Ring-Loch (rechts)')
+    b.part('D_PMP', 'D', '1N5819', [((46, 34), 'PMP', 'a'), ((47, 34), 'PMPL', 'k')], 'pump', 'stehend, Körper über dem Ring-Loch (rechts)')
+    W((48, 30), 'S1L', 'Kupplung S1', 'clutch')
+    W((48, 32), 'S2L', 'Kupplung S2', 'clutch')
+    W((48, 34), 'PMPL', 'Pumpe K3/87a', 'pump')
     W((50, 30), 'GNDC', 'Fußraum GND (Kupplung)', 'clutch')
     # ---- 3.3 V + GND cable from the left board ----
     W((49, 35), '3V3', '3,3 V von der linken Platine', 'v3')

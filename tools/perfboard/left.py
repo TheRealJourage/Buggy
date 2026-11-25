@@ -51,20 +51,22 @@ def build():
     W((26, 17), 'GND', 'GND Lenkrad', 'lin')
 
     # ---------- 3.3 V: elko right of CN7-16, GND2 from CN7-20/22 stays left, 3V3 goes around it ----------
-    b.preroute('3V3', [(14, 19), (19, 19), (19, 24), (16, 24)])
+    b.preroute('3V3', [(14, 19), (19, 19), (19, 23), (26, 23), (26, 30), (17, 30)])
     b.part('C5', 'E', '10 µF/25 V (liegend)', [((18, 19), '3V3', '+'), ((18, 20), 'GND2', '-')], 'v3', 'liegend, Körper nach rechts über Spalte 7–10; Minus (Streifen) unten')
     b.preroute('GND2', [(14, 21), (18, 21), (18, 20)])
     b.preroute('GND2', [(14, 22), (15, 22), (15, 24)])
     W((20, 24), '3V3', '3,3 V → rechte Platine', 'v3')
     W((15, 23), 'GND2', 'GND → rechte Platine', 'v3')
 
-    # ---------- steering-column stalk: 4 x 220 Ohm SIP (common pin on top at 3V3), pads right of it ----------
-    for net, row in (('BLK', 25), ('WPF', 26), ('FRN', 27), ('WPR', 28)):
-        b.preroute(net, [(14, row), (17, row)])
-    b.part('RN1', 'SIP', '4 × 220 Ω (SIP-5, gemeinsamer Pin)', [((16, 24), '3V3', '1'), ((16, 25), 'BLK', '2'), ((16, 26), 'WPF', '3'),
-           ((16, 27), 'FRN', '4'), ((16, 28), 'WPR', '5')], 'stalk', 'stehend, gemeinsamer Pin 1 (Punkt) oben an 3,3 V', names=['3V3', 'Bl', 'Wv', 'Fl', 'Wh'])
-    for net, row, lab in (('BLK', 25, 'Lichthebel Blinker'), ('WPF', 26, 'Wischerhebel vorn'), ('FRN', 27, 'Lichthebel Fernlicht'), ('WPR', 28, 'Wischerhebel hinten')):
-        W((17, row), net, lab, 'stalk')
+    # ---------- steering-column stalk: single 220 Ohm pull-ups, lying, long, jumping over the neighbouring lanes ----------
+    # 3V3 rails: row 23 (above) and row 30 (below), joined by col 26; resistors in every second column (bodies 5 mm apart)
+    for net, row, c in (('BLK', 25, 17), ('WPF', 26, 19), ('FRN', 27, 21), ('WPR', 28, 23)):
+        b.preroute(net, [(14, row), (c + 1, row)])
+    for ref, net, row, c, end, lab in (('R2', 'BLK', 25, 17, 30, 'Bl'), ('R3', 'WPF', 26, 19, 30, 'Wv'), ('R4', 'FRN', 27, 21, 23, 'Fl'), ('R5', 'WPR', 28, 23, 23, 'Wh')):
+        b.part(ref, 'R', '220 Ω', [((c, row), net, 'a'), ((c, end), '3V3', 'b')], 'stalk',
+               f'liegend senkrecht, {abs(end - row)} Raster, springt über die Bahnen {"darunter" if end > row else "darüber"}; Pull-up an 3,3 V')
+    for net, row, c, lab in (('BLK', 25, 17, 'Lichthebel Blinker'), ('WPF', 26, 19, 'Wischerhebel vorn'), ('FRN', 27, 21, 'Lichthebel Fernlicht'), ('WPR', 28, 23, 'Wischerhebel hinten')):
+        W((c + 1, row), net, lab, 'stalk')
     W((15, 24), 'GND2', 'GND Lenkstockhebel', 'stalk')
 
     order = ['TXD', 'RXD', 'CS', 'V12', 'LBUS', 'PU', 'E5V', 'BLK', 'WPF', 'FRN', 'WPR', '3V3', 'GND', 'GND2']
