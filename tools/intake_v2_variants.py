@@ -231,28 +231,49 @@ J = dict(fw=62.0, fd=52.0, ft=10.0, adp_ft=8.0, bore_r=19.0,
 
 
 TAB = dict(w=24.0, zc=120.0, hole=6.6, fillet=20.0)  # hole at z 120 (12 mm beyond the plate edge), round end r 12, root fillets r 20
-# half joint (user 2026-11-25): vertical dovetail in the head-flange web at the split, slides together along z
-# (mounting direction), open at top and bottom. Tongue on half B, groove in half A, because A has the thicker web:
-# A port-collar pocket at x -86.3 and runner 3 above z 23 from x -90.9; B pocket already at x -106.3.
-DT = dict(yc=12.0, neck=10.0, depth=6.0, angle=30.0, clr=0.2, z0=5.0, z1=23.0)  # axial play = clr / sin(angle) = 0.4 mm
+# half joint (user 2026-11-25): lying dovetail in the head-flange web at the split, profile in the x-z plane,
+# runs along y and is slid together along y (halves joined off the engine, then mounted as one part).
+# Locks pulling apart (x) and z in both directions, so a clamping force on one half also presses the other half
+# onto the head. A vertical (z-inserted) joint cannot do that: only the half put on last could press the other.
+# All flanks 45 deg so both halves print flange-down without supports; the tongue tip stands on the bed (z = 5).
+# Tongue on half B, groove in half A (A has the thicker web: port-collar pocket at x -86.3, B already at -106.3).
+# Groove closed at the bolt end (y -2.7) = stop that aligns the halves in y, open at the flange edge y +30.2.
+DT = dict(depth=4.0, n0=8.0, n1=16.5, h1=20.5, flat=1.0, y0=-2.5, y1=30.0, clr=0.2)  # 45 deg: play = clr / sin 45 = 0.28 mm
 
 
 def dovetail_pts(grow, xback):
-    """xy outline of the dovetail (trapezoid, neck width at the split face); grow = clearance of the groove,
-    xback = overlap behind the split face. No vertex on the split plane: coplanar edges there left slivers in the mesh."""
-    t, c = math.tan(math.radians(DT["angle"])), math.cos(math.radians(DT["angle"]))
-    xs, yc = G.SPLIT_X, DT["yc"]
-    hn = DT["neck"] / 2 + grow / c
-    xb, xt = xs - xback, xs + DT["depth"] + grow
-    hb, ht = hn - xback * t, hn + (xt - xs) * t
-    return [(xb, yc - hb), (xt, yc - ht), (xt, yc + ht), (xb, yc + hb)]
+    """x-z outline (counter-clockwise) of the tongue; grow = outward offset for the groove; xback = overlap behind
+    the split face along the flank lines (no vertex on the split plane: coplanar edges there left mesh slivers)"""
+    xs, d = G.SPLIT_X, DT
+    xt = xs + d["depth"]
+    lo = (d["n0"] - FACE_Z) / (d["depth"] - d["flat"])          # lower flank slope (1 = 45 deg)
+    up = (d["h1"] - d["n1"]) / d["depth"]                       # upper flank slope
+    pts = [(xs - xback, d["n0"] + xback * lo), (xt - d["flat"], FACE_Z), (xt, FACE_Z),
+           (xt, d["h1"]), (xs - xback, d["n1"] - xback * up)]
+    if not grow:
+        return pts
+    n = len(pts)
+    lines = []
+    for k in range(n):                       # offset every edge outward (CCW polygon -> outward normal = (dy, -dx))
+        (x0, z0), (x1, z1) = pts[k], pts[(k + 1) % n]
+        L = math.hypot(x1 - x0, z1 - z0)
+        nx, nz = (z1 - z0) / L, -(x1 - x0) / L
+        lines.append(((x0 + nx * grow, z0 + nz * grow), (x1 - x0, z1 - z0)))
+    out = []
+    for k in range(n):                       # vertex k = intersection of offset edges k-1 and k
+        (p, u), (q, v) = lines[k - 1], lines[k]
+        den = u[0] * v[1] - u[1] * v[0]
+        t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / den
+        out.append((p[0] + t * u[0], p[1] + t * u[1]))
+    return out
 
 
-def dovetail(grow, xback, z0, z1):
-    cs = mf.CrossSection([dovetail_pts(grow, xback)])
-    if cs.area() < 0:
-        cs = mf.CrossSection([list(reversed(dovetail_pts(grow, xback)))])
-    return mf.Manifold.extrude(cs, z1 - z0).translate((0, 0, z0))
+def dovetail(grow, xback, y0, y1):
+    pts = dovetail_pts(grow, xback)
+    cs = mf.CrossSection([[(x, -z) for x, z in pts]])
+    if cs.area() <= 0:                       # wrong winding gives an empty section, not a negative area
+        cs = mf.CrossSection([[(x, -z) for x, z in reversed(pts)]])
+    return mf.Manifold.extrude(cs, y1 - y0).rotate((-90, 0, 0)).translate((0, y0, 0))
 
 
 def ytab(x, y0, y1, z_edge, n=96):
@@ -396,11 +417,11 @@ if MODE in ("sls", "fdm", "fdm_kurz", "fdm_opt", "fdm_power", "sls_power", "fdm_
     a = part.trim_by_plane((1, 0, 0), G.SPLIT_X)
     b = part.trim_by_plane((-1, 0, 0), -G.SPLIT_X)
     if CFG.get("modular"):
-        tongue = dovetail(0.0, 1.0, DT["z0"], DT["z1"])
-        groove = dovetail(DT["clr"], 1.0, DT["z0"] - 1.0, DT["z1"] + 1.0)
-        # tongue must lie fully in former A material, and the path along +z must be free of A
+        tongue = dovetail(0.0, 1.0, DT["y0"], DT["y1"])
+        groove = dovetail(DT["clr"], 1.0, DT["y0"] - DT["clr"], DT["y1"] + 2.0)
+        # tongue must lie fully in former A material, and the path along +y must be free of A
         lost = tongue.volume() - (tongue ^ part).volume()
-        swept = (dovetail(0.0, 0.0, DT["z0"], 300.0) ^ (a - groove)).volume()
+        swept = (dovetail(0.0, 0.0, DT["y0"], DT["y1"] + 200.0) ^ (a - groove)).volume()
         if lost > 1.0 or swept > 0.01:
             raise RuntimeError(f"dovetail check failed: tongue outside web {lost:.2f} mm3, insertion path blocked {swept:.3f} mm3")
         a = (part - groove).trim_by_plane((1, 0, 0), G.SPLIT_X)
@@ -545,13 +566,13 @@ def build_step():
     if len(part.solids()) > 1:
         part = max(part.solids(), key=lambda x: x.volume)
     res = {"komplett": b_export(part, f"{OUT}/Ansaugung_v2_{CFG['tag']}_komplett.step")}
-    def b_dovetail(grow, xback, z0, z1):
-        face = Face(Wire.make_polygon([Vector(x, y, z0) for x, y in dovetail_pts(grow, xback)], close=True))
-        return Solid.extrude(face, Vector(0, 0, z1 - z0))
-    halves = {"Haelfte_A_x-plus": (part - b_dovetail(DT["clr"], 1.0, DT["z0"] - 1.0, DT["z1"] + 1.0))
+    def b_dovetail(grow, xback, y0, y1):
+        face = Face(Wire.make_polygon([Vector(x, y0, z) for x, z in dovetail_pts(grow, xback)], close=True))
+        return Solid.extrude(face, Vector(0, y1 - y0, 0))
+    halves = {"Haelfte_A_x-plus": (part - b_dovetail(DT["clr"], 1.0, DT["y0"] - DT["clr"], DT["y1"] + 2.0))
               .split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=Keep.TOP),
               "Haelfte_B_x-minus": part.split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=Keep.BOTTOM)
-              + b_dovetail(0.0, 1.0, DT["z0"], DT["z1"])}
+              + b_dovetail(0.0, 1.0, DT["y0"], DT["y1"])}
     for name, half in halves.items():
         res[name] = b_export(half, f"{OUT}/Ansaugung_v2_{CFG['tag']}_{name}.step")
     for name, od, idd, bead, flare in (("K100_Tuelle41", 41.0, 35.0, 43.0, 1.0), ("48er_Tuelle48", 48.3, 40.0, 50.3, 1.5)):
