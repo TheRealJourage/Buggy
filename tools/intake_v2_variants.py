@@ -233,14 +233,16 @@ J = dict(fw=62.0, fd=52.0, ft=10.0, adp_ft=8.0, bore_r=19.0,
 TAB = dict(w=24.0, zc=120.0, hole=6.6, fillet=20.0)  # hole at z 120 (12 mm beyond the plate edge), round end r 12, root fillets r 20
 # half joint (user 2026-11-25): lying hook tongue in the head-flange web at the split, profile in the x-z plane,
 # runs along y and is slid together along y (halves joined off the engine, then mounted as one part).
-# Profile = parallelogram rising 45 deg into A: its underside presses on A's floor (B pushed down takes A along),
-# its top sits under A's roof (A pushed down takes B along), and the upward slant locks pulling apart (x).
+# Profile: underside horizontal (B pushed down bears on A's floor with no sideways force), top rising 45 deg into A
+# (A pushed down bears on it and is pulled towards B; the slant locks pulling apart). The underside starts with a
+# 45 deg root chamfer so B prints without supports (only `flat` mm horizontal overhang); the chamfer gap along z is
+# clr*sqrt2 > clr, so the horizontal part takes the load first.
+# History: first lying version had the tongue tip on the gasket face (showed through, user); then a parallelogram
+# with both faces 45 deg (user: pressure on B slides it out along the 45 deg track and pushes the halves apart).
 # A vertical (z-inserted) joint cannot share clamping both ways: only the half put on last could press the other.
-# First lying version had the tongue tip on the gasket face; user: it showed through the face -> A keeps a closed
-# floor now. All faces 45 deg or vertical, both halves print flange-down without supports.
 # Tongue on half B, groove in half A (A has the thicker web: port-collar pocket at x -86.3, B already at -106.3).
 # Groove closed at the bolt end (y -2.7) = stop that aligns the halves in y, open at the flange edge y +30.2.
-DT = dict(depth=4.0, n0=8.0, n1=16.3, slope=1.0, y0=-2.5, y1=30.0, clr=0.2)  # 45 deg: play = clr / sin 45 = 0.28 mm
+DT = dict(depth=4.0, n0=8.0, n1=16.3, chamfer=2.0, y0=-2.5, y1=30.0, clr=0.2)  # A floor 2.8 mm at the root, 4.8 under the flat
 
 
 def dovetail_pts(grow, xback):
@@ -248,8 +250,8 @@ def dovetail_pts(grow, xback):
     for the groove; xback = overlap behind the split face along the flank lines (no vertex on the split plane:
     coplanar edges there left mesh slivers)"""
     xs, d = G.SPLIT_X, DT
-    xb, xt, k = xs - xback, xs + d["depth"], d["slope"]
-    pts = [(xb, d["n0"] - xback * k), (xt, d["n0"] + d["depth"] * k), (xt, d["n1"] + d["depth"] * k), (xb, d["n1"] - xback * k)]
+    xb, xt, c = xs - xback, xs + d["depth"], d["chamfer"]
+    pts = [(xb, d["n0"] - xback), (xs + c, d["n0"] + c), (xt, d["n0"] + c), (xt, d["n1"] + d["depth"]), (xb, d["n1"] - xback)]
     if not grow:
         return pts
     n = len(pts)
