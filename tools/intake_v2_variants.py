@@ -231,6 +231,28 @@ J = dict(fw=62.0, fd=52.0, ft=10.0, adp_ft=8.0, bore_r=19.0,
 
 
 TAB = dict(w=24.0, zc=120.0, hole=6.6, fillet=20.0)  # hole at z 120 (12 mm beyond the plate edge), round end r 12, root fillets r 20
+# half joint (user 2026-11-25): vertical dovetail in the head-flange web at the split, slides together along z
+# (mounting direction), open at top and bottom. Tongue on half B, groove in half A, because A has the thicker web:
+# A port-collar pocket at x -86.3 and runner 3 above z 23 from x -90.9; B pocket already at x -106.3.
+DT = dict(yc=12.0, neck=10.0, depth=6.0, angle=30.0, clr=0.2, z0=5.0, z1=23.0)  # axial play = clr / sin(angle) = 0.4 mm
+
+
+def dovetail_pts(grow, xback):
+    """xy outline of the dovetail (trapezoid, neck width at the split face); grow = clearance of the groove,
+    xback = overlap behind the split face. No vertex on the split plane: coplanar edges there left slivers in the mesh."""
+    t, c = math.tan(math.radians(DT["angle"])), math.cos(math.radians(DT["angle"]))
+    xs, yc = G.SPLIT_X, DT["yc"]
+    hn = DT["neck"] / 2 + grow / c
+    xb, xt = xs - xback, xs + DT["depth"] + grow
+    hb, ht = hn - xback * t, hn + (xt - xs) * t
+    return [(xb, yc - hb), (xt, yc - ht), (xt, yc + ht), (xb, yc + hb)]
+
+
+def dovetail(grow, xback, z0, z1):
+    cs = mf.CrossSection([dovetail_pts(grow, xback)])
+    if cs.area() < 0:
+        cs = mf.CrossSection([list(reversed(dovetail_pts(grow, xback)))])
+    return mf.Manifold.extrude(cs, z1 - z0).translate((0, 0, z0))
 
 
 def ytab(x, y0, y1, z_edge, n=96):
@@ -373,6 +395,17 @@ if MODE in ("sls", "fdm", "fdm_kurz", "fdm_opt", "fdm_power", "sls_power", "fdm_
             info[f"test_Rohr{k + 1}"] = save(part ^ region, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Test_Rohr{k + 1}_port_x{port[0]:+.1f}.stl")
     a = part.trim_by_plane((1, 0, 0), G.SPLIT_X)
     b = part.trim_by_plane((-1, 0, 0), -G.SPLIT_X)
+    if CFG.get("modular"):
+        tongue = dovetail(0.0, 1.0, DT["z0"], DT["z1"])
+        groove = dovetail(DT["clr"], 1.0, DT["z0"] - 1.0, DT["z1"] + 1.0)
+        # tongue must lie fully in former A material, and the path along +z must be free of A
+        lost = tongue.volume() - (tongue ^ part).volume()
+        swept = (dovetail(0.0, 0.0, DT["z0"], 300.0) ^ (a - groove)).volume()
+        if lost > 1.0 or swept > 0.01:
+            raise RuntimeError(f"dovetail check failed: tongue outside web {lost:.2f} mm3, insertion path blocked {swept:.3f} mm3")
+        a = (part - groove).trim_by_plane((1, 0, 0), G.SPLIT_X)
+        b += tongue
+        info["dovetail"] = dict(DT, tongue_mm3=round(tongue.volume(), 1))
     info["A"] = save(a, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Haelfte_A_x-plus.stl")
     info["B"] = save(b, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Haelfte_B_x-minus.stl")
 else:
@@ -512,9 +545,15 @@ def build_step():
     if len(part.solids()) > 1:
         part = max(part.solids(), key=lambda x: x.volume)
     res = {"komplett": b_export(part, f"{OUT}/Ansaugung_v2_{CFG['tag']}_komplett.step")}
-    for name, keep in (("Haelfte_A_x-plus", Keep.TOP), ("Haelfte_B_x-minus", Keep.BOTTOM)):
-        res[name] = b_export(part.split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=keep),
-                             f"{OUT}/Ansaugung_v2_{CFG['tag']}_{name}.step")
+    def b_dovetail(grow, xback, z0, z1):
+        face = Face(Wire.make_polygon([Vector(x, y, z0) for x, y in dovetail_pts(grow, xback)], close=True))
+        return Solid.extrude(face, Vector(0, 0, z1 - z0))
+    halves = {"Haelfte_A_x-plus": (part - b_dovetail(DT["clr"], 1.0, DT["z0"] - 1.0, DT["z1"] + 1.0))
+              .split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=Keep.TOP),
+              "Haelfte_B_x-minus": part.split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=Keep.BOTTOM)
+              + b_dovetail(0.0, 1.0, DT["z0"], DT["z1"])}
+    for name, half in halves.items():
+        res[name] = b_export(half, f"{OUT}/Ansaugung_v2_{CFG['tag']}_{name}.step")
     for name, od, idd, bead, flare in (("K100_Tuelle41", 41.0, 35.0, 43.0, 1.0), ("48er_Tuelle48", 48.3, 40.0, 50.3, 1.5)):
         one = b_adapter(0.0, 0.0, 0.0, od, idd, bead, flare).rotate(Axis.X, 90)
         res["adapter_" + name] = b_export(one, f"{OUT}/Ansaugung_v2_Adapter_{name}_1Stueck_Druck.step")
