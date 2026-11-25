@@ -135,13 +135,19 @@
    "parts": [],
    "free": [
     {
-     "name": "ZL180 45 x 45 x 45 (in der Box oder aussen: offen)"
+     "name": "ZL180 45 x 45 x 45 (in der Box oder aussen: offen)",
+     "x": 104.2,
+     "y": -140.0
     },
     {
-     "name": "Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)"
+     "name": "Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)",
+     "x": 104.2,
+     "y": -70.0
     },
     {
-     "name": "Erweiterung"
+     "name": "Erweiterung",
+     "x": 169.2,
+     "y": -100.0
     }
    ]
   }

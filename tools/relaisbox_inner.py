@@ -345,7 +345,7 @@ def layout_json(trays, solids):
                         fan=[round(v, 1) for v in t['fan_pos']] if t.get('fan') else None,
                         parts=[dict(key=p['key'], name=p['name'], screw=p['screw'], note=p.get('note', ''), standoff=p['standoff'],
                                     top=round(top(p), 1)) for p in t['placed']],
-                        free=[dict(name=f[0]) for f in t['free']]))
+                        free=[dict(name=f[0], x=round((t['body0'] + t['body1']) / 2 + f[1], 1), y=f[2]) for f in t['free']]))
     return dict(floor=FLOOR, gap=GAP, ft=FT, lid=LID_UNDER, ty=[TY0, TY1], trays=out)
 
 
