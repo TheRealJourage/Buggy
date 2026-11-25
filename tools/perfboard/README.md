@@ -34,7 +34,7 @@ Der Front-Controller (`left.py`, `right.py`, Viewer `viewer/nucleo-front.html`) 
 | Datei | Inhalt |
 |---|---|
 | `router.py` | Labyrinth-Router: verbindet die Anschlüsse jedes Netzes mit Lötbahnen (orthogonal), notfalls mit Drahtbrücken (`jumpers`); 1 Netz je Loch. `Board(name, cols, rows, header)`, `part()`, `pad()`, `preroute()`, `take()`, `route()`, `check()`, `ascii()` |
-| `left.py`, `right.py`, `export.py` | Front-Controller auf Lager-Platinen (2026-11-25): links 4 × 6 cm (cols 13–26, rows 11–30, komplett unter dem Nucleo), rechts 6 × 8 cm (cols 29–50, rows 10–36, innen flach, außen stehend). `python3 export.py <datei.json>` → JSON als `const DATA = …;` in `viewer/nucleo-front.html` |
+| `left.py`, `right.py`, `export.py` | Front-Controller auf Lager-Platinen (2026-11-25): beide 6 × 8 cm (links cols 5–26 / rows 11–37, Spalte 5–12 leer und abschneidbar; rechts cols 29–50 / rows 10–36), gewinkelte JST-XH-Buchsen außerhalb des Nucleo (`jst(..., opening='D'|'R')`, Gehäuse im Viewer mit Platzhalter-Tiefe 3,8 Raster), 1 Drahtbrücke rechts. `python3 export.py <datei.json>` → JSON als `const DATA = …;` in `viewer/nucleo-front.html` |
 | `heck_left.py` | Relaisbox CN7 auf 6 × 8 cm (Stand 2026-11-20) – **Vorlage für den Front-Umbau** |
 | `heck_export.py` | routet, prüft (`check`), schreibt JSON für den Viewer |
 

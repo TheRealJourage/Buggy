@@ -1,21 +1,24 @@
-"""Front controller (hub, Nucleo-F446RE): plug-on board for CN7 on the small 4 x 6 cm perfboard (14 x 20 holes, A..T).
-Board sits completely under the Nucleo (cols 13..26, rows 11..30): only flat parts, all cables soldered to pads
-(exit downwards), plug at the cable end. Hole coordinates as in router.py: CN7 odd = col 13 (outer), even = col 14 (inner), pin 1 in row 12."""
+"""Front controller (hub, Nucleo-F446RE): plug-on board for CN7 on a 6 x 8 cm perfboard (22 x 27 holes, 1..22 / A..AA),
+board = cols 5..26, rows 11..37; cols 5..12 stay empty (can be cut off). Under the Nucleo (rows <= 31) only flat parts.
+Angled JST-XH sockets (90 deg, housing only towards the plug) in row 34 below the Nucleo, opening down to the board edge.
+J2 (5 V feed) stays a soldered cable: E5V sits between CS and GND and cannot reach the edge without a bridge.
+Hole coordinates as in router.py: CN7 odd = col 13 (outer), even = col 14 (inner), pin 1 in row 12."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from router import Board
 
-C0, R0 = 13, 11          # board = cols C0..C0+13, rows R0..R0+19
+C0, R0 = 5, 11           # board = cols C0..C0+21, rows R0..R0+26
 
 
-def jst(b, ref, title, pins, at, card, vertical=False):
+def jst(b, ref, title, pins, at, card, vertical=False, opening='D'):
+    """angled JST-XH socket; pins listed in hole order, each (net, label, pin number); housing extends towards `opening`"""
     c, r = at
     holes = [(c, r + k) if vertical else (c + k, r) for k in range(len(pins))]
-    b.part(ref, 'JST', f'JST XH {len(pins)}-polig', [(h, net, str(k + 1)) for k, (h, (net, lab)) in enumerate(zip(holes, pins))], card,
-           title, names=[lab for net, lab in pins], title=title)
+    b.part(ref, 'JST', f'JST XH {len(pins)}-polig, 90° gewinkelt', [(h, net, str(no)) for h, (net, lab, no) in zip(holes, pins)], card,
+           title, names=[lab for net, lab, no in pins], title=title, opening=opening)
 
 
 def build():
-    b = Board('L', (C0, C0 + 13), (R0, R0 + 19), 'CN7')
+    b = Board('L', (C0, C0 + 21), (R0, R0 + 26), 'CN7')
     P = b.pin
     P(1, 'TXD'); P(2, 'RXD'); P(4, 'CS'); P(6, 'E5V'); P(8, 'GND'); P(16, '3V3'); P(20, 'GND2'); P(22, 'GND2')
     P(28, 'BLK'); P(30, 'WPF'); P(32, 'FRN'); P(34, 'WPR')
@@ -46,28 +49,25 @@ def build():
     b.part('C2', 'C', '220 pF', [((23, 14), 'LBUS', 'a'), ((23, 16), 'GND', 'b')], 'lin', 'nie 100 nF an LBUS')
     b.part('R1', 'R', '1 kΩ', [((24, 14), 'LBUS', 'a'), ((24, 18), 'PU', 'b')], 'lin', 'Master-Pull-up, liegend senkrecht')
     b.part('D1', 'D', '1N4148', [((25, 18), 'PU', 'k'), ((25, 14), 'V12', 'a')], 'lin', 'liegend senkrecht, Ring unten (zum 1 kΩ)')
-    W((26, 13), 'V12', '12 V Zündschalter (LIN)', 'lin')
-    W((26, 16), 'LBUS', 'LIN-Draht Lenkrad', 'lin')
-    W((26, 17), 'GND', 'GND Lenkrad', 'lin')
 
-    # ---------- 3.3 V: elko right of CN7-16, GND2 from CN7-20/22 stays left, 3V3 goes around it ----------
-    b.preroute('3V3', [(14, 19), (19, 19), (19, 23), (26, 23), (26, 30), (17, 30)])
-    b.part('C5', 'E', '10 µF/25 V (liegend)', [((18, 19), '3V3', '+'), ((18, 20), 'GND2', '-')], 'v3', 'liegend, Körper nach rechts über Spalte 7–10; Minus (Streifen) unten')
+    # ---------- 3.3 V: elko right of CN7-16, rail down col 22; GND2 from CN7-20/22 down col 20 and along row 35 ----------
+    b.preroute('3V3', [(14, 19), (22, 19), (22, 33), (21, 33), (21, 34)])
+    b.part('C5', 'E', '10 µF/25 V (liegend)', [((18, 19), '3V3', '+'), ((18, 20), 'GND2', '-')], 'v3', 'liegend, Körper nach rechts über Spalte 14–18; Minus (Streifen) unten')
     b.preroute('GND2', [(14, 21), (18, 21), (18, 20)])
-    b.preroute('GND2', [(14, 22), (15, 22), (15, 24)])
-    W((20, 24), '3V3', '3,3 V → rechte Platine', 'v3')
-    W((15, 23), 'GND2', 'GND → rechte Platine', 'v3')
+    b.preroute('GND2', [(14, 22), (20, 22), (20, 35), (14, 35), (14, 34)])
+    b.preroute('GND2', [(20, 35), (24, 35), (24, 34)])
 
-    # ---------- steering-column stalk: single 220 Ohm pull-ups, lying, long, jumping over the neighbouring lanes ----------
-    # 3V3 rails: row 23 (above) and row 30 (below), joined by col 26; resistors in every second column (bodies 5 mm apart)
-    for net, row, c in (('BLK', 25, 17), ('WPF', 26, 19), ('FRN', 27, 21), ('WPR', 28, 23)):
-        b.preroute(net, [(14, row), (c + 1, row)])
-    for ref, net, row, c, end, lab in (('R2', 'BLK', 25, 17, 30, 'Bl'), ('R3', 'WPF', 26, 19, 30, 'Wv'), ('R4', 'FRN', 27, 21, 23, 'Fl'), ('R5', 'WPR', 28, 23, 23, 'Wh')):
-        b.part(ref, 'R', '220 Ω', [((c, row), net, 'a'), ((c, end), '3V3', 'b')], 'stalk',
-               f'liegend senkrecht, {abs(end - row)} Raster, springt über die Bahnen {"darunter" if end > row else "darüber"}; Pull-up an 3,3 V')
-    for net, row, c, lab in (('BLK', 25, 17, 'Lichthebel Blinker'), ('WPF', 26, 19, 'Wischerhebel vorn'), ('FRN', 27, 21, 'Lichthebel Fernlicht'), ('WPR', 28, 23, 'Wischerhebel hinten')):
-        W((c + 1, row), net, lab, 'stalk')
-    W((15, 24), 'GND2', 'GND Lenkstockhebel', 'stalk')
+    # ---------- steering-column stalk: staircase down to J3, single 220 Ohm pull-ups lying to the 3V3 rail (col 22) ----------
+    for net, row, c in (('BLK', 25, 18), ('WPF', 26, 17), ('FRN', 27, 16), ('WPR', 28, 15)):
+        b.preroute(net, [(14, row), (c, row), (c, 34)])
+    for ref, net, row, c in (('R2', 'BLK', 26, 18), ('R3', 'WPF', 28, 17), ('R4', 'FRN', 30, 16), ('R5', 'WPR', 32, 15)):
+        b.part(ref, 'R', '220 Ω', [((c, row), net, 'a'), ((22, row), '3V3', 'b')], 'stalk',
+               f'liegend, {22 - c} Raster, springt über die Bahnen rechts davon; Pull-up an 3,3 V')
+
+    # ---------- angled JST sockets in row 34 (outside the Nucleo), opening down ----------
+    jst(b, 'J3', 'Lenkstockhebel', [('GND2', 'GND', 1), ('WPR', 'Wischer hinten', 2), ('FRN', 'Fernlicht', 3), ('WPF', 'Wischer vorn', 4), ('BLK', 'Blinker', 5)], (14, 34), 'stalk')
+    jst(b, 'J4', '3,3 V → rechte Platine', [('GND2', 'GND', 2), ('3V3', '3,3 V', 1)], (20, 34), 'v3')
+    jst(b, 'J1', 'Lenkrad / LIN', [('GND2', 'GND', 3), ('LBUS', 'LIN', 2), ('V12', '12 V Zündschalter', 1)], (24, 34), 'lin')
 
     order = ['TXD', 'RXD', 'CS', 'V12', 'LBUS', 'PU', 'E5V', 'BLK', 'WPF', 'FRN', 'WPR', '3V3', 'GND', 'GND2']
     return b, order

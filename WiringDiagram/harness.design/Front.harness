@@ -368,7 +368,7 @@
         },
         {
           "id": "xPjqIk",
-          "signal": "E1 PA8 Pumpe laeuft (J9/1, 10k an 3V3 + 1N5819)"
+          "signal": "E1 PC4 Pumpe laeuft (J9/1, 10k an 3V3 + 1N5819)"
         },
         {
           "id": "d8SLZT",
@@ -380,11 +380,11 @@
         },
         {
           "id": "Vlkur3",
-          "signal": "E4 PB4 Kupplung S1 (J9/3, 10k an 3V3 + 1N5819)"
+          "signal": "E4 PB14 Kupplung S1 (J9/3, 10k an 3V3 + 1N5819)"
         },
         {
           "id": "MS1fXh",
-          "signal": "E5 PB10 Kupplung S2 (J9/2, 10k an 3V3 + 1N5819)"
+          "signal": "E5 PB13 Kupplung S2 (J9/2, 10k an 3V3 + 1N5819)"
         },
         {
           "id": "JmI4mA",
