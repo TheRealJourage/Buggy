@@ -18,7 +18,7 @@ os.makedirs(OUT, exist_ok=True)
 
 BASE_PITCH = 379.3 / 5
 PORT_MID = -97.8
-ENDS = [(PORT_MID + (2.5 - k) * BASE_PITCH, 92.0, 82.0) for k in range(6)]   # base flange faces (y) and axes (x, z)
+ENDS = [(PORT_MID + (2.5 - k) * BASE_PITCH, 92.0, 102.0) for k in range(6)]  # base flange faces (y) and axes (x, z); z 82 -> 102 with the 20 mm lead (2026-12-06)
 J = dict(fw=62.0, fd=52.0, ft=8.0, bore_r=19.0, bolt=(24.0, 18.0), hole=5.6)
 OD, ID, BEAD_OD, FLARE = 48.3, 40.0, 50.3, 1.5
 NECK0, SPIGOT_L = 6.0, 22.0          # straight neck before the S-bend, spigot length
