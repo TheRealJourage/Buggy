@@ -19,6 +19,8 @@ ADAPTER = VAULT / "v2-Modular/Ansaugung_v2_Adapter_K100_Tuelle41_1Stueck_Druck.s
 DENSITY = 1.06
 
 GRP_T, GRP_B, GRP_O = "Zug", "Biegung", "Sonstiges"
+# trimmed plan 2026-12-09: id -> pieces (other coupons stay available in part_specs / pacf_test_coupons.py)
+PLAN = {"zug-z": 3, "adapter": 2, "einsatz": 1, "becher-68": 1}
 
 TENSILE_STEPS = [
     "Bolzen oder Karabiner durch beide Augen (Ø 10,5), ein Ende fest anhängen.",
@@ -49,7 +51,7 @@ def part_specs():
         dict(id="zug-z", file="PAHT-CF_Test_Zug_Z_stehend_Querschnitt3x3.stl", group=GRP_T,
              short="Zug Z stehend", title="Zugstab Z, stehend gedruckt",
              purpose="Lagenhaftung: Die Kraft zieht die Schichten auseinander. Das ist die wichtigste Zahl für die Ansaugbrücke.",
-             count="3 roh + 3 getempert",
+             count="3",
              facts=[["Querschnitt", "3 × 3 mm = 9 mm²"], ["Umrechnung", "MPa = 1,09 × kg"],
                     ["Erwartung", "Datenblatt 47 MPa → 43 kg; im Bauteil eher 15–20 MPa → 14–18 kg (Hypothese)"],
                     ["Druck", "mehrere gleichzeitig, Brim, 150 mm hoch"]],
@@ -82,8 +84,8 @@ def part_specs():
                        dict(t="arrow", from_=[5, 18, 75], dir=[0, 1, 0], len=30)]))
         for o in ("XY", "Z") for r in ("0.5", "4")
     ] + [
-        dict(id="becher-68", file="PAHT-CF_Test_Becher_Wand6.8.stl", group=GRP_O, short="Becher 6,8",
-             title="Becher, Wand 6,8 mm", purpose="Dichtheit der Wand wie am Grundteil (Wand 6,8). Feuchte Außenwand heißt Falschluft.",
+        dict(id="becher-68", file="PAHT-CF_Test_Becher_Wand6.8.stl", group=GRP_O, short="Becher 6,8 (optional)",
+             title="Becher, Wand 6,8 mm (optional)", purpose="Dichtheit der Wand wie am Grundteil (Wand 6,8). Feuchte Außenwand heißt Falschluft.",
              count="1", facts=[["Innen", "Ø 38 mm wie der Kanal"], ["Wand", "6,8 mm"], ["Boden", "3 mm"]],
              steps=["Mit Wasser und einem Tropfen Spüli füllen.", "1 h stehen lassen.", "Außen auf Schwitzen oder Tropfen prüfen."],
              helpers=[dict(t="pin", mat="water", r=18.8, from_=[25.8, 25.8, 3.2], to=[25.8, 25.8, 37])]),
@@ -95,7 +97,7 @@ def part_specs():
         dict(id="einsatz", file="PAHT-CF_Test_Gewindeeinsatz_Platte10.stl", group=GRP_O, short="Einsatzplatte M5",
              title="Platte 10 mm mit M5-Gewindeeinsätzen",
              purpose="Gewindeeinsätze wie im Teil (Bohrung Ø 6,4) und Kriechen unter Wärme: Wird die Schraube bei 100 °C locker?",
-             count="2", facts=[["Dicke", "10 mm wie die Endplatte"], ["Bohrungen", "2 × Ø 6,4 (Einsatz), 1 × Ø 5,5 durch"],
+             count="1", facts=[["Dicke", "10 mm wie die Endplatte"], ["Bohrungen", "2 × Ø 6,4 (Einsatz), 1 × Ø 5,5 durch"],
                                ["Anzug", "≈ 1–1,5 Nm (Hypothese, aus Ansaugung.md)"]],
              steps=["Zwei M5-Einsätze einschmelzen (gelb).", "Durch Ø 5,5 eine M5 mit Scheibe auf ein Blech schrauben (grau), ≈ 1–1,5 Nm.",
                     "2 h auf das Druckbett bei 100 °C, abkühlen lassen.", "Prüfen, ob die Schraube locker ist. Einsätze danach bis zum Durchdrehen anziehen."],
@@ -106,7 +108,7 @@ def part_specs():
                       dict(t="pin", r=4.2, from_=[48, 11, 11], to=[48, 11, 15])]),
         dict(id="adapter", file=str(ADAPTER), group=GRP_O, short="K100-Adapter (echt)",
              title="K100-Adapter, echtes Teil", purpose="Das echte Teil mit Tülle. Zeigt, ob die Tülle in dieser Druckrichtung den Seitenzug aushält.",
-             count="2", facts=[["Tülle", "außen 41 / innen 35"], ["Flansch", "62 × 52, 4 × M5"], ["Datei", "aus v2-Modular, unverändert"]],
+             count="2 (eins zum Zerbrechen, eins bleibt als echtes Teil)", facts=[["Tülle", "außen 41 / innen 35"], ["Flansch", "62 × 52, 4 × M5"], ["Datei", "aus v2-Modular, unverändert"]],
              steps=["Mit 4 × M5 und Scheiben auf ein Brett schrauben.", "Rohr oder Schlauchstück in die Tülle stecken.",
                     "In ≈ 50 mm Höhe über dem Flansch seitlich ziehen, Peak/Hold.", "Bruchlast und Bruchstelle notieren."],
              helpers=[dict(t="box", mat="wood", min=[-20, -15, -12], max=[82, 67, 0]),
@@ -125,7 +127,8 @@ def encode(mesh):
 
 def main(outs):
     parts = []
-    for s in part_specs():
+    specs = {s["id"]: s for s in part_specs()}
+    for s in (specs[i] for i in PLAN):
         path = Path(s["file"]) if s["file"].startswith("/") else COUPONS / s["file"]
         mesh = trimesh.load(path, process=True)
         if not mesh.is_watertight:
@@ -133,8 +136,7 @@ def main(outs):
         pos, idx, size = encode(mesh)
         s["helpers"] = [{("from" if k == "from_" else k): v for k, v in h.items()} for h in s["helpers"]]
         parts.append(dict(s, file=path.name, pos=pos, idx=idx, size=size, grams=mesh.volume / 1000 * DENSITY))
-    counts = {"zug-xy": 6, "zug-z": 6, "becher-68": 1, "becher-3": 1, "einsatz": 2, "adapter": 2}
-    plan = sum(p["grams"] * counts.get(p["id"], 3) for p in parts)
+    plan = sum(p["grams"] * PLAN[p["id"]] for p in parts)
     data = dict(density=DENSITY, planGrams=round(plan), parts=parts)
 
     js = subprocess.run(["npx", "--yes", "esbuild@0.25.0", str(HERE / "app.js"), "--bundle", "--minify", "--format=iife",
