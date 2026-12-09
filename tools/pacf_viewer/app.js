@@ -12,16 +12,97 @@ function decode(b64, Type) {
 }
 
 function buildGeometry(p) {
-  const q = decode(p.pos, Int16Array);
-  const pos = new Float32Array(q.length);
-  for (let i = 0; i < q.length; i++) pos[i] = q[i] * DATA.scale;
-  const idx = decode(p.idx, Uint16Array);
+  const pos = decode(p.pos, Float32Array);
+  const idx = decode(p.idx, Uint32Array);
   let g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g = g.toNonIndexed();
   g.computeVertexNormals();
   return g;
+}
+
+function stlBytes(p) {
+  const v = decode(p.pos, Float32Array);
+  const f = decode(p.idx, Uint32Array);
+  const n = f.length / 3;
+  const buf = new ArrayBuffer(84 + n * 50);
+  const dv = new DataView(buf);
+  const head = `${p.file} - PAHT-CF test coupon, mm`;
+  for (let i = 0; i < Math.min(head.length, 80); i++) dv.setUint8(i, head.charCodeAt(i) & 0x7f);
+  dv.setUint32(80, n, true);
+  let o = 84;
+  for (let t = 0; t < n; t++) {
+    const a = f[3 * t] * 3, b = f[3 * t + 1] * 3, c = f[3 * t + 2] * 3;
+    const ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2];
+    const wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
+    let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    for (const x of [nx / l, ny / l, nz / l]) { dv.setFloat32(o, x, true); o += 4; }
+    for (const k of [a, b, c]) for (let j = 0; j < 3; j++) { dv.setFloat32(o, v[k + j], true); o += 4; }
+    o += 2;
+  }
+  return new Uint8Array(buf);
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(d) {
+  let c = 0xffffffff;
+  for (let i = 0; i < d.length; i++) c = CRC_TABLE[(c ^ d[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  for (const { name, data } of files) {
+    const nm = enc.encode(name), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+    lh.setUint16(26, nm.length, true);
+    chunks.push(new Uint8Array(lh.buffer), nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, nm.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nm);
+    offset += 30 + nm.length + data.length;
+  }
+  const size = central.reduce((s, c) => s + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, size, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function downloadPart(id) {
+  const p = DATA.parts.find((q) => q.id === id);
+  saveBlob(new Blob([stlBytes(p)], { type: 'model/stl' }), p.file);
+}
+
+function downloadAll() {
+  saveBlob(zipStore(DATA.parts.map((p) => ({ name: p.file, data: stlBytes(p) }))), 'PAHT-CF_Pruefkoerper_STL.zip');
 }
 
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -198,7 +279,9 @@ function renderInfo(p) {
       <dl class="facts"><div><dt>Teile</dt><dd>${DATA.parts.length} Typen</dd></div>
       <div><dt>Je 1 Stück</dt><dd>${DATA.parts.reduce((s, q) => s + q.grams, 0).toFixed(0)} g</dd></div>
       <div><dt>Ganzer Plan</dt><dd>≈ ${DATA.planGrams} g + Brim/Spülen</dd></div></dl>
-      <p class="note">Alle Teile mit <b>100 % Füllung</b> drucken. Gewichte aus dem Volumen bei ${DATA.density} g/cm³ (Datenblatt), der Slicer sagt es genau.</p>`;
+      <p class="note">Alle Teile mit <b>100 % Füllung</b> drucken. Gewichte aus dem Volumen bei ${DATA.density} g/cm³ (Datenblatt), der Slicer sagt es genau.</p>
+      <button class="dl" type="button" data-dl="all">Alle ${DATA.parts.length} STLs als ZIP herunterladen</button>
+      <p class="note">Einzelne STL: Teil links wählen, Knopf unter der Beschreibung.</p>`;
     return;
   }
   const rows = p.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
@@ -207,6 +290,7 @@ function renderInfo(p) {
       <div><dt>Maße</dt><dd>${p.size.map((v) => v.toFixed(1).replace('.', ',')).join(' × ')} mm</dd></div>
       <div><dt>Gewicht</dt><dd>${p.grams.toFixed(1).replace('.', ',')} g je Stück</dd></div>
       <div><dt>Anzahl</dt><dd>${p.count}</dd></div></dl>
+    <button class="dl" type="button" data-dl="${p.id}">STL herunterladen</button>
     <h3>So prüfen</h3><ol>${p.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
     <p class="file">${p.file}</p>`;
 }
@@ -252,6 +336,11 @@ $('#helpers').addEventListener('change', (e) => {
   if (h) h.visible = showHelpers;
 });
 $('#reset').addEventListener('click', () => frame(content));
+$('#info').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-dl]');
+  if (!b) return;
+  b.dataset.dl === 'all' ? downloadAll() : downloadPart(b.dataset.dl);
+});
 
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();

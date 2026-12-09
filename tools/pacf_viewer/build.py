@@ -17,7 +17,6 @@ VAULT = Path("/srv/data/obsidian/vault/Buggy/Ansaugung")
 COUPONS = VAULT / "Materialtest-PAHT-CF"
 ADAPTER = VAULT / "v2-Modular/Ansaugung_v2_Adapter_K100_Tuelle41_1Stueck_Druck.stl"
 DENSITY = 1.06
-SCALE = 0.005  # mm per int16 step, max 163 mm
 
 GRP_T, GRP_B, GRP_O = "Zug", "Biegung", "Sonstiges"
 
@@ -119,10 +118,8 @@ def part_specs():
 def encode(mesh):
     lo = mesh.bounds[0]
     v = mesh.vertices - lo
-    q = np.round(v / SCALE).astype(np.int16)
-    assert np.abs(v / SCALE).max() < 32767
-    f = mesh.faces.astype(np.uint16)
-    assert mesh.faces.max() < 65536
+    q = v.astype("<f4")
+    f = mesh.faces.astype("<u4")
     return base64.b64encode(q.tobytes()).decode(), base64.b64encode(f.tobytes()).decode(), (mesh.bounds[1] - lo).tolist()
 
 
@@ -138,7 +135,7 @@ def main(outs):
         parts.append(dict(s, file=path.name, pos=pos, idx=idx, size=size, grams=mesh.volume / 1000 * DENSITY))
     counts = {"zug-xy": 6, "zug-z": 6, "becher-68": 1, "becher-3": 1, "einsatz": 2, "adapter": 2}
     plan = sum(p["grams"] * counts.get(p["id"], 3) for p in parts)
-    data = dict(scale=SCALE, density=DENSITY, planGrams=round(plan), parts=parts)
+    data = dict(density=DENSITY, planGrams=round(plan), parts=parts)
 
     js = subprocess.run(["npx", "--yes", "esbuild@0.25.0", str(HERE / "app.js"), "--bundle", "--minify", "--format=iife",
                          "--alias:three=" + str(HERE.parent.parent / "viewer/vendor/three.module.js")],
