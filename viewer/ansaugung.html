@@ -24,7 +24,7 @@
 <body>
 <div id="bar">
   <b>Ansaug-Übergang v2 (Entwurf)</b>
-  <label>Variante <select id="variant"><option value="modular">Modular FDM (Grundteil + Schraub-Adapter K100)</option><option value="modular48">Modular FDM (Grundteil + Schraub-Adapter 48)</option><option value="test">Passprobe Modular: Außenrohre 1 + 6 einzeln</option><option value="power_sls">Leistung SLS (Kanal 38, Tülle 48, Stützaugen)</option><option value="power">Leistung FDM (Kanal 38, Tülle 48, 2 Hälften)</option><option value="sls">SLS (Wand 4, 3 Stützaugen, am Stück bestellen)</option><option value="fdm">FDM (Wand 6,8, 2 Hälften)</option><option value="opt">FDM optimiert (Bogen ab Dichtfläche, R 78, 2 Hälften)</option><option value="kurz">FDM kurz (Bogen R 90, 2 Hälften)</option><option value="guss">Alu-Guss (Wand 6, 6 Rohre, +1,3 %)</option></select></label>
+  <label>Variante <select id="variant"><option value="modular">Modular FDM (Grundteil + Schraub-Adapter K100)</option><option value="modular48">Modular FDM (Grundteil + Schraub-Adapter 48)</option><option value="modular48v80">Test: 48er-Adapter mit Versatz für Klappen-Teilung 80 (GSX-R, 2026-12-04)</option><option value="modular48v88">Test: 48er-Adapter mit Versatz für Klappen-Teilung 88 (AT Power 45, 2026-12-04)</option><option value="test">Passprobe Modular: Außenrohre 1 + 6 einzeln</option><option value="power_sls">Leistung SLS (Kanal 38, Tülle 48, Stützaugen)</option><option value="power">Leistung FDM (Kanal 38, Tülle 48, 2 Hälften)</option><option value="sls">SLS (Wand 4, 3 Stützaugen, am Stück bestellen)</option><option value="fdm">FDM (Wand 6,8, 2 Hälften)</option><option value="opt">FDM optimiert (Bogen ab Dichtfläche, R 78, 2 Hälften)</option><option value="kurz">FDM kurz (Bogen R 90, 2 Hälften)</option><option value="guss">Alu-Guss (Wand 6, 6 Rohre, +1,3 %)</option></select></label>
   <span><button data-v="iso">Schräg</button> <button data-v="side">Seite</button> <button data-v="front">Vorn</button> <button data-v="top">Oben</button></span>
   <label><input id="einbau" type="checkbox"> Einbaulage (Tüllen nach oben)</label>
   <label><input id="showA" type="checkbox" checked> Hälfte A / Rohr 1–3</label>
@@ -54,11 +54,12 @@
     <tr><td>Hälfte A / B (je 3 Zylinder), x × y × z</td><td>≈ 214 × 190 × 132</td></tr>
     <tr><td>Teilung zwischen Zyl.-Port 3 und 4, durch die mittlere Flanschschraube (klemmt beide)</td><td>x = −97,8</td></tr>
     <tr><td><b>SLS</b>: Kanäle ab Flanschoberkante neu, Wand 4 (Tülle 3); 3 Stützaugen außen am Bogen (kopfabgewandt) zwischen Rohr 1/2, 3/4, 5/6: Fläche 40 × 24, Loch Ø 8,4 vom Kopf weg, M8-Mutter innen eingelegt (Sechskanttasche SW 13); Volumen ≈ 850 cm³; am Stück bestellen</td><td>komplett 423 × 186 × 133</td></tr>
-    <tr><td><b>Modular</b> (FDM, Stand nach Prüfung Codex + Fable 2026-11-13): Grundteil Kanal Ø 38, je Hälfte durchgehende Flanschplatte 10 mm mit O-Ring-Nut (O-Ring 42 × 2, Nut Ø 42–47,4 × 1,5); <b>kein Zentrierring</b>, Ausrichtung über die Schrauben; <b>4 × Ø 6,4 je Rohr für M5-Gewindeeinsätze</b> (oder M5 + Mutter mit Scheibe); 4 <b>Stützlaschen</b> zwischen den Rohren, 24 mm breit mit elliptischen Wurzelrundungen 20 × 12 (Wurzel 64 mm), 24 mm über die Platte hinaus vom Kopf weg, Loch Ø 6,6 (M6) außerhalb von Rohren und Adaptern, von oben und unten frei zugänglich; Kanal überall rund (seit 2026-11-19, keine Tropfenform, innen Stützen nötig), Wand 6,8 mm, hohe Auflösung (Facetten ≤ 1,7°). Grün: Adapter mit 45°-Übergängen, Hals 14 mm, K100 Tülle 41/35 Wulst 43, 48er Tülle 48,3/40 Wulst 50,3.</td><td>Grundteil ≈ 1000 cm³, Adapter ≈ 30 / 36 cm³</td></tr>
+    <tr><td><b>Modular</b> (FDM, Stand nach Prüfung Codex + Fable 2026-11-13): <b>Seit 2026-12-06 sitzt die Endplatte 20 mm weiter vom Kopf weg</b>, auf gleicher Höhe (Achse z 102 statt 82). Grund: Beim Anhalten stieß die Platte an das Kraftstoffverteilerrohr. Gelöst mit einem geraden Stück von 20 mm aus dem Port, Bogen R 77 unverändert; Port-Übergang 80 statt 45 mm, damit die Kopfschrauben frei bleiben. Grundteil Kanal Ø 38, je Hälfte durchgehende Flanschplatte 10 mm mit O-Ring-Nut (O-Ring 42 × 2, Nut Ø 42–47,4 × 1,5); <b>kein Zentrierring</b>, Ausrichtung über die Schrauben; <b>4 × Ø 6,4 je Rohr für M5-Gewindeeinsätze</b> (oder M5 + Mutter mit Scheibe); 4 <b>Stützlaschen</b> zwischen den Rohren, 24 mm breit mit elliptischen Wurzelrundungen 20 × 12 (Wurzel 64 mm), 24 mm über die Platte hinaus vom Kopf weg, Loch Ø 6,6 (M6) außerhalb von Rohren und Adaptern, von oben und unten frei zugänglich; Kanal überall rund (seit 2026-11-19, keine Tropfenform, innen Stützen nötig), Wand 6,8 mm, hohe Auflösung (Facetten ≤ 1,7°). <b>Schwalbenschwanz an der Teilung</b> (seit 2026-11-25): liegend im Flanschsteg, Zunge an Hälfte B (4 tief, Unterseite waagerecht mit 2-mm-Fase an der Wurzel, Oberseite 45°-Haken, an der Teilung z 8–15,3, Spitze z 10–19,3, y −2,5 … 30, Dach von A 3,2 mm), Nut in A mit geschlossenem Boden, 0,2 mm Spiel (Fase 0,4) und Anschlag, Probestücke für 0,10/0,15/0,20 mm, in y zusammengeschoben; sperrt z in beide Richtungen und Auseinanderziehen, die Hälften werden als ein Teil aufgesetzt. Grün: Adapter mit 45°-Übergängen, Hals 14 mm, K100 Tülle 41/35 Wulst 43, 48er Tülle 48,3/40 Wulst 50,3.</td><td>Grundteil ≈ 1120 cm³ (vorher 1000), Adapter ≈ 30 / 36 cm³</td></tr>
     <tr><td><b>Leistung</b> (FDM / SLS): Führung wie „optimiert“, Bogen R 77; Kanal Ø 38 (≈ Kopfport), Tülle außen 48,3 / innen 40 mit Einlauffase auf Ø 43,6, Wulst 49,6 → K100 heute über Reduzierschlauch 48 → 40, später 45-mm-Klappen mit geradem 48er-Schlauch; SLS mit 3 Stützaugen außen (Fläche bündig mit dem Bogenscheitel, M8, Mutter innen)</td><td>FDM ≈ 1020 cm³, SLS ≈ 750 cm³</td></tr>
     <tr><td><b>FDM optimiert</b>: Bogen beginnt schon in der Flanschbohrung (tangential, kein 19°-Knick an der Flanschoberkante), R 78, 15 mm gerade; Dichtfläche mit Tasche unverändert; z ≤ 108; Tüllenende 126,4 vor; Mittellinie ≈ 171; geschätzter Verlust ζ ≈ 0,49 (kurz 0,57, FDM 0,54)</td><td>≈ 960 cm³</td></tr>
     <tr><td><b>FDM kurz</b>: Bogen R ≈ 90 ab Flanschoberkante bis 90°, danach 25 mm gerade; steht nicht weiter ab als v1 (z ≤ 108); Tüllenende 142,5 vor, Achse 83,3 über Nullpunkt; Mittellinie ≈ 185 (v1 ≈ 105)</td><td>≈ 1060 cm³, Hälften ≈ 214 × 170 × 103</td></tr>
     <tr><td><b>Guss</b>: Wand 6, je Rohr eigenes Flanschstück, Trennung an den Kopfschrauben (Scheibe klemmt beide), Modell +1,3 % Schwindmaß, Dichtfläche +1 mm, Schraublöcher Ø 11,2 gegossen → aufbohren, Tülle Ø 41,6 → schleifen</td><td>6 × ≈ 185–200 cm³</td></tr>
+    <tr class="hyp"><td><b>Test Versatz-Adapter</b> (Claude, 2026-12-04, Entwurf): Grundteil unverändert (75,86). 48er-Adapter 66 statt 44 mm hoch, Hals mit S-Bogen 30 mm, Tülle seitlich nach außen versetzt. Beispiel Teilung 80 (GSX-R laut Foren, Hypothese): Klappe 1/6 braucht 10,4 mm → 7,4 im Adapter + 3 im Schlauch, Klappe 2/5 6,2 → 3,2 + 3, Klappe 3/4 2,1 → nur Schlauch (gerader Adapter). S-Bogen max. 21° (Rohr 1/6). <b>Teilung 88</b> (AT Power 45 mit Düse, Herstellerzeichnung): Adapter 106 mm hoch, S-Bogen 70 mm, Versatz im Adapter 27,4 / 15,2 / 3,1 + je 3 im Schlauch, S-Bogen max. 32°. Grau angedeutet: Klappen, Schlauch 60 mm frei. Teilungen: <code>.research-itb-pitch.md</code></td><td>Adapter je ≈ 60 (P80) / 94–99 cm³ (P88)</td></tr>
     <tr class="hyp"><td>Annahmen: Austritt parallel zur Flanschfläche = eingebaut senkrecht; K100-Leiste mittig über den Ports; Schlauch/Klappe nur angedeutet</td><td>Hypothese</td></tr>
   </table></details>
 </div>
@@ -148,6 +149,30 @@ label('Teilung', SPLIT_X, -40, 20);
 label('Bogen bis 90°', THROTTLE_X[5], 90, 140);
 const kLbl = label('Schlauch 100 frei + K100 (angedeutet)', THROTTLE_X[3], yK0 + 30, AX_Z + 40, true);
 
+// larger throttle row (indicative): pitch P, adapter tips moved by adx, hose takes the rest
+const itb = new THREE.Group(); model.add(itb);
+const itbLbl = label('', 0, 0, 0, true);
+function buildItb(V) {
+  itb.clear();
+  itb.visible = !!V.itb && document.getElementById('k100').checked;
+  k100.visible = !V.itb && document.getElementById('k100').checked;
+  kLbl.visible = k100.visible; itbLbl.visible = itb.visible;
+  if (!V.itb) return;
+  const { pitch, adx, hose } = V.itb, y0 = V.tip[0], z = V.tip[1], L = 70;
+  THROTTLE_X.forEach((x0, k) => {
+    const xa = x0 + adx[k], xt = SPLIT_X + (2.5 - k) * pitch;
+    const a = new THREE.Vector3(xa, y0 - 18, z), b = new THREE.Vector3(xt, y0 + hose, z);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(29, 29, a.distanceTo(b), 40), hoseMat);
+    h.position.copy(a).add(b).multiplyScalar(0.5);
+    h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    itb.add(h);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(28, 28, L, 40), kMat);
+    t.position.set(xt, y0 + hose - 14 + L / 2, z); itb.add(t);
+  });
+  itbLbl.position.set(SPLIT_X, y0 + hose + L + 20, z + 40);
+  labels.find((l) => l.o === itbLbl).d.textContent = `Klappen Ø 45 an Teilung ${pitch} + Schlauch ${hose} frei (angedeutet)`;
+}
+
 // print bed outline (flange on bed, z = 5)
 let bedLine = null;
 const A = new THREE.Group(), B = new THREE.Group(), C = new THREE.Group(); model.add(A, B, C);
@@ -184,7 +209,7 @@ document.getElementById('showA').onchange = (e) => { A.visible = e.target.checke
 document.getElementById('showB').onchange = (e) => { B.visible = e.target.checked; };
 document.getElementById('showC').onchange = (e) => { C.visible = e.target.checked; };
 document.getElementById('alt').onchange = (e) => { if (OLD) OLD.visible = e.target.checked; };
-document.getElementById('k100').onchange = (e) => { k100.visible = e.target.checked; kLbl.visible = e.target.checked; };
+document.getElementById('k100').onchange = () => buildItb(VARIANTS[variant]);
 document.getElementById('gap').oninput = applyGap;
 document.getElementById('bed').onchange = updateBed;
 document.getElementById('bedHalf').onchange = updateBed;
@@ -199,10 +224,16 @@ const GUSS = ['Rohr1_port_x+65.2', 'Rohr2_port_x+0.0', 'Rohr3_port_x-65.2', 'Roh
 const VARIANTS = {
   fdm: { A: ['Ansaugung_v2_FDM_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_FDM_Haelfte_B_x-minus.stl'], extra: ['Ansaugung_v2_FDM_komplett.stl'] },
   modular: { A: ['Ansaugung_v2_FDM_Modular_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_FDM_Modular_Haelfte_B_x-minus.stl'], C: ['Ansaugung_v2_Adapter_K100_Tuelle41_alle6_Einbaulage.stl'],
-    extra: ['Ansaugung_v2_FDM_Modular_komplett.stl', 'Ansaugung_v2_Adapter_K100_Tuelle41_1Stueck_Druck.stl', 'Ansaugung_v2_Adapter_48er_Tuelle48_1Stueck_Druck.stl'], tip: [136.0, 82.0] },
+    extra: ['Ansaugung_v2_FDM_Modular_komplett.stl', 'Ansaugung_v2_Adapter_K100_Tuelle41_1Stueck_Druck.stl', 'Ansaugung_v2_Adapter_48er_Tuelle48_1Stueck_Druck.stl'], tip: [136.0, 102.0] },
   modular48: { A: ['Ansaugung_v2_FDM_Modular_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_FDM_Modular_Haelfte_B_x-minus.stl'], C: ['Ansaugung_v2_Adapter_48er_Tuelle48_alle6_Einbaulage.stl'],
-    extra: ['Ansaugung_v2_FDM_Modular_komplett.stl', 'Ansaugung_v2_Adapter_48er_Tuelle48_1Stueck_Druck.stl'], tip: [136.0, 82.0] },
-  test: { A: ['Ansaugung_v2_FDM_Modular_Test_Rohr1_port_x+65.2.stl'], B: ['Ansaugung_v2_FDM_Modular_Test_Rohr6_port_x-260.8.stl'], extra: [], tip: [136.0, 82.0] },
+    extra: ['Ansaugung_v2_FDM_Modular_komplett.stl', 'Ansaugung_v2_Adapter_48er_Tuelle48_1Stueck_Druck.stl'], tip: [136.0, 102.0] },
+  modular48v80: { A: ['Ansaugung_v2_FDM_Modular_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_FDM_Modular_Haelfte_B_x-minus.stl'], C: ['Ansaugung_v2_Adapter_48er_Versatz_P80_alle6_Einbaulage.stl'],
+    extra: ['Ansaugung_v2_Adapter_48er_Versatz0_P80_1Stueck_Druck.stl', 'Ansaugung_v2_Adapter_48er_Versatz3.2_P80_1Stueck_Druck.stl', 'Ansaugung_v2_Adapter_48er_Versatz7.4_P80_1Stueck_Druck.stl'],
+    tip: [158.0, 102.0], itb: { pitch: 80, adx: [7.4, 3.2, 0, 0, -3.2, -7.4], hose: 60 } },
+  modular48v88: { A: ['Ansaugung_v2_FDM_Modular_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_FDM_Modular_Haelfte_B_x-minus.stl'], C: ['Ansaugung_v2_Adapter_48er_Versatz_P88_alle6_Einbaulage.stl'],
+    extra: ['Ansaugung_v2_Adapter_48er_Versatz3.1_P88_1Stueck_Druck.stl', 'Ansaugung_v2_Adapter_48er_Versatz15.2_P88_1Stueck_Druck.stl', 'Ansaugung_v2_Adapter_48er_Versatz27.4_P88_1Stueck_Druck.stl'],
+    tip: [198.0, 102.0], itb: { pitch: 88, adx: [27.4, 15.2, 3.1, -3.1, -15.2, -27.4], hose: 60 } },
+  test: { A: ['Ansaugung_v2_FDM_Modular_Test_Rohr1_port_x+65.2.stl'], B: ['Ansaugung_v2_FDM_Modular_Test_Rohr6_port_x-260.8.stl'], extra: [], tip: [136.0, 102.0] },
   power: { A: ['Ansaugung_v2_FDM_Leistung_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_FDM_Leistung_Haelfte_B_x-minus.stl'], extra: ['Ansaugung_v2_FDM_Leistung_komplett.stl'], tip: [125.0, 82.0] },
   power_sls: { A: ['Ansaugung_v2_SLS_Leistung_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_SLS_Leistung_Haelfte_B_x-minus.stl'], extra: ['Ansaugung_v2_SLS_Leistung_komplett.stl'], tip: [122.0, 82.0] },
   opt: { A: ['Ansaugung_v2_FDM_opt_Haelfte_A_x-plus.stl'], B: ['Ansaugung_v2_FDM_opt_Haelfte_B_x-minus.stl'], extra: ['Ansaugung_v2_FDM_opt_komplett.stl'], tip: [126.4, 83.4] },
@@ -225,6 +256,7 @@ async function loadVariant(name) {
   geosA.forEach((g, i) => { const m = new THREE.Mesh(g, mat(metal ? (i % 2 ? 0xb8bcc4 : 0x9aa0ac) : 0xd08a4a, metal ? { metalness: 0.5 } : {})); m.userData.k = i; A.add(m); });
   geosB.forEach((g, i) => { const m = new THREE.Mesh(g, mat(metal ? (i % 2 ? 0x9aa0ac : 0xb8bcc4) : 0x5a8fd0, metal ? { metalness: 0.5 } : {})); m.userData.k = 3 + i; B.add(m); });
   k100.position.set(0, (V.tip ? V.tip[0] : TIP_Y) - TIP_Y, (V.tip ? V.tip[1] : AX_Z) - AX_Z);
+  buildItb(V);
   C.visible = document.getElementById('showC').checked;
   A.visible = document.getElementById('showA').checked; B.visible = document.getElementById('showB').checked;
   document.getElementById('dl').innerHTML = 'Download: ' + [...V.A, ...V.B, ...(V.C || []), ...V.extra]

@@ -5,6 +5,7 @@ usage: intake_v2_variants.py <fdm|fdm_kurz|fdm_opt|fdm_power|fdm_modular|sls|sls
 --step (fdm_modular only): additionally build the part as BREP with build123d and export STEP
 run long jobs via run_watchdog.sh, e.g. run_watchdog.sh 900 300 out/log.txt -- python intake_v2_variants.py fdm_modular out --step
 --test-runners (fdm_modular only): additionally export fit-test pieces of the outer runners 1 and 6
+--joint-coupons (fdm_modular only): additionally export fit coupons of the half joint (B tongue, A groove 0.10/0.15/0.20)
 (normal: ~2.5 min mesh only, ~6 min with --step; OCC booleans can hang on near-coincident surfaces)
 """
 import sys, os, json, math, tempfile
@@ -19,6 +20,8 @@ from build123d import (import_step, export_stl, export_step, Plane, Keep, Pos, B
 MODE, OUT = sys.argv[1], sys.argv[2]
 STEP = "--step" in sys.argv[3:]
 TEST_RUNNERS = "--test-runners" in sys.argv[3:]
+JOINT_COUPONS = "--joint-coupons" in sys.argv[3:]
+LEAD = next((float(a.split("=")[1]) for a in sys.argv[3:] if a.startswith("--lead=")), None)  # override, e.g. --lead=0 = state before 2026-12-06
 os.makedirs(OUT, exist_ok=True)
 CFG = {
     "sls": dict(wall=4.0, spigot_od=41.0, cone=4.0, tag="SLS", eyes=True),
@@ -30,10 +33,14 @@ CFG = {
     "sls_power": dict(wall=4.0, r_in=19.0, spigot_od=48.3, spigot_id=40.0, bead_od=49.6, tip_flare=2.0, cone=6.0, tag="SLS_Leistung", opt=dict(r=77.0, straight=15.0),
                       eyes=dict(w=40.0, y0=68.0, y1=92.0, z0=84.0, z1=108.0, hole_d=8.4, nut_af=13.0, nut_h=7.0)),
     # modular: base with a small bolt flange per runner, screw-on spigot adapters (K100 41 mm now, 48 mm later)
-    "fdm_modular": dict(wall=6.8, r_in=19.0, spigot_od=41.0, spigot_id=35.0, cone=9.0, tag="FDM_Modular", opt=dict(r=77.0, straight=15.0), modular=True,
-                        plate=True),
+    # lead (user 2026-12-06): end flange collided with the fuel rail on one side -> straight 20 mm leg out of the port
+    # before the bend moves the end flange 20 mm away from the head (+z) at the same height (y); rest unchanged
+    "fdm_modular": dict(wall=6.8, r_in=19.0, spigot_od=41.0, spigot_id=35.0, cone=9.0, tag="FDM_Modular", opt=dict(r=77.0, straight=15.0, lead=20.0),
+                        modular=True, plate=True),
     "cast": dict(wall=6.0, spigot_od=41.6, shrink=1.013, face_allow=1.0, hole_cast_d=11.2),
 }[MODE]
+if LEAD is not None and CFG.get("opt"):
+    CFG["opt"] = dict(CFG["opt"], lead=LEAD)
 G.SRC = "/srv/data/obsidian/vault/Buggy/Ansaugung/Ansaugung.step"
 G.WALL = CFG["wall"]
 G.R_IN = CFG.get("r_in", G.R_IN)
@@ -43,6 +50,10 @@ G.TIP_FLARE = CFG.get("tip_flare", 0.0)
 G.R_OUT = G.R_IN + G.WALL
 G.SPIGOT_OD = CFG["spigot_od"]
 G.CONE = CFG.get("cone", G.CONE)
+# with a straight lead the port -> circle transition is stretched by the lead: the round section is wider than the
+# odd ports in x and the even ports in y and would crowd the end bolts / y -13.9 bolts while still beside them
+# 1.75 x lead (2026-12-06, lead 20 -> 80 mm): end bolt x 98.5 socket radius 8.5 (lead 0: 8.3; plain +20: 8.0)
+G.TRANSITION += 1.75 * CFG.get("opt", {}).get("lead", 0.0)
 TMP = tempfile.mkdtemp()
 # mesh resolution: BREP tessellation and polygon count of the mesh-boolean cylinders
 TESS_TOL, TESS_ANG = 0.01, 0.03      # mm chord error, rad (~1.7 deg)
@@ -69,6 +80,11 @@ def save(man, path, keep_all=False):
         man = max(parts, key=lambda x: x.volume())
     me = man.to_mesh()
     tm = trimesh.Trimesh(vertices=np.asarray(me.vert_properties)[:, :3], faces=np.asarray(me.tri_verts), process=False)
+    # float32 STL can collapse near-duplicate vertices into zero-area slivers that split off as a separate "body"
+    tm = trimesh.Trimesh(vertices=tm.vertices.astype(np.float32).astype(np.float64), faces=tm.faces, process=True)
+    f = tm.faces                       # drop only faces whose corners merged (true collapses), never small real ones
+    tm.update_faces((f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]))
+    tm.remove_unreferenced_vertices()
     tm.export(path)
     chk = trimesh.load(path)
     nb = len(chk.split(only_watertight=False))
@@ -84,6 +100,9 @@ flange_b = src.split(Plane.XY.offset(G.FLANGE_TOP), keep=Keep.BOTTOM)
 flange = to_mf(flange_b)
 (bx0, by0, bz0), (bx1, by1, bz1) = G.NIPPLE_BOX
 nipple_b = src & Pos((bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2) * Box(bx1 - bx0, by1 - by0, bz1 - bz0)
+# the nipple rides on runner 4: with a straight lead the whole bend sits higher by `lead`, the nipple moves along
+NIP_DZ = CFG.get("opt", {}).get("lead", 0.0)
+nipple_b = nipple_b.translate((0, 0, NIP_DZ))
 nipple = to_mf(nipple_b)
 
 
@@ -149,14 +168,17 @@ def centreline_opt(port, x_end, n=90):
     """tangent-continuous bend starting at the flange face (vertical), radius r to 90 deg, short straight;
     lateral fan-out starts as early as the bolt access allows"""
     c = CFG["opt"]
-    r, L = c["r"], c["straight"]
+    r, L, lead = c["r"], c["straight"], c.get("lead", 0.0)
     pts = [[port[0], port[1], FACE_Z - 1.5]]
+    m = math.ceil(lead / 2.0)
+    for i in range(1, m):                          # straight leg along the port axis, the bend starts at FACE_Z + lead
+        pts.append([port[0], port[1], FACE_Z + lead * i / m])
     for i in range(n + 1):
         ph = (math.pi / 2) * i / n
         blend = 1 - G.smoothstep(math.degrees(ph) / 15)
-        pts.append([port[0], r * (1 - math.cos(ph)) + port[1] * blend, FACE_Z + r * math.sin(ph)])
+        pts.append([port[0], r * (1 - math.cos(ph)) + port[1] * blend, FACE_Z + lead + r * math.sin(ph)])
     for i in range(1, 16):
-        pts.append([port[0], r + L * i / 15, FACE_Z + r])
+        pts.append([port[0], r + L * i / 15, FACE_Z + lead + r])
     s = [0.0]
     for a, b in zip(pts, pts[1:]):
         s.append(s[-1] + math.dist(a, b))
@@ -189,7 +211,9 @@ if CFG.get("opt"):
 runners = []
 runners_b = []
 ENDS = []
+CENTRELINES = []
 for port, xe in zip(G.PORTS, G.THROTTLE_X):
+    CENTRELINES.append([[round(v.X, 3), round(v.Y, 3), round(v.Z, 3)] for v in G.centreline(port, xe)])
     outer, end = G.runner(port, xe, G.WALL)
     inner, _ = G.runner(port, xe, 0.0, extra_below=0.0 if CFG.get("opt") else 3.0)
     if CFG.get("opt"):
@@ -214,7 +238,7 @@ for bx, by in G.BOLT_BORES:
 # vacuum nipple on runner 4: re-drill through the new (thinner) wall along the original nipple axis
 _t0, _t1 = 40.0, 74.0
 nipple_bore = (mf.Manifold.cylinder(_t1 - _t0, 3.0, 3.0, nseg(3.0)).translate((0, 0, _t0))
-               .rotate((55.5, 0, 0)).translate((-130.4, 48.3, 31.3)))
+               .rotate((55.5, 0, 0)).translate((-130.4, 48.3, 31.3 + NIP_DZ)))
 info = {"mode": MODE, "cfg": CFG}
 # support eyes on the outer side of the bends (face away from the head, +z), bridging runner pairs 1-2, 3-4, 5-6.
 # bolt from outside along +z into a captured M8 nut that sits in a hex pocket on the head side (open into the runner gap)
@@ -230,12 +254,61 @@ J = dict(fw=62.0, fd=52.0, ft=10.0, adp_ft=8.0, bore_r=19.0,
          groove=(21.0, 23.7, 1.5), bolt=(24.0, 18.0), hole_base=6.4, hole_adp=5.6, neck_l=14.0, spigot_l=22.0, strut_hole=6.6)
 
 
-TAB = dict(w=24.0, zc=120.0, hole=6.6, fillet=20.0)  # hole at z 120 (12 mm beyond the plate edge), round end r 12, root fillets r 20
+TAB = dict(w=24.0, dz=38.0, hole=6.6, fillet=20.0)  # hole 38 mm above the end axis (12 mm beyond the plate edge), round end r 12, root fillets r 20
+# half joint (user 2026-11-25): lying hook tongue in the head-flange web at the split, profile in the x-z plane,
+# runs along y and is slid together along y (halves joined off the engine, then mounted as one part).
+# Profile: underside horizontal (B pushed down bears on A's floor with no sideways force), top rising 45 deg into A
+# (A pushed down bears on it and is pulled towards B; the slant locks pulling apart). The underside starts with a
+# 45 deg root chamfer so B prints without supports (only `flat` mm horizontal overhang); the chamfer gap along z is
+# clr*sqrt2 > clr, so the horizontal part takes the load first.
+# History: first lying version had the tongue tip on the gasket face (showed through, user); then a parallelogram
+# with both faces 45 deg (user: pressure on B slides it out along the 45 deg track and pushes the halves apart).
+# A vertical (z-inserted) joint cannot share clamping both ways: only the half put on last could press the other.
+# Tongue on half B, groove in half A (A has the thicker web: port-collar pocket at x -86.3, B already at -106.3).
+# Groove closed at the bolt end (y -2.7) = stop that aligns the halves in y, open at the flange edge y +30.2.
+# Codex review 2026-11-25: roof of A over the groove tip was only 2.2 mm (hook load across the layers) -> tongue top
+# 1 mm lower (roof 3.2 mm); chamfer bore only 0.08 mm after the flat -> extra clearance on the chamfer (clr_ch).
+# Play is inherent in the printing clearance -> fit coupons with several clearances (--joint-coupons).
+DT = dict(depth=4.0, n0=8.0, n1=15.3, chamfer=2.0, y0=-2.5, y1=30.0, clr=0.2, clr_ch=0.4)  # A floor 2.8 mm at the root, 4.8 under the flat
+
+
+def dovetail_pts(grow, xback):
+    """x-z outline (counter-clockwise) of the tongue; n0/n1 = underside/top at the split face; grow = outward offset
+    for the groove; xback = overlap behind the split face along the flank lines (no vertex on the split plane:
+    coplanar edges there left mesh slivers)"""
+    xs, d = G.SPLIT_X, DT
+    xb, xt, c = xs - xback, xs + d["depth"], d["chamfer"]
+    pts = [(xb, d["n0"] - xback), (xs + c, d["n0"] + c), (xt, d["n0"] + c), (xt, d["n1"] + d["depth"]), (xb, d["n1"] - xback)]
+    if not grow:
+        return pts
+    n = len(pts)
+    gk = [grow + d["clr_ch"] - d["clr"]] + [grow] * (n - 1)   # edge 0 = root chamfer gets the extra clearance
+    lines = []
+    for k in range(n):                       # offset every edge outward (CCW polygon -> outward normal = (dy, -dx))
+        (x0, z0), (x1, z1) = pts[k], pts[(k + 1) % n]
+        L = math.hypot(x1 - x0, z1 - z0)
+        nx, nz = (z1 - z0) / L, -(x1 - x0) / L
+        lines.append(((x0 + nx * gk[k], z0 + nz * gk[k]), (x1 - x0, z1 - z0)))
+    out = []
+    for k in range(n):                       # vertex k = intersection of offset edges k-1 and k
+        (p, u), (q, v) = lines[k - 1], lines[k]
+        den = u[0] * v[1] - u[1] * v[0]
+        t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / den
+        out.append((p[0] + t * u[0], p[1] + t * u[1]))
+    return out
+
+
+def dovetail(grow, xback, y0, y1):
+    pts = dovetail_pts(grow, xback)
+    cs = mf.CrossSection([[(x, -z) for x, z in pts]])
+    if cs.area() <= 0:                       # wrong winding gives an empty section, not a negative area
+        cs = mf.CrossSection([[(x, -z) for x, z in reversed(pts)]])
+    return mf.Manifold.extrude(cs, y1 - y0).rotate((-90, 0, 0)).translate((0, y0, 0))
 
 
 def ytab(x, y0, y1, z_edge, n=96):
     """support tab in the plate plane: concave root fillets blend into the plate edge, straight flanks, round end"""
-    hw, R, zc = TAB["w"] / 2, TAB["fillet"], TAB["zc"]
+    hw, R, zc = TAB["w"] / 2, TAB["fillet"], z_edge - J["fd"] / 2 + TAB["dz"]
     Rz = min(R, zc - z_edge)                       # elliptical fillet: R wide, never taller than the tab flank
     pts = [(-(hw + R) - 2.0, z_edge - 1.0), (-(hw + R), z_edge)]
     for k in range(1, n + 1):                      # left fillet (quarter ellipse), tangent to plate edge and tab flank
@@ -340,8 +413,8 @@ if MODE in ("sls", "fdm", "fdm_kurz", "fdm_opt", "fdm_power", "sls_power", "fdm_
             part -= fs
         if CFG.get("plate"):
             for tx in TAB_X:
-                part -= ycyl(TAB["hole"] / 2, ENDS[0][1] - J["ft"] - 1, ENDS[0][1] + 1, tx, TAB["zc"])
-            info["support_tabs"] = dict(TAB, x=[round(x, 2) for x in TAB_X])
+                part -= ycyl(TAB["hole"] / 2, ENDS[0][1] - J["ft"] - 1, ENDS[0][1] + 1, tx, ENDS[0][2] + TAB["dz"])
+            info["support_tabs"] = dict(TAB, x=[round(x, 2) for x in TAB_X], zc=round(ENDS[0][2] + TAB["dz"], 2))
     part -= bores
     if CFG.get("eyes"):
         yc = (EYE["y0"] + EYE["y1"]) / 2
@@ -361,6 +434,8 @@ if MODE in ("sls", "fdm", "fdm_kurz", "fdm_opt", "fdm_power", "sls_power", "fdm_
             one = adapter(0.0, 0.0, 0.0, od, idd, bead, flare).rotate((90, 0, 0))
             info["adapter_" + name] = save(one, f"{OUT}/Ansaugung_v2_Adapter_{name}_1Stueck_Druck.stl")
         info["ends"] = [[round(v, 2) for v in e] for e in ENDS]
+        with open(f"{OUT}/centrelines.json", "w") as fh:   # for the check script (wall, clearance, flow length)
+            json.dump(CENTRELINES, fh)
     if CFG.get("modular") and TEST_RUNNERS:
         # fit-test pieces (user 2026-11-20): one outer runner with its head-flange segment and end flange, cut from the
         # finished part so the geometry is identical; envelope = runner outer + 1 mm, end-flange box, flange slab
@@ -373,6 +448,28 @@ if MODE in ("sls", "fdm", "fdm_kurz", "fdm_opt", "fdm_power", "sls_power", "fdm_
             info[f"test_Rohr{k + 1}"] = save(part ^ region, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Test_Rohr{k + 1}_port_x{port[0]:+.1f}.stl")
     a = part.trim_by_plane((1, 0, 0), G.SPLIT_X)
     b = part.trim_by_plane((-1, 0, 0), -G.SPLIT_X)
+    if CFG.get("modular"):
+        tongue = dovetail(0.0, 1.0, DT["y0"], DT["y1"])
+        groove = dovetail(DT["clr"], 1.0, DT["y0"] - DT["clr"], DT["y1"] + 2.0)
+        # tongue must lie fully in former A material, and the path along +y must be free of A
+        lost = tongue.volume() - (tongue ^ part).volume()
+        swept = (dovetail(0.0, 0.0, DT["y0"], DT["y1"] + 200.0) ^ (a - groove)).volume()
+        if lost > 1.0 or swept > 0.01:
+            raise RuntimeError(f"dovetail check failed: tongue outside web {lost:.2f} mm3, insertion path blocked {swept:.3f} mm3")
+        a = (part - groove).trim_by_plane((1, 0, 0), G.SPLIT_X)
+        b += tongue
+        info["dovetail"] = dict(DT, tongue_mm3=round(tongue.volume(), 1))
+        if JOINT_COUPONS:
+            # fit coupons: flange web around the joint only (z 5-23), A with several groove clearances, one B tongue;
+            # x limits stay clear of the port-collar pockets (A -86.3, B -106.3), y from -5 (bolt counterbore ends -5.3)
+            web = mf.Manifold.cube((1000, 1000, 18.0)).translate((-500, -500, 5.0))
+            boxA = mf.Manifold.cube((11.0, 35.4, 30.0)).translate((G.SPLIT_X, -5.0, 0.0)) ^ web
+            boxB = mf.Manifold.cube((8.0, 35.4, 30.0)).translate((G.SPLIT_X - 8.0, -5.0, 0.0)) ^ web
+            info["coupon_B"] = save((part.trim_by_plane((-1, 0, 0), -G.SPLIT_X) ^ boxB) + tongue,
+                                    f"{OUT}/Ansaugung_v2_Probe_Verbindung_B_Zunge.stl")
+            for c in (0.10, 0.15, 0.20):
+                g = dovetail(c, 1.0, DT["y0"] - c, DT["y1"] + 2.0)
+                info[f"coupon_A_{c:.2f}"] = save((part - g) ^ boxA, f"{OUT}/Ansaugung_v2_Probe_Verbindung_A_Nut_Spiel{c:.2f}.stl")
     info["A"] = save(a, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Haelfte_A_x-plus.stl")
     info["B"] = save(b, f"{OUT}/Ansaugung_v2_{CFG['tag']}_Haelfte_B_x-minus.stl")
 else:
@@ -418,7 +515,7 @@ def b_ybox(x, y0, y1, z, w, d):
 
 
 def b_ytab(x, y0, y1, z_edge):
-    hw, R, zc = TAB["w"] / 2, TAB["fillet"], TAB["zc"]
+    hw, R, zc = TAB["w"] / 2, TAB["fillet"], z_edge - J["fd"] / 2 + TAB["dz"]
     Rz = min(R, zc - z_edge)
     P = lambda px, pz: Vector(x + px, y0, pz)
     # ellipse plane: local x = world x, local y = world z
@@ -498,10 +595,10 @@ def build_step():
     ey, ez = ENDS[0][1], ENDS[0][2]
     for tx in TAB_X:
         adds.append(b_ytab(tx, ey - J["ft"], ey, ez + J["fd"] / 2))
-        subs.append(b_ycyl(TAB["hole"] / 2, ey - J["ft"] - 1, ey + 1, tx, TAB["zc"]))
+        subs.append(b_ycyl(TAB["hole"] / 2, ey - J["ft"] - 1, ey + 1, tx, ez + TAB["dz"]))
     for bx, by in G.BOLT_BORES:
         subs.append(Solid.make_cylinder(8.0, 300, Plane(origin=(bx, by, 23.0))))
-    subs.append(Solid.make_cylinder(3.0, _t1 - _t0, Plane(origin=(0, 0, _t0))).rotate(Axis.X, 55.5).translate((-130.4, 48.3, 31.3)))
+    subs.append(Solid.make_cylinder(3.0, _t1 - _t0, Plane(origin=(0, 0, _t0))).rotate(Axis.X, 55.5).translate((-130.4, 48.3, 31.3 + NIP_DZ)))
     part = adds[0]
     for k, a in enumerate(adds[1:]):
         part = part + a
@@ -512,9 +609,15 @@ def build_step():
     if len(part.solids()) > 1:
         part = max(part.solids(), key=lambda x: x.volume)
     res = {"komplett": b_export(part, f"{OUT}/Ansaugung_v2_{CFG['tag']}_komplett.step")}
-    for name, keep in (("Haelfte_A_x-plus", Keep.TOP), ("Haelfte_B_x-minus", Keep.BOTTOM)):
-        res[name] = b_export(part.split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=keep),
-                             f"{OUT}/Ansaugung_v2_{CFG['tag']}_{name}.step")
+    def b_dovetail(grow, xback, y0, y1):
+        face = Face(Wire.make_polygon([Vector(x, y0, z) for x, z in dovetail_pts(grow, xback)], close=True))
+        return Solid.extrude(face, Vector(0, y1 - y0, 0))
+    halves = {"Haelfte_A_x-plus": (part - b_dovetail(DT["clr"], 1.0, DT["y0"] - DT["clr"], DT["y1"] + 2.0))
+              .split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=Keep.TOP),
+              "Haelfte_B_x-minus": part.split(Plane(origin=(G.SPLIT_X, 0, 0), z_dir=(1, 0, 0)), keep=Keep.BOTTOM)
+              + b_dovetail(0.0, 1.0, DT["y0"], DT["y1"])}
+    for name, half in halves.items():
+        res[name] = b_export(half, f"{OUT}/Ansaugung_v2_{CFG['tag']}_{name}.step")
     for name, od, idd, bead, flare in (("K100_Tuelle41", 41.0, 35.0, 43.0, 1.0), ("48er_Tuelle48", 48.3, 40.0, 50.3, 1.5)):
         one = b_adapter(0.0, 0.0, 0.0, od, idd, bead, flare).rotate(Axis.X, 90)
         res["adapter_" + name] = b_export(one, f"{OUT}/Ansaugung_v2_Adapter_{name}_1Stueck_Druck.step")

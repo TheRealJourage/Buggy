@@ -34,11 +34,12 @@
   <label><input type="checkbox" id="walls" checked> Wände</label>
   <label><input type="checkbox" id="inside" checked> Innenleben</label>
   <label><input type="checkbox" id="beams" checked> Sitzquerbalken</label>
+  <label><input type="checkbox" id="tags" checked> Beschriftung</label>
   <a href="relaisbox-blech.html" style="color:#9cf">Biegemuster + Schnittplan</a>
   <span class="hint">Maus: drehen · Rad: zoomen · rechts: verschieben · über Teile fahren = Name</span>
 </div>
 <div id="info">
-  <h3>Stand 2026-11-11 · Vault Buggy/Relaisbox.md (Maßblatt)</h3>
+  <h3>Stand 2026-11-25 · Vault Buggy/Relaisbox.md (Maßblatt, Steuerseite)</h3>
   Geschweißte Wanne, außen <b>500 × 430 × 107</b> (115 mit Dichtung + Deckel, festgelegt 2026-11-11). Material: <b>Edelstahl</b> (festgelegt 2026-11-11), Alu nur zum Vergleich.
   <table>
     <tr><td>Flansch oben</td><td>25 mm nach innen, umlaufend, dicht verschweißt; Schrauben 9 mm, Dichtung 19 mm von der Außenkante</td></tr>
@@ -49,6 +50,7 @@
     <tr><td>Verschraubung</td><td><span id="nScrews"></span> × M5 Edelstahl in Einnietmuttern, Löcher im Deckel Ø 7</td></tr>
     <tr><td>Dichtung</td><td>EPDM-Moosgummi ca. 10 × 3, innen neben den Schrauben</td></tr>
     <tr><td>Gewicht Wanne</td><td id="weight"></td></tr>
+    <tr><td>Steuerseite innen</td><td>ca. 497 × 188, Höhe ca. 104 unter dem Flansch; 4 PETG-Wannen füllen den Kanal, 8 mm Luftspalt darunter, Umwälzlüfter vorn (Kreislauf: oben nach hinten, unten nach vorn); von hinten: Speeduino · Nucleo + ULN · Kleinrelais/Dioden/Masse · Universal (ZL180/5 V/Erweiterung). Teile überfahren = Befestigung + Luftweg</td></tr>
   </table>
   <span class="warn">Vorschlag Claude, Maße der Teile innen und Lage von Balken, Kabelverschraubungen und Laschen sind Platzhalter.
   Keine Schraube unter den Sitzquerbalken (rot).</span>
@@ -57,6 +59,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { STLLoader } from './vendor/STLLoader.js';
 import { STEG } from './relaisbox-blech.js';
 
 // x = driving direction (+x front, -x rear), y = left(+)/right(-), z = up; mm
@@ -161,6 +164,8 @@ function buildShell(key) {
   // pressure equalisation + cable glands on front wall
   const glands = [['Kabelverschraubung Lastseite (Platzhalter, Größe nach Kabelbündel)', 110, 13], ['Kabelverschraubung Lastseite', 160, 13], ['Kabelverschraubung dicke Zuleitung Kl. 30 (Platzhalter)', 60, 16], ['Kabelverschraubung Steuerseite / CAN', -80, 10], ['Kabelverschraubung Steuerseite', -150, 10]];
   for (const [n, y, r] of glands) { const m = cyl(n, r, 18, L / 2, y, 50, 0x303030, shell); m.rotation.set(0, Math.PI / 2, 0); m.position.set(L / 2 + 9, y, 55); m.userData.shell = true; }
+  const sg = cyl('Kabelverschraubung Speeduino → Motor, Stirnwand hinten (Vorschlag, Speeduino liegt hinten)', 12, 18, 0, 0, 0, 0x303030, shell);
+  sg.rotation.set(0, Math.PI / 2, 0); sg.position.set(-L / 2 - 9, -90, 55); sg.userData.shell = true;
   const dv = cyl('Druckausgleichselement M12 (Membran, gegen Kondenswasser) – Vorschlag', 8, 12, 0, 0, 0, 0xffffff, shell);
   dv.rotation.set(0, Math.PI / 2, 0); dv.position.set(-L / 2 - 6, -150, 80); dv.userData.shell = true;
   box('Warnblinkschalter an der Relaisbox (festgelegt 2026-10-23) – Lage offen', 25, 18, 25, 60, -W / 2 - 9, 50, 0xe0c000, { parent: shell });
@@ -201,8 +206,8 @@ beams.add(cable);
 // interior placeholders (load side left, control side right)
 // relay carrier from photo 2026-10-30: 2 strips x 10 sockets, 300 mm each, ~120 mm wide, ~450 mm incl. bus bar
 const yLoad = WEB / 2 + OPEN / 2, yCtrl = -yLoad, floor = 2;
-const CARRIER_W = 120, STRIP_L = 300, STRIP_W = 40, CARRIER_L = 450;
-const loadX0 = -CARRIER_L / 2, stripX0 = loadX0, stripX1 = loadX0 + STRIP_L;
+const CH_HALF = L / 2 - 1.5, CARRIER_W = 120, STRIP_L = 300, STRIP_W = 40, CARRIER_L = 450;
+const loadX0 = -CH_HALF + 1.5, stripX0 = loadX0, stripX1 = loadX0 + STRIP_L;
 const I = (...a) => box(...a, { parent: inside });
 for (const side of [-1, 1]) {
   const ys = yLoad + side * (CARRIER_W / 2 - STRIP_W / 2);
@@ -213,14 +218,60 @@ for (let i = 0; i < 2; i++)
   I('Sicherungsbox (2 Stück mittig, je ca. 10 Plätze; Maße aus Foto geschätzt)', 120, 35, 40, stripX0 + 80 + i * 140, yLoad, floor, 0x2f6fbf);
 I('12-V-Verteilerschiene am Trägerende, ca. 20 Abgänge (Foto 2026-10-30; welches Ende im Auto offen)', 130, 50, 30, stripX1 + 75, yLoad, floor, 0xb05030, { metal: true });
 I('Steuerleitungs-Stecker (baut der User neu)', 25, 20, 25, stripX1 + 25, yLoad + CARRIER_W / 2 + 15, floor, 0x222222);
-I('Relaisbox-Controller (Typ offen, Platzhalter)', 100, 80, 25, -150, yCtrl + 35, floor, 0x2e7d4f);
-I('Speeduino (laut Kabelbaum-Übersicht in der Box; Platz offen, Maße nicht gemessen)', 150, 110, 30, 20, yCtrl + 20, floor, 0x1f5f3f);
-for (let i = 0; i < 2; i++) I('EPB-Endstufe BTS7960 (Vorschlag Claude, Platzhalter)', 50, 50, 30, -170 + i * 65, yCtrl - 55, floor, 0x8a6a2a);
-I('Lüfter-PWM-Stufe (Platzhalter)', 50, 40, 25, -20, yCtrl - 65, floor, 0x8a5fbf);
-I('Bremslicht-Dioden-ODER (2 × 1N5819)', 40, 30, 15, 50, yCtrl - 65, floor, 0xbf5f8a);
-I('200-A-Relais ZL180 (45 × 45 × 45, Teile-Bestand) – Lage offen', 45, 45, 45, 180, yCtrl + 40, floor, 0x777777);
-I('Kleiner 5-V-Wandler 2 A (Lage offen)', 50, 40, 20, 180, yCtrl - 50, floor, 0x666688);
-
+// control side: printed PETG trays (Wannen) with an air gap, from tools/relaisbox_inner.py (Vorschlag Claude 2026-11-25;
+// trays fill the channel + air gap, no heat sinks = User 2026-11-25). Files + layout.json in downloads/relaisbox-innen/.
+const INNER = 'downloads/relaisbox-innen/';
+const PART_COLOR = { speeduino: 0x1f5f3f, nucleo: 0x2e7d4f, uln: 0x8a5fbf, kleinrelais: 0x6a6a3a, dioden: 0xbf5f8a, masse: 0xc08040 };
+const TRAY_COLOR = { S: 0xd9d2b8, N: 0xcfd8c0, K: 0xd8c8c8, U: 0xc8d0dc };
+const stl = new STLLoader();
+const tags = new THREE.Group(), TAG_PX = .00045;
+scene.add(tags);
+queueMicrotask(() => tag('ZL180', ZL.x, ZL.y, floor + ZL.s + 14, '#ffe08a', 2));
+// text label that stays readable from every angle; lift = mm above the part, low = put it at the tray's outer edge
+function tag(text, x, y, z, color = '#ffe08a', prio = 0) {
+  const c = document.createElement('canvas'), ctx = c.getContext('2d'), font = 'bold 30px system-ui';
+  ctx.font = font;
+  c.width = Math.ceil(ctx.measureText(text).width) + 20; c.height = 42;
+  ctx.font = font; ctx.fillStyle = '#000c'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, 10, 22);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, sizeAttenuation: false }));
+  sp.center.set(.5, 0);
+  sp.position.set(x, y, z); sp.scale.set(c.width * TAG_PX, c.height * TAG_PX, 1); // constant screen size
+  sp.renderOrder = 10;
+  sp.userData.prio = prio;
+  tags.add(sp);
+}
+// ZL180 on the load side at the bus bar end (Plan User 2026-11-25); placeholder, cube 45 + 2 studs on top
+const ZL = { x: CH_HALF - 1.5 - 22.5, y: yLoad, s: 45 };
+I('200-A-Relais ZL180 (45 × 45 × 45, Teile-Bestand) auf der Lastseite an der Verteilerschiene (Plan User 2026-11-25): kurze Brücke Kl. 30, Spule 4,8 W weg vom ULN; nur Spule − und Source (J2, je ca. 0,5 A) gehen durch einen Wandausschnitt zur Steuerseite. Lage am Trägerende = Vorschlag Claude', ZL.s, ZL.s, ZL.s, ZL.x, ZL.y, floor, 0x777777);
+for (const dy of [-12, 12]) cyl('ZL180 Hauptbolzen (30 / 87)', 4, 10, ZL.x, ZL.y + dy, floor + ZL.s, 0xc0a060, inside);
+const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-F446RE', uln: 'ULN2003 (3×)', kleinrelais: 'Kleinrelais', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
+const addStl = (file, name, color, opacity, label) => stl.load(INNER + file, geo => {
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: .75, transparent: !!opacity, opacity: opacity ?? 1 }));
+  m.userData.name = name;
+  pickables.push(m);
+  inside.add(m);
+  if (label) {
+    geo.computeBoundingBox();
+    const b = geo.boundingBox, c = b.getCenter(new THREE.Vector3());
+    if (label.low) tag(label.text, c.x, b.min.y + 6, b.max.z + 2, label.color, label.prio ?? 1);
+    else tag(label.text, c.x, c.y, b.max.z + (label.lift ?? 6), label.color, label.prio ?? 2);
+  }
+});
+fetch(INNER + 'layout.json').then(r => r.json()).then(L => {
+  for (const t of L.trays) {
+    addStl(`wanne-${t.key}.stl`, `${t.name} (Wanne ${t.key}, PETG, ${t.size.join(' × ')} mm): steht auf Kufen, ${L.gap} mm Luftspalt darunter; Bolzen M5 im Langloch bei x ${t.stud[0]} (Option, User schweißt). STL/STEP: downloads/relaisbox-innen/wanne-${t.key}.*`, TRAY_COLOR[t.key] ?? 0xcccccc, undefined, { text: `Wanne ${t.key}`, low: true, color: '#9fd4ff', prio: 1 });
+    for (const p of t.parts)
+      addStl(`huelle-${p.key}.stl`, `${p.name} · ${p.screw} · Domen ${p.standoff} mm · Oberkante ${p.top} mm, Luftweg bis Deckel ${(L.lid - p.top).toFixed(0)} mm${p.note ? ' · ' + p.note : ''}`, PART_COLOR[p.key] ?? 0x777777, undefined, { text: SHORT[p.key] ?? p.key, lift: { masse: 34, dioden: 14 }[p.key] ?? 6 });
+    if (t.fan) {
+      addStl('huelle-luefter.stl', 'Umwälzlüfter 40 × 40 × 10, 12 V mit PWM (zu kaufen), bläst über die Elektronik nach hinten; Luft kommt unten durch den Spalt zurück', 0x3a6ea5, undefined, { text: 'Lüfter 40 mm' });
+      addStl('schott.stl', 'Schott unter dem Flansch (eigenes Druckteil, vor Wanne U einsetzen): verhindert Kurzschluss der Luft am Lüfter vorbei', 0x9a9a9a, undefined, { text: 'Schott' });
+      // free zones in tray U (names from layout.json, positions = nut grid areas in tools/relaisbox_inner.py)
+      for (const f of t.free) tag(f.name.split(' (')[0].replace('ZL180 45 x 45 x 45', 'ZL180-Platz').replace('Kleiner 5-V-Wandler XW1224', '5-V-Wandler'), f.x, f.y, L.floor + L.gap + L.ft + 3, '#c8c8c8', 0);
+    }
+  }
+});
 // controls
 let mode = 'closed';
 function applyLids() {
@@ -235,6 +286,8 @@ document.querySelectorAll('[data-mat]').forEach(b => b.onclick = () => {
 document.getElementById('walls').onchange = e => { shell.children.filter(m => m.material?.transparent).forEach(m => m.visible = e.target.checked); };
 document.getElementById('inside').onchange = e => { inside.visible = e.target.checked; };
 document.getElementById('beams').onchange = e => { beams.visible = e.target.checked; };
+document.getElementById('tags').onchange = e => { tags.visible = e.target.checked; };
+document.getElementById('inside').addEventListener('change', e => { tags.visible = e.target.checked && document.getElementById('tags').checked; });
 buildShell('va');
 
 // dimensions + labels
@@ -269,7 +322,20 @@ renderer.domElement.addEventListener('pointermove', e => {
 
 function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+// declutter: show labels by priority, hide one that would overlap an already shown one (screen space)
+const tmpV = new THREE.Vector3();
+function declutter() {
+  const shown = [], list = [...tags.children].sort((a, b) => b.userData.prio - a.userData.prio);
+  for (const sp of list) {
+    tmpV.copy(sp.position).project(camera);
+    const k = camera.projectionMatrix.elements[5] * innerHeight / 2, w = sp.scale.x * k, h = sp.scale.y * k; // sizeAttenuation off: scale is multiplied by the projection
+    const x = (tmpV.x + 1) / 2 * innerWidth - w / 2, y = (1 - tmpV.y) / 2 * innerHeight - h;
+    const r = [x, y, x + w, y + h];
+    sp.visible = !shown.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]);
+    if (sp.visible) shown.push(r);
+  }
+}
+renderer.setAnimationLoop(() => { controls.update(); if (tags.visible) declutter(); renderer.render(scene, camera); });
 </script>
 </body>
 </html>

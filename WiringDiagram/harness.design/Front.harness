@@ -352,7 +352,7 @@
       "cavities": [
         {
           "id": "Fk7kB9",
-          "signal": "+12 V Kl. 30 (X1/8)"
+          "signal": "+5 V kleine Schiene (J2, E5V) - Zuleitung aus der Box, Pin offen"
         },
         {
           "id": "5pIaqS",
@@ -360,7 +360,7 @@
         },
         {
           "id": "coVo_t",
-          "signal": "CAN-H (J7/1, SN65HVD230, PB9 TX / PB8 RX)"
+          "signal": "CAN-H (J7/1, SN65HVD230, PA12 TX / PA11 RX)"
         },
         {
           "id": "H7vsSz",
@@ -368,7 +368,7 @@
         },
         {
           "id": "xPjqIk",
-          "signal": "E1 PA8 Pumpe laeuft (J9/1, 10k an 3V3 + 1N5819)"
+          "signal": "E1 PC4 Pumpe laeuft (J9/1, 10k an 3V3 + 1N5819)"
         },
         {
           "id": "d8SLZT",
@@ -380,11 +380,11 @@
         },
         {
           "id": "Vlkur3",
-          "signal": "E4 PB4 Kupplung S1 (J9/3, 10k an 3V3 + 1N5819)"
+          "signal": "E4 PB14 Kupplung S1 (J9/3, 10k an 3V3 + 1N5819)"
         },
         {
           "id": "MS1fXh",
-          "signal": "E5 PB10 Kupplung S2 (J9/2, 10k an 3V3 + 1N5819)"
+          "signal": "E5 PB13 Kupplung S2 (J9/2, 10k an 3V3 + 1N5819)"
         },
         {
           "id": "JmI4mA",
@@ -1047,7 +1047,7 @@
       "id": "fZETdy",
       "schematicPosition": {
         "x": 1110,
-        "y": -1140
+        "y": -540
       }
     }
   ],
@@ -2146,19 +2146,6 @@
       "target": {
         "id": "fZETdy",
         "handle": "Splice"
-      },
-      "stripeColor": "White"
-    },
-    {
-      "id": "3aLTqw",
-      "color": "Red",
-      "source": {
-        "id": "fZETdy",
-        "handle": "Splice"
-      },
-      "target": {
-        "id": "Caf3c_",
-        "handle": "Fk7kB9"
       },
       "stripeColor": "White"
     },

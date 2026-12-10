@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAHT-CF Prüfkörper</title>
+<style>
+:root {
+  --bg: #f4f3ef; --panel: #ffffff; --ink: #1d1f22; --muted: #5d636b; --line: #dcdad3;
+  --accent: #c2410c; --view-bg: #e9e7e1; --bed: #d6d3ca; --grid: #c4c0b5; --grid-strong: #a8a397;
+  --chip: #ecebe6; --chip-on: #1d1f22; --chip-on-ink: #ffffff; --part: #3a3d42;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171a; --panel: #1d2024; --ink: #e8e6e1; --muted: #9aa0a8; --line: #2e3238;
+    --accent: #f08a4b; --view-bg: #22262b; --bed: #2b3036; --grid: #363b42; --grid-strong: #4a5059;
+    --chip: #262a2f; --chip-on: #e8e6e1; --chip-on-ink: #15171a; --part: #7a808a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171a; --panel: #1d2024; --ink: #e8e6e1; --muted: #9aa0a8; --line: #2e3238;
+  --accent: #f08a4b; --view-bg: #22262b; --bed: #2b3036; --grid: #363b42; --grid-strong: #4a5059;
+  --chip: #262a2f; --chip-on: #e8e6e1; --chip-on-ink: #15171a; --part: #7a808a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.app { display: grid; grid-template-columns: 210px 1fr 340px; grid-template-rows: auto 1fr; height: 100vh; }
+header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 17px; margin: 0; letter-spacing: .01em; }
+header span { color: var(--muted); font-size: 13px; }
+#nav { display: flex; flex-direction: column; gap: 4px; padding: 12px; overflow-y: auto; border-right: 1px solid var(--line); }
+#nav .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 12px 4px 2px; }
+#nav button { text-align: left; border: 0; background: var(--chip); color: var(--ink); padding: 7px 10px; border-radius: 6px; font: inherit; font-size: 14px; cursor: pointer; }
+#nav button:hover { outline: 1px solid var(--line); }
+#nav button.on { background: var(--chip-on); color: var(--chip-on-ink); }
+.stage { position: relative; min-height: 0; background: var(--view-bg); }
+#view { display: block; width: 100%; height: 100%; touch-action: none; }
+.tools { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tools label, .tools button { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font: inherit; font-size: 13px; cursor: pointer; }
+.legend { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+#info { padding: 16px 18px 24px; overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel); }
+#info h2 { font-size: 18px; margin: 0 0 6px; }
+#info h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 18px 0 6px; }
+#info .lead { margin: 0 0 12px; }
+.facts { margin: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.facts div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 6px 10px; background: var(--panel); }
+.facts dt { color: var(--muted); font-size: 13px; }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+#info ol { padding-left: 20px; margin: 0; }
+#info li { margin-bottom: 4px; }
+.note { font-size: 13px; color: var(--muted); }
+.dl { display: block; width: 100%; margin: 14px 0 4px; padding: 10px 12px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.dl:hover { filter: brightness(1.08); }
+.file { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); word-break: break-all; margin-top: 16px; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto auto 55vh auto; height: auto; }
+  header { padding: 10px 16px; flex-wrap: wrap; }
+  #nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px 16px; }
+  #nav .grp { display: none; }
+  #nav button { white-space: nowrap; flex: 0 0 auto; }
+  #info { border-left: 0; padding: 14px 16px 28px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>PAHT-CF Prüfkörper</h1><span>Materialtest vor dem Druck der Ansaugbrücke · Drucklage, Bett = Raster 10 mm</span></header>
+  <nav id="nav"></nav>
+  <div class="stage">
+    <canvas id="view"></canvas>
+    <div class="tools">
+      <label><input type="checkbox" id="layers" checked> Schichten</label>
+      <label><input type="checkbox" id="helpers" checked> Prüfaufbau</label>
+      <button id="reset" type="button">Ansicht zurücksetzen</button>
+    </div>
+    <div class="legend"><span><i style="background:#e0452b"></i>Zugrichtung</span><span><i style="background:#2f6fd6;opacity:.6"></i>Schraubstock</span><span><i style="background:#b8bec6"></i>Bolzen / Schraube</span></div>
+  </div>
+  <aside id="info"></aside>
+</div>
+<script>/*DATA*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
