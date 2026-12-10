@@ -20,7 +20,7 @@ DENSITY = 1.06
 
 GRP_T, GRP_B, GRP_O = "Zug", "Biegung", "Sonstiges"
 # trimmed plan 2026-12-09: id -> pieces (other coupons stay available in part_specs / pacf_test_coupons.py)
-PLAN = {"zug-z": 3, "adapter": 2, "einsatz": 1, "becher-68": 1}
+PLAN = {"zug-z": 3, "schlag-z": 3, "adapter": 2, "einsatz": 1, "becher-68": 1}
 
 TENSILE_STEPS = [
     "Bolzen oder Karabiner durch beide Augen (Ø 10,5), ein Ende fest anhängen.",
@@ -84,6 +84,22 @@ def part_specs():
                        dict(t="arrow", from_=[5, 18, 75], dir=[0, 1, 0], len=30)]))
         for o in ("XY", "Z") for r in ("0.5", "4")
     ] + [
+        dict(id="schlag-z", file="PAHT-CF_Test_Biege_Z_stehend_R0.5.stl", group="Schlag",
+             short="Schlag Z (Fallgewicht)", title="Schlag-Bruchtest Z, Fallgewicht",
+             purpose="Bruch durch Schlag statt langsamer Last, wie bei Vibration, Anstoßen oder Montageschlägen. "
+                     "Der Schlag reißt die Schichten an der fast scharfen Wurzel auf. Derselbe Stab wie Biege Z R 0,5.",
+             count="3",
+             facts=[["Querschnitt", "6 mm (Schlagrichtung) × 10 mm"], ["Treffpunkt", "Loch an der Spitze, 50 mm ab Wurzel"],
+                    ["Energie", "J = 9,81 × kg × m Fallhöhe (0,5 kg aus 10 cm = 0,49 J)"],
+                    ["Erwartung", "Größenordnung 0,5–1 J, also 0,5 kg aus 10–20 cm (grobe Hypothese aus Charpy Z 13,3 kJ/m²)"]],
+             steps=["Block bis zur Wurzel waagerecht in den Schraubstock (blau), Stab zeigt waagerecht raus, Pfeilseite nach oben.",
+                    "Fallgewicht 0,5 kg (z. B. gefüllte 0,5-l-Flasche oder Gewicht in einem Rohr als Führung) auf die Spitze fallen lassen.",
+                    "Mit 4 cm Höhe anfangen, nach jedem Schlag 2 cm höher, bis der Stab bricht.",
+                    "Bruchhöhe und Gewicht notieren, alle 3 Stäbe mit demselben Gewicht.",
+                    "Schutzbrille, Splitter fliegen."],
+             helpers=[dict(t="box", mat="jaw", min=[-2, -9, 0], max=[12, 0, 25]),
+                      dict(t="box", mat="jaw", min=[-2, 22, 0], max=[12, 31, 25]),
+                      dict(t="arrow", from_=[5, 48, 75], dir=[0, -1, 0], len=30)]),
         dict(id="becher-68", file="PAHT-CF_Test_Becher_Wand6.8.stl", group=GRP_O, short="Becher 6,8 (optional)",
              title="Becher, Wand 6,8 mm (optional)", purpose="Dichtheit der Wand wie am Grundteil (Wand 6,8). Feuchte Außenwand heißt Falschluft.",
              count="1", facts=[["Innen", "Ø 38 mm wie der Kanal"], ["Wand", "6,8 mm"], ["Boden", "3 mm"]],
