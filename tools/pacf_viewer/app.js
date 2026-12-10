@@ -85,6 +85,16 @@ function zipStore(files) {
   return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
 }
 
+// Inside the claude.ai artifact viewer downloads go through the `downloads` capability
+// (STL is not on its allowlist, so single parts are wrapped in a ZIP there).
+const FRAMED = !!(window.claude && window.claude.use);
+const dlCap = FRAMED ? window.claude.use('downloads').catch(() => null) : null;
+
+function dlStatus(msg) {
+  const el = document.getElementById('dlmsg');
+  if (el) el.textContent = msg;
+}
+
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -96,13 +106,33 @@ function saveBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+async function offer(blob, name) {
+  if (!FRAMED) return saveBlob(blob, name);
+  dlStatus('Download wird vorbereitet …');
+  const dl = await dlCap;
+  if (!dl) {
+    dlStatus('Download ist in dieser Ansicht nicht verfügbar. Die HTML-Datei lokal öffnen.');
+    return;
+  }
+  try {
+    await dl.save({ filename: name, data: blob });
+    dlStatus('');
+  } catch (e) {
+    const code = e && e.code;
+    dlStatus(code === 'declined' ? '' : code === 'rate_limited'
+      ? 'Bitte kurz warten und noch einmal klicken.'
+      : 'Download nicht möglich (' + (code || 'Fehler') + ').');
+  }
+}
+
 function downloadPart(id) {
   const p = DATA.parts.find((q) => q.id === id);
-  saveBlob(new Blob([stlBytes(p)], { type: 'model/stl' }), p.file);
+  if (FRAMED) offer(zipStore([{ name: p.file, data: stlBytes(p) }]), p.file.replace(/\.stl$/i, '') + '.zip');
+  else offer(new Blob([stlBytes(p)], { type: 'model/stl' }), p.file);
 }
 
 function downloadAll() {
-  saveBlob(zipStore(DATA.parts.map((p) => ({ name: p.file, data: stlBytes(p) }))), 'PAHT-CF_Pruefkoerper_STL.zip');
+  offer(zipStore(DATA.parts.map((p) => ({ name: p.file, data: stlBytes(p) }))), 'PAHT-CF_Pruefkoerper_STL.zip');
 }
 
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -281,6 +311,7 @@ function renderInfo(p) {
       <div><dt>Ganzer Plan</dt><dd>≈ ${DATA.planGrams} g + Brim/Spülen</dd></div></dl>
       <p class="note">Alle Teile mit <b>100 % Füllung</b> drucken. Gewichte aus dem Volumen bei ${DATA.density} g/cm³ (Datenblatt), der Slicer sagt es genau.</p>
       <button class="dl" type="button" data-dl="all">Alle ${DATA.parts.length} STLs als ZIP herunterladen</button>
+      <p class="note" id="dlmsg" aria-live="polite"></p>
       <p class="note">Einzelne STL: Teil links wählen, Knopf unter der Beschreibung.</p>`;
     return;
   }
@@ -290,7 +321,8 @@ function renderInfo(p) {
       <div><dt>Maße</dt><dd>${p.size.map((v) => v.toFixed(1).replace('.', ',')).join(' × ')} mm</dd></div>
       <div><dt>Gewicht</dt><dd>${p.grams.toFixed(1).replace('.', ',')} g je Stück</dd></div>
       <div><dt>Anzahl</dt><dd>${p.count}</dd></div></dl>
-    <button class="dl" type="button" data-dl="${p.id}">STL herunterladen</button>
+    <button class="dl" type="button" data-dl="${p.id}">STL herunterladen${FRAMED ? ' (als ZIP)' : ''}</button>
+    <p class="note" id="dlmsg" aria-live="polite"></p>
     <h3>So prüfen</h3><ol>${p.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
     <p class="file">${p.file}</p>`;
 }
