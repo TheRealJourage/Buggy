@@ -64,6 +64,9 @@ static void help() {
     "c n          CAN 10 Frames senden, Fehlerzaehler anzeigen\n"
     "c r          CAN 10 s mithoeren\n"
     "c b <250|500> CAN-Bitrate in kbit/s (Standard 250)\n"
+    "c p <0|1>    PA12 als GPIO setzen, PA11 lesen (ohne CAN-Controller)\n"
+    "c d          PA11/PA12 einzeln: interner Pull-up/-down, Ausgang HIGH zuruecklesen\n"
+    "c f          Pins suchen, die mit PA12 verbunden sind (danach Neustart)\n"
     "a            alles aus"));
 }
 
@@ -213,6 +216,61 @@ static bool canStart(uint32_t mode) {
   return true;
 }
 
+// Which of PA11/PA12 is clamped? Internal pulls (~40 kOhm) lose against anything stronger;
+// a pin driven HIGH that reads back LOW is shorted to GND (or held by a strong driver).
+static void canPinDiag() {
+  if (canUp) { HAL_CAN_Stop(&hcan); HAL_CAN_DeInit(&hcan); canUp = false; }
+  const uint32_t pins[2] = {PA11, PA12};
+  const char *names[2] = {"PA11 (CN10-14, CRX)", "PA12 (CN10-12, CTX)"};
+  for (uint8_t i = 0; i < 2; i++) {
+    pinMode(pins[1 - i], INPUT);
+    pinMode(pins[i], INPUT_PULLUP);   delay(5); int up = digitalRead(pins[i]);
+    pinMode(pins[i], INPUT_PULLDOWN); delay(5); int dn = digitalRead(pins[i]);
+    pinMode(pins[i], OUTPUT); digitalWrite(pins[i], HIGH); delay(5); int hi = digitalRead(pins[i]);
+    digitalWrite(pins[i], LOW); delay(5); int lo = digitalRead(pins[i]);
+    pinMode(pins[i], INPUT);
+    Serial.print(names[i]);
+    Serial.print(": Pull-up "); Serial.print(up ? "HIGH" : "LOW");
+    Serial.print(", Pull-down "); Serial.print(dn ? "HIGH" : "LOW");
+    Serial.print(", Ausgang HIGH liest "); Serial.print(hi ? "HIGH" : "LOW");
+    Serial.print(", Ausgang LOW liest "); Serial.println(lo ? "HIGH" : "LOW");
+  }
+  Serial.println("Erwartet bei freiem Pin: Pull-up HIGH, Pull-down LOW, HIGH->HIGH, LOW->LOW.");
+}
+
+// Find pins tied to PA12: all others become inputs; pass 1 PA12 HIGH with pull-downs, pass 2 PA12 LOW with
+// pull-ups. A pin reading HIGH then LOW follows PA12; floating pins read the opposite. Resets afterwards.
+static void canPinFind() {
+  if (canUp) { HAL_CAN_Stop(&hcan); HAL_CAN_DeInit(&hcan); canUp = false; }
+  static const uint32_t scan[] = {PA0, PA1, PA4, PA5, PA6, PA7, PA8, PA9, PA10, PA11, PA15,
+    PB0, PB1, PB2, PB3, PB4, PB5, PB6, PB7, PB8, PB9, PB10, PB12, PB13, PB14, PB15,
+    PC0, PC1, PC2, PC3, PC4, PC5, PC6, PC7, PC8, PC9, PC10, PC11, PC12, PD2};
+  static const char *names[] = {"PA0", "PA1", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9", "PA10", "PA11", "PA15",
+    "PB0", "PB1", "PB2", "PB3", "PB4", "PB5", "PB6", "PB7", "PB8", "PB9", "PB10", "PB12", "PB13", "PB14", "PB15",
+    "PC0", "PC1", "PC2", "PC3", "PC4", "PC5", "PC6", "PC7", "PC8", "PC9", "PC10", "PC11", "PC12", "PD2"};
+  const uint8_t n = sizeof(scan) / sizeof(scan[0]);
+  uint8_t hi[n], lo[n];
+  pinMode(PA12, OUTPUT);
+  for (uint8_t i = 0; i < n; i++) pinMode(scan[i], INPUT_PULLDOWN);
+  digitalWrite(PA12, HIGH); delay(10);
+  for (uint8_t i = 0; i < n; i++) hi[i] = digitalRead(scan[i]);
+  for (uint8_t i = 0; i < n; i++) pinMode(scan[i], INPUT_PULLUP);
+  digitalWrite(PA12, LOW); delay(10);
+  for (uint8_t i = 0; i < n; i++) lo[i] = digitalRead(scan[i]);
+  pinMode(PA12, INPUT_PULLUP); delay(5);
+  Serial.print("PA12 allein, alle anderen Eingang, Pull-up: "); Serial.println(digitalRead(PA12) ? "HIGH" : "LOW");
+  Serial.print("Folgen PA12: ");
+  bool any = false;
+  for (uint8_t i = 0; i < n; i++) if (hi[i] && !lo[i]) { Serial.print(names[i]); Serial.print(' '); any = true; }
+  Serial.println(any ? "" : "keiner");
+  Serial.print("Immer LOW (externer Pull-down o. Ä.): ");
+  for (uint8_t i = 0; i < n; i++) if (!hi[i] && !lo[i]) { Serial.print(names[i]); Serial.print(' '); }
+  Serial.println();
+  Serial.println("Neustart ...");
+  Serial.flush(); delay(50);
+  NVIC_SystemReset();
+}
+
 static void canStatus() {
   uint32_t esr = CAN1->ESR;
   Serial.print("TEC="); Serial.print((esr >> 16) & 0xFF);
@@ -297,6 +355,8 @@ static void handle(String cmd) {
     Serial.print("PA12 (CTX) = "); Serial.print(c == "0" ? "LOW" : "HIGH");
     Serial.print("  ->  PA11 (CRX) = "); Serial.println(digitalRead(PA11) ? "HIGH (rezessiv)" : "LOW (dominant)");
   }
+  else if (a == "c" && b == "d") canPinDiag();
+  else if (a == "c" && b == "f") canPinFind();
   else if (a == "c" && b == "s") { if (canStart(CAN_MODE_SILENT_LOOPBACK)) { for (uint8_t i = 0; i < 5; i++) canSend(0x123, i); canDump(200); canStatus(); } }
   else if (a == "c" && b == "n") canNormalSend();
   else if (a == "c" && b == "r") { if (canStart(CAN_MODE_NORMAL)) canDump(10000); }
