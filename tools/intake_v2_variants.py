@@ -15,7 +15,7 @@ import manifold3d as mf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import intake_v2_geom as G
 from build123d import (import_step, export_stl, export_step, Plane, Keep, Pos, Box, extrude, RectangleRounded,
-                       Solid, Edge, Wire, Face, Axis, Vector)
+                       Solid, Edge, Wire, Face, Axis, Vector, Location)
 
 MODE, OUT = sys.argv[1], sys.argv[2]
 STEP = "--step" in sys.argv[3:]
@@ -97,6 +97,27 @@ def save(man, path, keep_all=False):
 
 src = import_step(G.SRC)
 flange_b = src.split(Plane.XY.offset(G.FLANGE_TOP), keep=Keep.BOTTOM)
+
+# gasket groove to the stock manifold (caliper on the stock part, user 2026-12-11): lip around the port 2.4 mm
+# (STEP 2.5), groove 2.8 mm wide (STEP 2.4), depth 5.23 mm (STEP 5.5). --groove-step keeps the STEP groove.
+GROOVE = dict(lip_shrink=0.1, outer_grow=0.3, floor_z=5.0 + 5.23)
+if "--groove-step" not in sys.argv[3:]:
+    floor = [f for f in flange_b.faces() if abs(f.bounding_box().min.Z - 10.5) < 0.01 and abs(f.bounding_box().max.Z - 10.5) < 0.01]
+    assert len(floor) == 1 and abs(floor[0].area - 3791.8) < 1, "groove floor face of the STEP not found"
+    floor = floor[0]
+    holes = []
+    for w in floor.inner_wires():
+        b = w.bounding_box()
+        is_port_ring = any(abs((b.min.X + b.max.X) / 2 - p[0]) < 1 and abs(b.max.X - b.min.X - p[2] - 5.0) < 0.3 for p in G.PORTS)
+        holes.append(w.offset_2d(-GROOVE["lip_shrink"]) if is_port_ring else w)
+    new_floor = Face(floor.outer_wire().offset_2d(GROOVE["outer_grow"]), holes)
+    # explicit +z extrusion vectors: the floor face normal points to -z
+    raise_floor = Solid.extrude(floor.moved(Location((0, 0, GROOVE["floor_z"] - 10.5))), Vector(0, 0, 10.5 - GROOVE["floor_z"]))
+    cut = Solid.extrude(new_floor.moved(Location((0, 0, 4.0 - 10.5))), Vector(0, 0, GROOVE["floor_z"] - 4.0))
+    flange_b = (flange_b + raise_floor) - cut
+    if len(flange_b.solids()) > 1:
+        flange_b = max(flange_b.solids(), key=lambda s: s.volume)
+    print("groove adapted to the stock manifold", GROOVE, flush=True)
 flange = to_mf(flange_b)
 (bx0, by0, bz0), (bx1, by1, bz1) = G.NIPPLE_BOX
 nipple_b = src & Pos((bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2) * Box(bx1 - bx0, by1 - by0, bz1 - bz0)
