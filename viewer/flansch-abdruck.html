@@ -47,6 +47,9 @@
     <label><input type="checkbox" id="L_pins" checked><span class="sw" style="background:#9b30d0"></span>Passstifte STEP (Kreis) + Abdruck (×)</label>
     <label><input type="checkbox" id="L_fit" checked><span class="sw" style="background:#14a04a"></span>Abdruck-Linie gefittet (Mittel beider Seiten)</label>
     <label><input type="checkbox" id="fine"> Feinausrichtung: je Hälfte auf die Ports schieben</label>
+    <label><input type="checkbox" id="L_scan" checked><span class="sw" style="background:#00a0a0"></span>3D-Scan, Schnitt in Tiefe <select id="scanZ"></select></label>
+    <label><input type="checkbox" id="L_stepSec"><span class="sw" style="background:#e07000"></span>STEP-Schnitt in gleicher Tiefe</label>
+    <div class="note">Tiefe = z über der Flanschfläche (Fläche bei z = 5). 5,6 = 0,6 mm in den Flansch hinein.</div>
     <div class="note" id="fineNote"></div>
 
     <h3>Ansicht</h3>
@@ -65,9 +68,13 @@
     <h3>Lage der Hälften</h3>
     <table id="strips"><thead><tr><th>Seite/Streifen</th><th>Hälfte</th><th>Abstand Ø</th><th>Treffer &lt;0,5</th></tr></thead><tbody></tbody></table>
 
+    <h3>3D-Scan: Port-Wand minus STEP (Median, mm)</h3>
+    <table id="scanPorts"><thead></thead><tbody></tbody></table>
+    <div class="note" id="scanNote"></div>
+
     <h3>Befund</h3>
     <div class="note" id="verdict"></div>
-    <div class="note">Quelle: Scans in <code>/srv/data/projects/_inbox/ansaugbruecke/</code>, Auswertung <code>tools/flange_imprint.py</code> (Stand 2026-12-11). Zurück: <a href="ansaugung.html">Ansaugbrücke 3D</a></div>
+    <div class="note">Quelle: Scans in <code>/srv/data/projects/_inbox/ansaugbruecke/</code>, Auswertung <code>tools/flange_imprint.py</code> + <code>tools/flange_scan.py</code> (3D-Scan Moose, <code>Fusion_H_1.stl</code>) (Stand 2026-12-11). Zurück: <a href="ansaugung.html">Ansaugbrücke 3D</a></div>
   </div>
   <div id="stage">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -83,11 +90,14 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 const f1 = v => (v == null || isNaN(v)) ? '–' : v.toFixed(1).replace('.', ',');
 const f2 = v => (v == null || isNaN(v)) ? '–' : v.toFixed(2).replace('.', ',');
 
-fetch(BASE + 'fit.json').then(r => r.json()).then(build).catch(e => {
-  document.getElementById('verdict').innerHTML = '<span class="bad">fit.json nicht ladbar: ' + e + '</span>';
+Promise.all([
+  fetch(BASE + 'fit.json').then(r => r.json()),
+  fetch(BASE + 'scan.json').then(r => r.ok ? r.json() : null).catch(() => null),
+]).then(([fit, scan]) => build(fit, scan)).catch(e => {
+  document.getElementById('verdict').innerHTML = '<span class="bad">Laden fehlgeschlagen: ' + e + '</span>'; console.error(e.stack);
 });
 
-function build(fit) {
+function build(fit, scan) {
   const [X0, X1, Y0, Y1] = fit.window;
   const PORT_WIRES = [[13, 14], [3, 4], [5, 6], [7, 8], [11, 12], [9, 10]];
   const inner = new Set(PORT_WIRES.map(p => p[0])), ring = new Set(PORT_WIRES.map(p => p[1]));
@@ -183,11 +193,55 @@ function build(fit) {
   }
   const all = rows.flatMap(r => [r.gs, r.ge]).filter(v => v != null);
   const gmin = Math.min(...all), gmax = Math.max(...all), gavg = all.reduce((a, b) => a + b, 0) / all.length;
-  document.getElementById('verdict').innerHTML =
-    `<b>Passt:</b> Außenkontur und Port-Abstände (im Rahmen der Abdruck-Genauigkeit). Passstifte nur grob: die Löcher im Papier sind gerissen, sie gehen nicht in die Ausrichtung ein.<br>` +
-    `<b class="warn">Auffällig:</b> Bei allen 6 Ports liegt die Abdruck-Linie auf beiden Seiten <b>außerhalb</b> der STEP-Port-Kante, ` +
-    `${f1(gmin)}–${f1(gmax)} mm je Seite (Mittel ${f1(gavg)}). <b>Hypothese:</b> Die Ports der Serienbrücke sind je ≈ ${f1(2 * gavg)} mm breiter und höher als in der STEP. ` +
-    `Ob daraus eine Stufe am Kopf entsteht, hängt vom Port im Kopf ab. <b>Klären per Messschieber</b> am Original (B × H je ein breiter und ein hoher Port) und am Kopf.`;
+  const scanMed = scan ? scan.ports.flatMap(p => p.profile.map(q => q.median)).filter(v => v != null) : [];
+  if (scan) scan._range = [Math.min(...scanMed), Math.max(...scanMed)];
+  const scanTxt = scan ? `<b class="ok">3D-Scan (genauer als der Abdruck):</b> Die Port-Wände des Originals liegen in den ersten 3 mm ` +
+    `bei allen 6 Ports ${f2(scan._range[0])} bis ${f2(scan._range[1])} mm neben der STEP-Port-Kante, also <b>gleich groß</b>. ` +
+    `Die Linie im Papierabdruck liegt vermutlich auf der Kantenrundung (Hypothese) und ist damit überholt.<br>` +
+    `<b class="warn">Neu, Hypothese:</b> Ebene Flächen im Scan bei z ≈ ${scan.flat_levels.scan.map(([z]) => f1(z)).join(' / ')}; in der STEP Taschenboden 10,5 und Flanschrückseite 23. ` +
+    `Ist z ≈ 19,5 die Rückseite des Original-Flanschs, wäre er ≈ 14,5 mm dick statt 18 mm wie gedruckt → Schraubenlänge prüfen. Mit dem Messschieber klären.<br>` : '';
+  document.getElementById('verdict').innerHTML = scanTxt +
+    `<b>Papierabdruck – passt:</b> Außenkontur und Port-Abstände (im Rahmen der Abdruck-Genauigkeit). Passstifte nur grob: die Löcher im Papier sind gerissen, sie gehen nicht in die Ausrichtung ein.<br>` +
+    `<b>Papierabdruck – auffällig:</b> Bei allen 6 Ports liegt die Abdruck-Linie auf beiden Seiten <b>außerhalb</b> der STEP-Port-Kante, ` +
+    `${f1(gmin)}–${f1(gmax)} mm je Seite (Mittel ${f1(gavg)}). ` + (scan ? 'Die daraus abgeleitete Vermutung „Ports größer“ widerlegt der 3D-Scan. ' : `<b>Hypothese:</b> Die Ports der Serienbrücke sind je ≈ ${f1(2 * gavg)} mm breiter und höher als in der STEP. `) +
+    (scan ? '' : `Ob daraus eine Stufe am Kopf entsteht, hängt vom Port im Kopf ab. <b>Klären per Messschieber</b> am Original (B × H je ein breiter und ein hoher Port) und am Kopf.`);
+
+  // 3D scan sections
+  const gScan = el('g', { id: 'g_scan', stroke: '#00a0a0', 'stroke-width': 1.3, fill: 'none' }, root);
+  const gStepSec = el('g', { id: 'g_stepSec', stroke: '#e07000', 'stroke-width': 1, fill: 'none', 'stroke-dasharray': '3 2' }, root);
+  const zSel = document.getElementById('scanZ');
+  const segPath = segs => segs.map(([a, b]) => `M${a[0]},${-a[1]}L${b[0]},${-b[1]}`).join('');
+  if (scan) {
+    for (const z of Object.keys(scan.sections)) { const o = document.createElement('option'); o.value = z; o.textContent = z.replace('.', ',') + ' mm'; zSel.appendChild(o); }
+    const drawZ = () => {
+      gScan.replaceChildren(); gStepSec.replaceChildren();
+      const sec = scan.sections[zSel.value];
+      el('path', { d: segPath(sec.scan), 'vector-effect': 'non-scaling-stroke' }, gScan);
+      el('path', { d: segPath(sec.step), 'vector-effect': 'non-scaling-stroke' }, gStepSec);
+    };
+    zSel.onchange = drawZ; drawZ();
+    const zs = scan.ports[0].profile.map(q => q.z);
+    document.querySelector('#scanPorts thead').innerHTML = '<tr><th>Port</th>' + zs.map(z => `<th>z ${f1(z)}</th>`).join('') + '</tr>';
+    const tbs = document.querySelector('#scanPorts tbody');
+    let lo = Infinity, hi = -Infinity;
+    for (const p of scan.ports) {
+      const tr = document.createElement('tr'); tr.className = 'click';
+      tr.innerHTML = `<td>P${p.port}</td>` + p.profile.map(q => {
+        if (q.median == null) return '<td>–</td>';
+        lo = Math.min(lo, q.median); hi = Math.max(hi, q.median);
+        return `<td class="${Math.abs(q.median) > 0.5 ? 'warn' : ''}">${f2(q.median)}</td>`;
+      }).join('');
+      tr.onclick = () => zoomTo(p.x - 32, p.x + 32, p.y - 30, p.y + 30);
+      tbs.appendChild(tr);
+    }
+    const lv = scan.flat_levels.scan.map(([z]) => z);
+    document.getElementById('scanNote').innerHTML =
+      `+ = Scan-Wand weiter außen (Port größer). Ausrichtung: Median-Abstand der Schnitte ${f2(scan.align.median_mm)} mm, Flanschebene rms ${f2(scan.plane_rms)} mm. ` +
+      `Scan-Länge ${f1(scan.extents[0])} mm (STEP-Flansch 418,6).`;
+  } else {
+    zSel.disabled = true;
+    document.getElementById('scanNote').textContent = 'scan.json fehlt.';
+  }
 
   // fine alignment
   const fineNote = document.getElementById('fineNote');
@@ -204,7 +258,7 @@ function build(fit) {
   document.getElementById('fine').onchange = applyFine; applyFine();
 
   // layer toggles + opacity
-  for (const id of ['soot', 'emboss', 'stepPort', 'stepRing', 'stepOuter', 'pins', 'fit']) {
+  for (const id of ['soot', 'emboss', 'stepPort', 'stepRing', 'stepOuter', 'pins', 'fit', 'scan', 'stepSec']) {
     const cb = document.getElementById('L_' + id), g = document.getElementById('g_' + id);
     const upd = () => g.style.display = cb.checked ? '' : 'none';
     cb.onchange = upd; upd();
