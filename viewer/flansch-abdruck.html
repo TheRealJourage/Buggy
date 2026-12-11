@@ -52,6 +52,25 @@
     <div class="note">Tiefe = z über der Flanschfläche (Fläche bei z = 5). 5,6 = 0,6 mm in den Flansch hinein.</div>
     <div class="note" id="fineNote"></div>
 
+    <h3>Messanleitung Dichtungsnut (P4)</h3>
+    <button id="measBtn">Auf dem Bild zeigen</button>
+    <svg viewBox="0 0 300 150" style="width:100%;height:auto;background:#fbfaf6;border-radius:4px;margin-top:6px" font-size="10" font-family="system-ui">
+      <rect x="10" y="30" width="60" height="100" fill="#ddd"/><text x="40" y="22" text-anchor="middle" fill="#333">Port (Loch)</text>
+      <rect x="70" y="30" width="30" height="100" fill="#8a8a8a"/><text x="85" y="22" text-anchor="middle" fill="#333">Steg</text>
+      <rect x="100" y="30" width="28" height="60" fill="#fff6c8"/><rect x="100" y="90" width="28" height="40" fill="#8a8a8a"/>
+      <rect x="102" y="62" width="24" height="26" rx="5" fill="#f2b400" opacity=".8"/><text x="114" y="22" text-anchor="middle" fill="#333">Nut</text>
+      <text x="114" y="58" text-anchor="middle" fill="#6b5000" font-size="8">Dichtung</text>
+      <rect x="128" y="30" width="162" height="100" fill="#8a8a8a"/><text x="210" y="22" text-anchor="middle" fill="#333">Flanschfläche (zum Kopf ↑)</text>
+      <line x1="70" y1="144" x2="70" y2="30" stroke="#e00000" stroke-dasharray="2 2"/><text x="66" y="146" text-anchor="end" fill="#e00000">A</text>
+      <line x1="100" y1="144" x2="100" y2="30" stroke="#0050d0" stroke-dasharray="2 2"/><text x="96" y="146" text-anchor="end" fill="#0050d0">B</text>
+      <line x1="128" y1="144" x2="128" y2="30" stroke="#0a9a3a" stroke-dasharray="2 2"/><text x="132" y="146" fill="#0a9a3a">C</text>
+    </svg>
+    <div class="note">Schnitt quer durch den Flansch neben dem Port, Flanschfläche oben. Gemessen wird immer quer über den Port, einmal lang (x) und einmal hoch (y):<br>
+      <b style="color:#ff6b6b">A</b> Port-Kante: Port-Maß (STEP 38,2 × 30,2, gemessen 38,1 × 30,2).<br>
+      <b style="color:#6aa0ff">B</b> Steg außen = innere Nutwand: <b>äußere</b> Messschenkel (die großen), Spitzen in die Nut, außen am Steg anlegen (STEP 43,2 × 35,2, Scan ≈ 44,5 × 36,5).<br>
+      <b style="color:#4fd07a">C</b> äußere Nutwand: <b>innere</b> Messschenkel (die kleinen oben) in die Nut, nach außen gegen die Wand (STEP 48,0 × 40,0).<br>
+      Stegbreite = (B − A) / 2, Nutbreite = (C − B) / 2. Tiefe: Tiefenstange in die Nut (gemessen 5,23, STEP 5,5).</div>
+
     <h3>Ansicht</h3>
     <div id="viewBtns"><button data-z="all">Gesamt</button></div>
     <div class="note">Mausrad = Zoom, Ziehen = Verschieben. P1–P6 = Reihenfolge in der STEP (x von + nach −), <b>nicht</b> Zylindernummern.</div>
@@ -267,6 +286,39 @@ function build(fit, scan) {
     const upd = () => g.setAttribute('opacity', r.value);
     r.oninput = upd; upd();
   }
+
+  // measuring guide on P4: groove and lip filled, dimension arrows A/B/C
+  const gMeas = el('g', { id: 'g_meas', style: 'display:none' }, root);
+  {
+    const cx = -130.4, cy = 0, hw = 19.1, hh = 15.1, r = 8.5;
+    const rr = (o) => { const w = hw + o, h = hh + o, q = r + o;
+      return `M${cx - w + q},${-(cy + h)}H${cx + w - q}A${q},${q} 0 0 1 ${cx + w},${-(cy + h - q)}V${-(cy - h + q)}A${q},${q} 0 0 1 ${cx + w - q},${-(cy - h)}H${cx - w + q}A${q},${q} 0 0 1 ${cx - w},${-(cy - h + q)}V${-(cy + h - q)}A${q},${q} 0 0 1 ${cx - w + q},${-(cy + h)}Z`; };
+    el('path', { d: rr(2.5) + rr(0), fill: '#8a8a8a', 'fill-opacity': 0.35, 'fill-rule': 'evenodd' }, gMeas);
+    el('path', { d: rr(4.9) + rr(2.5), fill: '#f2b400', 'fill-opacity': 0.45, 'fill-rule': 'evenodd' }, gMeas);
+    const mk = (id, col) => { const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M0,0L10,5L0,10Z', fill: col }, m); };
+    const dims = [['A', '#e00000', 0, '38,2 × 30,2'], ['B', '#0050d0', 2.5, '43,2 × 35,2'], ['C', '#0a9a3a', 4.9, '48,0 × 40,0']];
+    dims.forEach(([lab, col, o], i) => {
+      mk('ar' + lab, col);
+      const yy = cy + 9 - i * 9, xx = cx - 11 + i * 11;
+      const att = { stroke: col, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'marker-start': `url(#ar${lab})`, 'marker-end': `url(#ar${lab})` };
+      el('line', { ...att, x1: cx - hw - o, y1: -yy, x2: cx + hw + o, y2: -yy }, gMeas);
+      el('line', { ...att, x1: xx, y1: -(cy + hh + o), x2: xx, y2: -(cy - hh - o) }, gMeas);
+      el('text', { x: cx + hw + o + 1, y: -yy + 1.2, 'font-size': 3, fill: col, 'font-weight': 700 }, gMeas).textContent = lab;
+      el('text', { x: xx + 0.8, y: -(cy + hh + o) - 0.8, 'font-size': 3, fill: col, 'font-weight': 700 }, gMeas).textContent = lab;
+    });
+    el('text', { x: cx, y: -(cy - hh - 8.5), 'font-size': 2.6, 'text-anchor': 'middle', fill: '#333' }, gMeas).textContent = 'grau = Steg · gelb = Nut (Dichtung)';
+  }
+  document.getElementById('measBtn').onclick = () => {
+    const on = gMeas.style.display === 'none';
+    gMeas.style.display = on ? '' : 'none';
+    document.getElementById('measBtn').textContent = on ? 'Ausblenden' : 'Auf dem Bild zeigen';
+    if (on) {
+      for (const id of ['soot', 'emboss', 'fit', 'pins']) { const cb = document.getElementById('L_' + id); cb.checked = false; cb.onchange(); }
+      const cb = document.getElementById('L_scan'); cb.checked = true; cb.onchange();
+      zSel.value = '7.0'; zSel.onchange && zSel.onchange();
+      zoomTo(-130.4 - 34, -130.4 + 34, -28, 30);
+    }
+  };
 
   // view buttons
   const vb = document.getElementById('viewBtns');
