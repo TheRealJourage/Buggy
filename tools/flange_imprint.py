@@ -207,10 +207,9 @@ def save_rgba(alpha, rgb, path):
 def main(soot_path, emboss_path, out_dir):
     wires = step_wires()
     log("STEP wires", len(wires))
-    pin_circles = [[(hx + 2.75 * np.cos(a), hy + 2.75 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 73)] for hx, hy in PINS]
     port_ids = {i for p in PORTS for i in p[2:]}
     DT, _ = closeness(wires, PX)
-    DT_ref, _ = closeness([w for i, w in enumerate(wires) if i in port_ids] + pin_circles, PX)   # fine fit on ports + dowels only
+    DT_ref, _ = closeness([w for i, w in enumerate(wires) if i in port_ids], PX)   # fine fit on the ports only: dowel holes in the paper are torn, not cut
     _, C2 = closeness(wires, 2.0)
     _, C5 = closeness(wires, 5.0)
     result = {"window": [X0, X1, Y0, Y1], "px_per_mm": OUT_PX, "sides": {}}

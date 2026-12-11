@@ -59,7 +59,7 @@
     </thead><tbody></tbody></table>
     <div class="note">„außen“ = einheitlicher Abstand der Abdruck-Linie nach außen, gefittet je Port (Versatz frei). Strichbreite im Abdruck ≈ 1 mm → Genauigkeit grob ±0,5 mm.</div>
 
-    <h3>Passstift-Bohrungen</h3>
+    <h3>Passstift-Bohrungen (nur grob, Löcher gerissen)</h3>
     <table id="pins"><thead><tr><th>Stift</th><th>STEP</th><th>Ruß</th><th>Prägung</th></tr></thead><tbody></tbody></table>
 
     <h3>Lage der Hälften</h3>
@@ -184,7 +184,7 @@ function build(fit) {
   const all = rows.flatMap(r => [r.gs, r.ge]).filter(v => v != null);
   const gmin = Math.min(...all), gmax = Math.max(...all), gavg = all.reduce((a, b) => a + b, 0) / all.length;
   document.getElementById('verdict').innerHTML =
-    `<b>Passt:</b> Außenkontur, Port-Abstände und Passstift-Lage (≤ ≈ 1,5 mm, im Rahmen der Abdruck-Genauigkeit).<br>` +
+    `<b>Passt:</b> Außenkontur und Port-Abstände (im Rahmen der Abdruck-Genauigkeit). Passstifte nur grob: die Löcher im Papier sind gerissen, sie gehen nicht in die Ausrichtung ein.<br>` +
     `<b class="warn">Auffällig:</b> Bei allen 6 Ports liegt die Abdruck-Linie auf beiden Seiten <b>außerhalb</b> der STEP-Port-Kante, ` +
     `${f1(gmin)}–${f1(gmax)} mm je Seite (Mittel ${f1(gavg)}). <b>Hypothese:</b> Die Ports der Serienbrücke sind je ≈ ${f1(2 * gavg)} mm breiter und höher als in der STEP. ` +
     `Ob daraus eine Stufe am Kopf entsteht, hängt vom Port im Kopf ab. <b>Klären per Messschieber</b> am Original (B × H je ein breiter und ein hoher Port) und am Kopf.`;
@@ -199,7 +199,7 @@ function build(fit) {
       gi.setAttribute('transform', on ? `translate(${-dx},${dy})` : '');
       txt.push(`${side === 'soot' ? 'Ruß' : 'Präg.'} ${h === 'right' ? 'P1–3' : 'P4–6'}: ${f1(-dx)} / ${f1(-dy)}`);
     }
-    fineNote.textContent = on ? 'verschoben (x / y, mm): ' + txt.join(' · ') : 'aus: Lage aus der Gesamtausrichtung (Ports + Passstifte).';
+    fineNote.textContent = on ? 'verschoben (x / y, mm): ' + txt.join(' · ') : 'aus: Lage aus der Gesamtausrichtung (nur Ports).';
   };
   document.getElementById('fine').onchange = applyFine; applyFine();
 
