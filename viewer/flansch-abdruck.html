@@ -198,8 +198,7 @@ function build(fit, scan) {
   const scanTxt = scan ? `<b class="ok">3D-Scan (genauer als der Abdruck):</b> Die Port-Wände des Originals liegen in den ersten 3 mm ` +
     `bei allen 6 Ports ${f2(scan._range[0])} bis ${f2(scan._range[1])} mm neben der STEP-Port-Kante, also <b>gleich groß</b>. ` +
     `Die Linie im Papierabdruck liegt vermutlich auf der Kantenrundung (Hypothese) und ist damit überholt.<br>` +
-    `<b class="warn">Neu, Hypothese:</b> Ebene Flächen im Scan bei z ≈ ${scan.flat_levels.scan.map(([z]) => f1(z)).join(' / ')}; in der STEP Taschenboden 10,5 und Flanschrückseite 23. ` +
-    `Ist z ≈ 19,5 die Rückseite des Original-Flanschs, wäre er ≈ 14,5 mm dick statt 18 mm wie gedruckt → Schraubenlänge prüfen. Mit dem Messschieber klären.<br>` : '';
+    `<b>Gemessen (User, 2026-12-11, Messschieber):</b> Flanschdicke am Schraubenauge 17,97 mm = STEP 18 mm. Die Flanschrückseite hat der Scan nicht erfasst.<br>` : '';
   document.getElementById('verdict').innerHTML = scanTxt +
     `<b>Papierabdruck – passt:</b> Außenkontur und Port-Abstände (im Rahmen der Abdruck-Genauigkeit). Passstifte nur grob: die Löcher im Papier sind gerissen, sie gehen nicht in die Ausrichtung ein.<br>` +
     `<b>Papierabdruck – auffällig:</b> Bei allen 6 Ports liegt die Abdruck-Linie auf beiden Seiten <b>außerhalb</b> der STEP-Port-Kante, ` +
