@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Buggy – Flanschabdruck Ansaugbrücke gegen STEP</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #202228; color: #ddd; font: 13px system-ui, sans-serif; }
+  #app { display: grid; grid-template-columns: 340px 1fr; height: 100%; }
+  #side { overflow-y: auto; padding: 10px 12px; background: #17191d; border-right: 1px solid #333; }
+  #stage { position: relative; background: #fbfaf6; overflow: hidden; cursor: grab; }
+  #stage.drag { cursor: grabbing; }
+  svg { width: 100%; height: 100%; display: block; }
+  h1 { font-size: 15px; margin: 0 0 6px; }
+  h3 { margin: 12px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #8ab; }
+  label { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  input[type=range] { width: 110px; }
+  button { background: #333; color: #ddd; border: 1px solid #555; padding: 3px 8px; border-radius: 3px; cursor: pointer; margin: 2px 2px 0 0; }
+  button:hover { background: #444; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { padding: 2px 4px; text-align: right; border-bottom: 1px solid #2b2e34; }
+  th { color: #8ab; font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+  tr.click { cursor: pointer; } tr.click:hover { background: #262a31; }
+  .note { color: #999; font-size: 11.5px; line-height: 1.4; margin: 6px 0; }
+  .warn { color: #ffb347; }
+  .bad { color: #ff7b6b; font-weight: 600; } .ok { color: #7bd88f; }
+  #readout { position: absolute; left: 8px; bottom: 6px; font: 12px ui-monospace, monospace; color: #444; background: rgba(255,255,255,.8); padding: 2px 6px; border-radius: 3px; }
+  #scalebar { position: absolute; right: 12px; bottom: 8px; font: 11px ui-monospace, monospace; color: #333; text-align: center; }
+  #scalebar div { height: 4px; background: #333; margin-bottom: 2px; }
+  a { color: #8cf; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <h1>Flanschabdruck gegen STEP</h1>
+    <div class="note">Serien-Ansaugbrücke, Flanschseite zum Kopf. Zwei Scans desselben Papiers (1200 dpi): <b>Ruß-Seite</b> (Abrieb) und <b>Rückseite</b> (Prägung durch den Hammer, per Hochpass sichtbar gemacht). Beide sind gedreht/verschoben auf die Flanschfläche der Onshape-STEP (<code>Ansaugung.step</code>, z = 5) gelegt, ohne Skalierung. Ansicht auf die Flanschfläche, Maße in mm.</div>
+
+    <h3>Ebenen</h3>
+    <label><input type="checkbox" id="L_soot" checked><span class="sw" style="background:#3a2414"></span>Ruß-Seite <input type="range" id="O_soot" min="0" max="1" step="0.05" value="0.9"></label>
+    <label><input type="checkbox" id="L_emboss" checked><span class="sw" style="background:#0046c8"></span>Prägung (Rückseite) <input type="range" id="O_emboss" min="0" max="1" step="0.05" value="0.7"></label>
+    <label><input type="checkbox" id="L_stepPort" checked><span class="sw" style="background:#e00000"></span>STEP Port-Kante</label>
+    <label><input type="checkbox" id="L_stepRing" checked><span class="sw" style="background:#ff9a9a"></span>STEP Ring-Absatz (Port + 2,5)</label>
+    <label><input type="checkbox" id="L_stepOuter" checked><span class="sw" style="background:#a04040"></span>STEP Außenkontur, Tasche, Schlitze</label>
+    <label><input type="checkbox" id="L_pins" checked><span class="sw" style="background:#9b30d0"></span>Passstifte STEP (Kreis) + Abdruck (×)</label>
+    <label><input type="checkbox" id="L_fit" checked><span class="sw" style="background:#14a04a"></span>Abdruck-Linie gefittet (Mittel beider Seiten)</label>
+    <label><input type="checkbox" id="fine"> Feinausrichtung: je Hälfte auf die Ports schieben</label>
+    <div class="note" id="fineNote"></div>
+
+    <h3>Ansicht</h3>
+    <div id="viewBtns"><button data-z="all">Gesamt</button></div>
+    <div class="note">Mausrad = Zoom, Ziehen = Verschieben. P1–P6 = Reihenfolge in der STEP (x von + nach −), <b>nicht</b> Zylindernummern.</div>
+
+    <h3>Ports: Abdruck gegen STEP</h3>
+    <table id="ports"><thead>
+      <tr><th>Port</th><th>STEP B×H</th><th title="Linie liegt um diesen Betrag außerhalb der STEP-Port-Kante (je Seite)">außen Ruß</th><th>außen Präg.</th><th>Abdruck B×H (Hyp.)</th></tr>
+    </thead><tbody></tbody></table>
+    <div class="note">„außen“ = einheitlicher Abstand der Abdruck-Linie nach außen, gefittet je Port (Versatz frei). Strichbreite im Abdruck ≈ 1 mm → Genauigkeit grob ±0,5 mm.</div>
+
+    <h3>Passstift-Bohrungen</h3>
+    <table id="pins"><thead><tr><th>Stift</th><th>STEP</th><th>Ruß</th><th>Prägung</th></tr></thead><tbody></tbody></table>
+
+    <h3>Lage der Hälften</h3>
+    <table id="strips"><thead><tr><th>Seite/Streifen</th><th>Hälfte</th><th>Abstand Ø</th><th>Treffer &lt;0,5</th></tr></thead><tbody></tbody></table>
+
+    <h3>Befund</h3>
+    <div class="note" id="verdict"></div>
+    <div class="note">Quelle: Scans in <code>/srv/data/projects/_inbox/ansaugbruecke/</code>, Auswertung <code>tools/flange_imprint.py</code> (Stand 2026-12-11). Zurück: <a href="ansaugung.html">Ansaugbrücke 3D</a></div>
+  </div>
+  <div id="stage">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="readout"></div>
+    <div id="scalebar"><div id="sbar"></div><span id="slabel"></span></div>
+  </div>
+</div>
+<script>
+const BASE = 'downloads/flansch-abdruck/';
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('svg');
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const f1 = v => (v == null || isNaN(v)) ? '–' : v.toFixed(1).replace('.', ',');
+const f2 = v => (v == null || isNaN(v)) ? '–' : v.toFixed(2).replace('.', ',');
+
+fetch(BASE + 'fit.json').then(r => r.json()).then(build).catch(e => {
+  document.getElementById('verdict').innerHTML = '<span class="bad">fit.json nicht ladbar: ' + e + '</span>';
+});
+
+function build(fit) {
+  const [X0, X1, Y0, Y1] = fit.window;
+  const PORT_WIRES = [[13, 14], [3, 4], [5, 6], [7, 8], [11, 12], [9, 10]];
+  const inner = new Set(PORT_WIRES.map(p => p[0])), ring = new Set(PORT_WIRES.map(p => p[1]));
+  const root = el('g', {}, svg);
+  const halves = { right: [-97.8, X1], left: [X0, -97.8] };
+  const defs = el('defs', {}, svg);
+  for (const [h, [a, b]] of Object.entries(halves)) {
+    const cp = el('clipPath', { id: 'clip_' + h }, defs);
+    el('rect', { x: a, y: -Y1, width: b - a, height: Y1 - Y0 }, cp);
+  }
+  // per side and half: mean port shift (for the optional fine alignment)
+  const shift = {};
+  for (const side of ['soot', 'emboss']) {
+    shift[side] = {};
+    for (const h of ['right', 'left']) {
+      const ps = fit.sides[side].ports.filter(p => (p.x > -100) === (h === 'right') && p.dx != null);
+      shift[side][h] = [ps.reduce((s, p) => s + p.dx, 0) / ps.length, ps.reduce((s, p) => s + p.dy, 0) / ps.length];
+    }
+  }
+  const layers = {};
+  for (const side of ['soot', 'emboss']) {
+    const g = el('g', { id: 'g_' + side }, root);
+    layers[side] = [];
+    for (const h of ['right', 'left']) {
+      const gh = el('g', { 'clip-path': `url(#clip_${h})` }, g);
+      const gi = el('g', {}, gh);
+      el('image', { href: BASE + side + '.png', x: X0, y: -Y1, width: X1 - X0, height: Y1 - Y0, preserveAspectRatio: 'none' }, gi);
+      layers[side].push([gi, h]);
+    }
+  }
+  const pathOf = w => 'M' + w.map(([x, y]) => x + ',' + (-y)).join('L') + 'Z';
+  const gOuter = el('g', { id: 'g_stepOuter', fill: 'none', stroke: '#a04040', 'stroke-width': 0.35, 'vector-effect': 'non-scaling-stroke' }, root);
+  const gRing = el('g', { id: 'g_stepRing', fill: 'none', stroke: '#ff8080', 'stroke-width': 1, 'stroke-dasharray': '4 3' }, root);
+  const gPort = el('g', { id: 'g_stepPort', fill: 'none', stroke: '#e00000', 'stroke-width': 1.4 }, root);
+  fit.wires.forEach((w, i) => {
+    const g = inner.has(i) ? gPort : ring.has(i) ? gRing : gOuter;
+    el('path', { d: pathOf(w), 'vector-effect': 'non-scaling-stroke' }, g);
+  });
+  gOuter.querySelectorAll('path').forEach(p => p.setAttribute('stroke-width', 1));
+
+  // fitted imprint line per port: STEP port edge grown by the mean offset of both sides
+  const gFit = el('g', { id: 'g_fit', fill: 'none', stroke: '#14a04a', 'stroke-width': 1.6, 'stroke-dasharray': '6 3' }, root);
+  const rows = [];
+  fit.sides.soot.ports.forEach((ps, k) => {
+    const pe = fit.sides.emboss.ports[k];
+    const w = fit.wires[PORT_WIRES[k][0]];
+    const xs = w.map(p => p[0]), ys = w.map(p => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const W = Math.max(...xs) - Math.min(...xs), H = Math.max(...ys) - Math.min(...ys);
+    const gs = [ps.grow, pe.grow].filter(v => v != null);
+    const g = gs.reduce((a, b) => a + b, 0) / gs.length;
+    const sx = 1 + 2 * g / W, sy = 1 + 2 * g / H;
+    el('path', { d: 'M' + w.map(([x, y]) => (cx + (x - cx) * sx) + ',' + (-(cy + (y - cy) * sy))).join('L') + 'Z', 'vector-effect': 'non-scaling-stroke' }, gFit);
+    el('text', { x: cx, y: -(cy + H / 2 + 9), 'font-size': 4, 'text-anchor': 'middle', fill: '#333' }, root).textContent = 'P' + (k + 1);
+    rows.push({ k, cx, cy, W, H, gs: ps.grow, ge: pe.grow, g });
+  });
+
+  // dowel pins
+  const gPins = el('g', { id: 'g_pins' }, root);
+  const pinRows = [];
+  fit.sides.soot.pins.forEach((p, i) => {
+    const q = fit.sides.emboss.pins[i];
+    el('circle', { cx: p.step_x, cy: -p.step_y, r: p.step_r, fill: 'none', stroke: '#9b30d0', 'stroke-width': 1.4, 'vector-effect': 'non-scaling-stroke' }, gPins);
+    for (const [m, col] of [[p, '#3a2414'], [q, '#0046c8']]) {
+      if (m.x == null) continue;
+      el('path', { d: `M${m.x - 1.2},${-m.y - 1.2}L${m.x + 1.2},${-m.y + 1.2}M${m.x - 1.2},${-m.y + 1.2}L${m.x + 1.2},${-m.y - 1.2}`, stroke: col, 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' }, gPins);
+    }
+    pinRows.push([p, q]);
+  });
+
+  // tables
+  const tb = document.querySelector('#ports tbody');
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.className = 'click';
+    const Wn = r.W + 2 * r.g, Hn = r.H + 2 * r.g;
+    tr.innerHTML = `<td>P${r.k + 1}</td><td>${f1(r.W)} × ${f1(r.H)}</td><td class="${r.gs > 0.5 ? 'warn' : ''}">${f2(r.gs)}</td><td class="${r.ge > 0.5 ? 'warn' : ''}">${f2(r.ge)}</td><td>${f1(Wn)} × ${f1(Hn)}</td>`;
+    tr.onclick = () => zoomTo(r.cx - 32, r.cx + 32, r.cy - 30, r.cy + 30);
+    tb.appendChild(tr);
+  }
+  const pb = document.querySelector('#pins tbody');
+  pinRows.forEach(([p, q], i) => {
+    const d = m => m.x == null ? '–' : `${f1(Math.hypot(m.x - p.step_x, m.y - p.step_y))} mm, Ø ${f1(2 * m.r)}`;
+    const tr = document.createElement('tr'); tr.className = 'click';
+    tr.innerHTML = `<td>x ${f1(p.step_x)}</td><td>Ø ${f1(2 * p.step_r)}</td><td>${d(p)}</td><td>${d(q)}</td>`;
+    tr.onclick = () => zoomTo(p.step_x - 20, p.step_x + 20, p.step_y - 16, p.step_y + 16);
+    pb.appendChild(tr);
+  });
+  const sb = document.querySelector('#strips tbody');
+  for (const side of ['soot', 'emboss']) for (const [k, s] of Object.entries(fit.sides[side].strips)) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${side === 'soot' ? 'Ruß' : 'Prägung'} ${k}</td><td>${s.half === 'right' ? 'P1–P3' : 'P4–P6'}${s.mirrored ? ', gespiegelt' : ''}</td><td>${f2(s.chamfer_mm)}</td><td>${Math.round(s.inlier_share * 100)} %</td>`;
+    sb.appendChild(tr);
+  }
+  const all = rows.flatMap(r => [r.gs, r.ge]).filter(v => v != null);
+  const gmin = Math.min(...all), gmax = Math.max(...all), gavg = all.reduce((a, b) => a + b, 0) / all.length;
+  document.getElementById('verdict').innerHTML =
+    `<b>Passt:</b> Außenkontur, Port-Abstände und Passstift-Lage (≤ ≈ 1,5 mm, im Rahmen der Abdruck-Genauigkeit).<br>` +
+    `<b class="warn">Auffällig:</b> Bei allen 6 Ports liegt die Abdruck-Linie auf beiden Seiten <b>außerhalb</b> der STEP-Port-Kante, ` +
+    `${f1(gmin)}–${f1(gmax)} mm je Seite (Mittel ${f1(gavg)}). <b>Hypothese:</b> Die Ports der Serienbrücke sind je ≈ ${f1(2 * gavg)} mm breiter und höher als in der STEP. ` +
+    `Ob daraus eine Stufe am Kopf entsteht, hängt vom Port im Kopf ab. <b>Klären per Messschieber</b> am Original (B × H je ein breiter und ein hoher Port) und am Kopf.`;
+
+  // fine alignment
+  const fineNote = document.getElementById('fineNote');
+  const applyFine = () => {
+    const on = document.getElementById('fine').checked;
+    const txt = [];
+    for (const side of ['soot', 'emboss']) for (const [gi, h] of layers[side]) {
+      const [dx, dy] = shift[side][h];
+      gi.setAttribute('transform', on ? `translate(${-dx},${dy})` : '');
+      txt.push(`${side === 'soot' ? 'Ruß' : 'Präg.'} ${h === 'right' ? 'P1–3' : 'P4–6'}: ${f1(-dx)} / ${f1(-dy)}`);
+    }
+    fineNote.textContent = on ? 'verschoben (x / y, mm): ' + txt.join(' · ') : 'aus: Lage aus der Gesamtausrichtung (Ports + Passstifte).';
+  };
+  document.getElementById('fine').onchange = applyFine; applyFine();
+
+  // layer toggles + opacity
+  for (const id of ['soot', 'emboss', 'stepPort', 'stepRing', 'stepOuter', 'pins', 'fit']) {
+    const cb = document.getElementById('L_' + id), g = document.getElementById('g_' + id);
+    const upd = () => g.style.display = cb.checked ? '' : 'none';
+    cb.onchange = upd; upd();
+  }
+  for (const id of ['soot', 'emboss']) {
+    const r = document.getElementById('O_' + id), g = document.getElementById('g_' + id);
+    const upd = () => g.setAttribute('opacity', r.value);
+    r.oninput = upd; upd();
+  }
+
+  // view buttons
+  const vb = document.getElementById('viewBtns');
+  rows.forEach(r => { const b = document.createElement('button'); b.textContent = 'P' + (r.k + 1); b.onclick = () => zoomTo(r.cx - 32, r.cx + 32, r.cy - 30, r.cy + 30); vb.appendChild(b); });
+  vb.querySelector('[data-z=all]').onclick = () => zoomTo(-312, 112, -30, 34);
+
+  // pan / zoom
+  let view = { x: -312, y: -34, w: 424, h: 64 };
+  const stage = document.getElementById('stage');
+  function setView() {
+    svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+    const r = svg.getBoundingClientRect();
+    const mmPerPx = Math.max(view.w / r.width, view.h / r.height);
+    const nice = [1, 2, 5, 10, 20, 50, 100].find(v => v / mmPerPx > 60) || 100;
+    document.getElementById('sbar').style.width = (nice / mmPerPx) + 'px';
+    document.getElementById('slabel').textContent = nice + ' mm';
+  }
+  window.zoomTo = (xa, xb, ya, yb) => { view = { x: xa, y: -yb, w: xb - xa, h: yb - ya }; setView(); };
+  const toSvg = (cx, cy) => { const p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const p = toSvg(e.clientX, e.clientY), k = Math.exp(e.deltaY * 0.0015);
+    view = { x: p.x - (p.x - view.x) * k, y: p.y - (p.y - view.y) * k, w: view.w * k, h: view.h * k }; setView();
+  }, { passive: false });
+  let drag = null;
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, v: { ...view } }; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => {
+    const p = toSvg(e.clientX, e.clientY);
+    document.getElementById('readout').textContent = `x ${f1(p.x)}  y ${f1(-p.y)} mm`;
+    if (!drag) return;
+    const r = svg.getBoundingClientRect(), s = Math.max(drag.v.w / r.width, drag.v.h / r.height);
+    view = { ...drag.v, x: drag.v.x - (e.clientX - drag.x) * s, y: drag.v.y - (e.clientY - drag.y) * s }; setView();
+  });
+  stage.addEventListener('pointerup', () => { drag = null; stage.classList.remove('drag'); });
+  window.addEventListener('resize', setView);
+  setView();
+}
+</script>
+</body>
+</html>
