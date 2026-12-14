@@ -875,11 +875,19 @@
       "cavities": [
         {
           "id": "SWdews",
-          "signal": "CAN-H"
+          "signal": "1 CAN-H (DT 4-pol)"
         },
         {
           "id": "HECgtC",
-          "signal": "CAN-L"
+          "signal": "2 CAN-L"
+        },
+        {
+          "id": "Uw6ihj",
+          "signal": "3 +5 V grosse Schiene (Wandler vorn -> Elektronik-Koffer)"
+        },
+        {
+          "id": "Pop9Up",
+          "signal": "4 GND"
         }
       ]
     },

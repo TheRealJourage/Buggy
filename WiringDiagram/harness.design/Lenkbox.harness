@@ -281,6 +281,48 @@
           "signal": "Start Ausgang -> Anlasser-Relais 85 (Relaisbox)"
         }
       ]
+    },
+    {
+      "id": "3kc0qx",
+      "label": "X7 Steuerung DT 8-pol (Box <-> Front)",
+      "schematicPosition": {
+        "x": -1200,
+        "y": 300
+      },
+      "cavities": [
+        {
+          "id": "Tjx1op",
+          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 86 in der Box)"
+        },
+        {
+          "id": "wjSO1I",
+          "signal": "2 Zuend-Plus (Hilfsrelais 87) -> Lenkrad + MCP2003"
+        },
+        {
+          "id": "GIhkGv",
+          "signal": "3 +5 V kleine Schiene -> Front-Nucleo E5V (Front.harness)"
+        },
+        {
+          "id": "5fyR7K",
+          "signal": "4 Bremslicht-Not-Leitung -> Dioden-ODER Box (Bremslichtschalter, Front.harness)"
+        },
+        {
+          "id": "7CgpmG",
+          "signal": "5 Motor-Schalter -> Motor-Relais 85"
+        },
+        {
+          "id": "dQp6yZ",
+          "signal": "6 Start -> Anlasser-Relais 85"
+        },
+        {
+          "id": "pSfyti",
+          "signal": "7 Reserve (Blindstopfen)"
+        },
+        {
+          "id": "sSAQcW",
+          "signal": "8 Reserve (Blindstopfen)"
+        }
+      ]
     }
   ],
   "terminals": [],
@@ -543,6 +585,58 @@
         "handle": "1Q8oyi"
       },
       "identLabel": "Farbe offen"
+    },
+    {
+      "id": "Y6CPgE",
+      "color": "White",
+      "identLabel": "0,5 mm2, Farbe offen",
+      "source": {
+        "id": "3kc0qx",
+        "handle": "Tjx1op"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "aijAdb"
+      }
+    },
+    {
+      "id": "1AZFCY",
+      "color": "White",
+      "identLabel": "0,5 mm2, Farbe offen",
+      "source": {
+        "id": "3kc0qx",
+        "handle": "wjSO1I"
+      },
+      "target": {
+        "id": "8bw9yk",
+        "handle": "yjEodN"
+      }
+    },
+    {
+      "id": "FJTLxw",
+      "color": "White",
+      "identLabel": "0,5 mm2, Farbe offen",
+      "source": {
+        "id": "3kc0qx",
+        "handle": "7CgpmG"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "lAQxUl"
+      }
+    },
+    {
+      "id": "hFz0gD",
+      "color": "White",
+      "identLabel": "0,5 mm2, Farbe offen",
+      "source": {
+        "id": "3kc0qx",
+        "handle": "dQp6yZ"
+      },
+      "target": {
+        "id": "KHrB7c",
+        "handle": "b9AVWh"
+      }
     }
   ]
 }
