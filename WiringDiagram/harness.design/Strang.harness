@@ -1,0 +1,847 @@
+{
+  "$schema": "https://docs.harness.design/files/harness/schema/v1.2.json",
+  "$docs": "https://docs.harness.design/files/harness/editing-guide.md",
+  "version": 1.2,
+  "lengthUnit": "mm",
+  "pdfExportSettings": {
+    "includeSchematic": true,
+    "includeLayout": false,
+    "schematic": {
+      "showParts": true,
+      "showAccessories": true,
+      "showComponentIds": true
+    },
+    "layout": {
+      "showParts": false,
+      "showAccessories": false,
+      "showComponentIds": false
+    },
+    "wireThickness": "Regular",
+    "includeTitleBlock": false,
+    "includeNotes": false,
+    "includeParts": false,
+    "parts": {
+      "columns": [
+        "PartNumber",
+        "Manufacturer",
+        "Details",
+        "Description",
+        "Quantity",
+        "Price",
+        "TotalPrice"
+      ],
+      "pageMode": "Single",
+      "pageSize": "A4"
+    },
+    "includeConnections": false,
+    "connections": {
+      "includeAll": true,
+      "includeComponents": false,
+      "columns": [
+        "Conductor",
+        "PartNumber",
+        "Ident",
+        "Length",
+        "Contact"
+      ],
+      "showConductorIds": false,
+      "pageMode": "Multiple",
+      "pageSize": "A4",
+      "showPart": true,
+      "showPartImage": true,
+      "showAccessories": true,
+      "showPinout": true,
+      "showUnconnected": true
+    }
+  },
+  "titleBlock": {
+    "title": "Buggy Verbindungsleitungen Box <-> Front / Heck",
+    "date": "2026-12-14",
+    "drawnBy": "TheRealJourage + Claude"
+  },
+  "connectors": [
+    {
+      "id": "lNRjeE",
+      "label": "X1B Box DT12 (DT06-12S)",
+      "schematicPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "cavities": [
+        {
+          "id": "oe0xiv",
+          "signal": "1 Abblendlicht L+R"
+        },
+        {
+          "id": "gMWARw",
+          "signal": "2 Fernlicht L+R"
+        },
+        {
+          "id": "UlxaPU",
+          "signal": "3 Standlicht/TFL L+R"
+        },
+        {
+          "id": "0w8o72",
+          "signal": "4 Blinker R"
+        },
+        {
+          "id": "MGUW3p",
+          "signal": "5 Blinker L"
+        },
+        {
+          "id": "B9Dyzu",
+          "signal": "6 Nebel L+R"
+        },
+        {
+          "id": "ob_irS",
+          "signal": "7 Servolenkung Einschalten"
+        },
+        {
+          "id": "YvCnEr",
+          "signal": "8 Kl. 30 Dauerplus vorn"
+        },
+        {
+          "id": "wH0Sfw",
+          "signal": "9 Zusatz-Fernlicht (Relais 13), endet in der Mitte"
+        },
+        {
+          "id": "giNAUM",
+          "signal": "10 Offroad Mitte (Relais 14), endet in der Mitte"
+        },
+        {
+          "id": "RiA1pA",
+          "signal": "11 Spiegelheizung (Relais 12)"
+        },
+        {
+          "id": "pFPSib",
+          "signal": "12 Reserve (Blindstopfen)",
+          "notConnected": true
+        }
+      ]
+    },
+    {
+      "id": "vkMhdp",
+      "label": "X1 Front DT12 (Front.harness)",
+      "schematicPosition": {
+        "x": 900,
+        "y": 0
+      },
+      "cavities": [
+        {
+          "id": "nxdhBz",
+          "signal": "1 Abblendlicht L+R"
+        },
+        {
+          "id": "wzZpHs",
+          "signal": "2 Fernlicht L+R"
+        },
+        {
+          "id": "HHZDME",
+          "signal": "3 Standlicht/TFL L+R"
+        },
+        {
+          "id": "EfLMXu",
+          "signal": "4 Blinker R"
+        },
+        {
+          "id": "RSH2uv",
+          "signal": "5 Blinker L"
+        },
+        {
+          "id": "29QJGy",
+          "signal": "6 Nebel L+R"
+        },
+        {
+          "id": "TTti5O",
+          "signal": "7 Servolenkung Einschalten"
+        },
+        {
+          "id": "V2lNbT",
+          "signal": "8 Kl. 30 Dauerplus vorn"
+        },
+        {
+          "id": "5GiAm0",
+          "signal": "9 Zusatz-Fernlicht (Relais 13), endet in der Mitte"
+        },
+        {
+          "id": "r26JkJ",
+          "signal": "10 Offroad Mitte (Relais 14), endet in der Mitte"
+        },
+        {
+          "id": "JmJi_S",
+          "signal": "11 Spiegelheizung (Relais 12)"
+        },
+        {
+          "id": "Y9GCr7",
+          "signal": "12 Reserve (Blindstopfen)",
+          "notConnected": true
+        }
+      ]
+    },
+    {
+      "id": "EUawhi",
+      "label": "X7 Box DT8",
+      "schematicPosition": {
+        "x": 0,
+        "y": 700
+      },
+      "cavities": [
+        {
+          "id": "czKcET",
+          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 86)"
+        },
+        {
+          "id": "WsFy7h",
+          "signal": "2 Zuend-Plus (Hilfsrelais 87) -> Lenkrad + MCP2003"
+        },
+        {
+          "id": "dV5H9j",
+          "signal": "3 +5 V kleine Schiene -> Front-Nucleo E5V"
+        },
+        {
+          "id": "d52zOK",
+          "signal": "4 Bremslicht-Not-Leitung"
+        },
+        {
+          "id": "Eifz-j",
+          "signal": "5 Motor-Schalter -> Motor-Relais 85"
+        },
+        {
+          "id": "6PVuaF",
+          "signal": "6 Start -> Anlasser-Relais 85"
+        },
+        {
+          "id": "k7jYOp",
+          "signal": "7 Reserve (Blindstopfen)",
+          "notConnected": true
+        },
+        {
+          "id": "Ed2giX",
+          "signal": "8 Reserve (Blindstopfen)",
+          "notConnected": true
+        }
+      ]
+    },
+    {
+      "id": "bhJzcK",
+      "label": "X7 Front DT8 (Lenkbox.harness)",
+      "schematicPosition": {
+        "x": 900,
+        "y": 700
+      },
+      "cavities": [
+        {
+          "id": "6Laoq6",
+          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 86)"
+        },
+        {
+          "id": "W-xyRu",
+          "signal": "2 Zuend-Plus (Hilfsrelais 87) -> Lenkrad + MCP2003"
+        },
+        {
+          "id": "gngvEe",
+          "signal": "3 +5 V kleine Schiene -> Front-Nucleo E5V"
+        },
+        {
+          "id": "kpNMYv",
+          "signal": "4 Bremslicht-Not-Leitung"
+        },
+        {
+          "id": "VX5sU5",
+          "signal": "5 Motor-Schalter -> Motor-Relais 85"
+        },
+        {
+          "id": "Ttx0Vb",
+          "signal": "6 Start -> Anlasser-Relais 85"
+        },
+        {
+          "id": "WIRsro",
+          "signal": "7 Reserve (Blindstopfen)",
+          "notConnected": true
+        },
+        {
+          "id": "N0r6vr",
+          "signal": "8 Reserve (Blindstopfen)",
+          "notConnected": true
+        }
+      ]
+    },
+    {
+      "id": "-pix1Q",
+      "label": "CAN Box DT4",
+      "schematicPosition": {
+        "x": 0,
+        "y": 1250
+      },
+      "cavities": [
+        {
+          "id": "yL_XpR",
+          "signal": "1 CAN-H (verdrillt mit CAN-L)"
+        },
+        {
+          "id": "SP9QBd",
+          "signal": "2 CAN-L"
+        },
+        {
+          "id": "CaAj2j",
+          "signal": "3 +5 V grosse Schiene (Wandler vorn -> Elektronik-Koffer)"
+        },
+        {
+          "id": "l8wOeC",
+          "signal": "4 GND"
+        }
+      ]
+    },
+    {
+      "id": "p5Y-gU",
+      "label": "CAN Front DT4 (Front.harness)",
+      "schematicPosition": {
+        "x": 900,
+        "y": 1250
+      },
+      "cavities": [
+        {
+          "id": "rzIxja",
+          "signal": "1 CAN-H (verdrillt mit CAN-L)"
+        },
+        {
+          "id": "2fBvG6",
+          "signal": "2 CAN-L"
+        },
+        {
+          "id": "UbwJdM",
+          "signal": "3 +5 V grosse Schiene (Wandler vorn -> Elektronik-Koffer)"
+        },
+        {
+          "id": "TtPLSc",
+          "signal": "4 GND"
+        }
+      ]
+    },
+    {
+      "id": "7vnB0w",
+      "label": "X3 Box DT12 (Verlaengerung)",
+      "schematicPosition": {
+        "x": 0,
+        "y": 1650
+      },
+      "cavities": [
+        {
+          "id": "6BxvCZ",
+          "signal": "1 frei (Blindstopfen)",
+          "notConnected": true
+        },
+        {
+          "id": "7J1RTe",
+          "signal": "2 Rueckfahrlicht"
+        },
+        {
+          "id": "cBWVmo",
+          "signal": "3 Ruecklicht R"
+        },
+        {
+          "id": "XomdYY",
+          "signal": "4 Blinker R"
+        },
+        {
+          "id": "5vOjlx",
+          "signal": "5 Nebelschluss"
+        },
+        {
+          "id": "JYZr5R",
+          "signal": "6 Bremslicht R"
+        },
+        {
+          "id": "Fe2H9y",
+          "signal": "7 Offroad Heck"
+        },
+        {
+          "id": "p8QjDL",
+          "signal": "8 Zusatz-Rueckfahrlicht"
+        },
+        {
+          "id": "q5E-Id",
+          "signal": "9 Bremslicht L"
+        },
+        {
+          "id": "OUZn0L",
+          "signal": "10 Ruecklicht L"
+        },
+        {
+          "id": "V9CJ8E",
+          "signal": "11 Blinker L"
+        },
+        {
+          "id": "TWZ2Dp",
+          "signal": "12 frei (Blindstopfen)",
+          "notConnected": true
+        }
+      ]
+    },
+    {
+      "id": "5IcJzo",
+      "label": "X3 Heck RearHarnessCon (Heck.harness)",
+      "schematicPosition": {
+        "x": 900,
+        "y": 1650
+      },
+      "cavities": [
+        {
+          "id": "a1JjDA",
+          "signal": "1 frei (Blindstopfen)",
+          "notConnected": true
+        },
+        {
+          "id": "3r-G_-",
+          "signal": "2 Rueckfahrlicht"
+        },
+        {
+          "id": "iR7EUd",
+          "signal": "3 Ruecklicht R"
+        },
+        {
+          "id": "kiByy-",
+          "signal": "4 Blinker R"
+        },
+        {
+          "id": "z8TSQ8",
+          "signal": "5 Nebelschluss"
+        },
+        {
+          "id": "MD2Uhw",
+          "signal": "6 Bremslicht R"
+        },
+        {
+          "id": "lOFcPG",
+          "signal": "7 Offroad Heck"
+        },
+        {
+          "id": "vXs4jW",
+          "signal": "8 Zusatz-Rueckfahrlicht"
+        },
+        {
+          "id": "Ul2YXu",
+          "signal": "9 Bremslicht L"
+        },
+        {
+          "id": "SMQcBj",
+          "signal": "10 Ruecklicht L"
+        },
+        {
+          "id": "IloMUi",
+          "signal": "11 Blinker L"
+        },
+        {
+          "id": "fBKNIu",
+          "signal": "12 frei (Blindstopfen)",
+          "notConnected": true
+        }
+      ]
+    }
+  ],
+  "wires": [
+    {
+      "id": "oO5BxL",
+      "color": "White",
+      "identLabel": "X1B/1, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "oe0xiv"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "nxdhBz"
+      }
+    },
+    {
+      "id": "UShARw",
+      "color": "White",
+      "identLabel": "X1B/2, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "gMWARw"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "wzZpHs"
+      }
+    },
+    {
+      "id": "lTHGGZ",
+      "color": "White",
+      "identLabel": "X1B/3, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "UlxaPU"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "HHZDME"
+      }
+    },
+    {
+      "id": "uJ6Z4I",
+      "color": "Yellow",
+      "identLabel": "X1B/4, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "0w8o72"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "EfLMXu"
+      }
+    },
+    {
+      "id": "FydxFF",
+      "color": "Yellow",
+      "identLabel": "X1B/5, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "MGUW3p"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "RSH2uv"
+      }
+    },
+    {
+      "id": "6e_c1n",
+      "color": "White",
+      "identLabel": "X1B/6, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "B9Dyzu"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "29QJGy"
+      }
+    },
+    {
+      "id": "O_Wgx3",
+      "color": "Green",
+      "identLabel": "X1B/7, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "ob_irS"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "TTti5O"
+      }
+    },
+    {
+      "id": "jlsiqJ",
+      "color": "Red",
+      "identLabel": "X1B/8, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "YvCnEr"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "V2lNbT"
+      }
+    },
+    {
+      "id": "U9R9Ab",
+      "color": "White",
+      "identLabel": "X1B/9, 1,5 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "wH0Sfw"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "5GiAm0"
+      }
+    },
+    {
+      "id": "65qUCn",
+      "color": "Green",
+      "identLabel": "X1B/10, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "giNAUM"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "r26JkJ"
+      }
+    },
+    {
+      "id": "HUGLBh",
+      "color": "Green",
+      "identLabel": "X1B/11, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "RiA1pA"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "JmJi_S"
+      }
+    },
+    {
+      "id": "T9loj8",
+      "color": "Gray",
+      "identLabel": "X7/1, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "EUawhi",
+        "handle": "czKcET"
+      },
+      "target": {
+        "id": "bhJzcK",
+        "handle": "6Laoq6"
+      }
+    },
+    {
+      "id": "o_Xu4Y",
+      "color": "Gray",
+      "identLabel": "X7/2, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "EUawhi",
+        "handle": "WsFy7h"
+      },
+      "target": {
+        "id": "bhJzcK",
+        "handle": "W-xyRu"
+      }
+    },
+    {
+      "id": "wc27Zl",
+      "color": "Orange",
+      "identLabel": "X7/3, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "EUawhi",
+        "handle": "dV5H9j"
+      },
+      "target": {
+        "id": "bhJzcK",
+        "handle": "gngvEe"
+      }
+    },
+    {
+      "id": "JL-DaC",
+      "color": "White",
+      "identLabel": "X7/4, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "EUawhi",
+        "handle": "d52zOK"
+      },
+      "target": {
+        "id": "bhJzcK",
+        "handle": "kpNMYv"
+      }
+    },
+    {
+      "id": "CoUKgL",
+      "color": "Gray",
+      "identLabel": "X7/5, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "EUawhi",
+        "handle": "Eifz-j"
+      },
+      "target": {
+        "id": "bhJzcK",
+        "handle": "VX5sU5"
+      }
+    },
+    {
+      "id": "HnTslq",
+      "color": "Gray",
+      "identLabel": "X7/6, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "EUawhi",
+        "handle": "6PVuaF"
+      },
+      "target": {
+        "id": "bhJzcK",
+        "handle": "Ttx0Vb"
+      }
+    },
+    {
+      "id": "LwVkAA",
+      "color": "Gray",
+      "identLabel": "CAN/1, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "-pix1Q",
+        "handle": "yL_XpR"
+      },
+      "target": {
+        "id": "p5Y-gU",
+        "handle": "rzIxja"
+      }
+    },
+    {
+      "id": "PF-OIz",
+      "color": "Gray",
+      "identLabel": "CAN/2, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "-pix1Q",
+        "handle": "SP9QBd"
+      },
+      "target": {
+        "id": "p5Y-gU",
+        "handle": "2fBvG6"
+      }
+    },
+    {
+      "id": "wocG67",
+      "color": "Violet",
+      "identLabel": "CAN/3, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "-pix1Q",
+        "handle": "CaAj2j"
+      },
+      "target": {
+        "id": "p5Y-gU",
+        "handle": "UbwJdM"
+      }
+    },
+    {
+      "id": "Uj2wD4",
+      "color": "Black",
+      "identLabel": "CAN/4, 0,5 mm2, ca. 2,4 m",
+      "source": {
+        "id": "-pix1Q",
+        "handle": "l8wOeC"
+      },
+      "target": {
+        "id": "p5Y-gU",
+        "handle": "TtPLSc"
+      }
+    },
+    {
+      "id": "2AZso-",
+      "color": "White",
+      "identLabel": "X3/2, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "7J1RTe"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "3r-G_-"
+      }
+    },
+    {
+      "id": "6RUwPK",
+      "color": "White",
+      "identLabel": "X3/3, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "cBWVmo"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "iR7EUd"
+      }
+    },
+    {
+      "id": "j3jXMA",
+      "color": "Yellow",
+      "identLabel": "X3/4, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "XomdYY"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "kiByy-"
+      }
+    },
+    {
+      "id": "MbrtNx",
+      "color": "Green",
+      "identLabel": "X3/5, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "5vOjlx"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "z8TSQ8"
+      }
+    },
+    {
+      "id": "5hFMaH",
+      "color": "Green",
+      "identLabel": "X3/6, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "JYZr5R"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "MD2Uhw"
+      }
+    },
+    {
+      "id": "hGoCXo",
+      "color": "Green",
+      "identLabel": "X3/7, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "Fe2H9y"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "lOFcPG"
+      }
+    },
+    {
+      "id": "ijsFnG",
+      "color": "White",
+      "identLabel": "X3/8, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "p8QjDL"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "vXs4jW"
+      }
+    },
+    {
+      "id": "WRtFDT",
+      "color": "Green",
+      "identLabel": "X3/9, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "q5E-Id"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "Ul2YXu"
+      }
+    },
+    {
+      "id": "yLUy5i",
+      "color": "White",
+      "identLabel": "X3/10, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "OUZn0L"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "SMQcBj"
+      }
+    },
+    {
+      "id": "WQMszI",
+      "color": "Yellow",
+      "identLabel": "X3/11, 1,0 mm2, ca. 1,5 m",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "V9CJ8E"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "IloMUi"
+      }
+    }
+  ]
+}

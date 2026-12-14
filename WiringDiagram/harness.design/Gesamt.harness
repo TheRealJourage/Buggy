@@ -3059,8 +3059,8 @@
     },
     {
       "id": "0i7YDv",
-      "color": "Red",
-      "identLabel": "1,5 mm2, Farbe offen",
+      "color": "White",
+      "identLabel": "1,5 mm2, = X1B/9 (Strang.harness), zweigt in der Mitte ab",
       "source": {
         "id": "L88nHq",
         "handle": "tHPYL7"
@@ -3072,8 +3072,8 @@
     },
     {
       "id": "VSKgmV",
-      "color": "Red",
-      "identLabel": "1,0 mm2, Farbe offen",
+      "color": "Green",
+      "identLabel": "1,0 mm2, = X1B/10 (Strang.harness), zweigt in der Mitte ab",
       "source": {
         "id": "L88nHq",
         "handle": "r36s7E"
@@ -3086,7 +3086,7 @@
     {
       "id": "b4hUxP",
       "color": "Red",
-      "identLabel": "1,0 mm2, Farbe offen",
+      "identLabel": "1,0 mm2, Farbe vorn offen (Verlaengerung X1B/11 gruen)",
       "source": {
         "id": "L88nHq",
         "handle": "gNtSZu"
