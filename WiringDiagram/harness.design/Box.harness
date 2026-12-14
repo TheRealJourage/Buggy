@@ -282,7 +282,7 @@
       "cavities": [
         {
           "id": "2RyPA2",
-          "signal": "Spule + (Zuend-Plus geschaltet, Anbindung offen)"
+          "signal": "Spule + (Zuend-Plus geschaltet, Hilfsrelais 87)"
         },
         {
           "id": "EFAV29",
@@ -381,6 +381,58 @@
         {
           "id": "Qs0fzG",
           "signal": "Out GND"
+        }
+      ]
+    },
+    {
+      "id": "97TM8O",
+      "label": "Anlasser-Relais (Sonderrelais in der Relaisbox)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 1700
+      },
+      "cavities": [
+        {
+          "id": "TAgnDt",
+          "signal": "30 Kl.-30-Schiene ueber eigene Sicherung (Wert offen)"
+        },
+        {
+          "id": "4ybOu9",
+          "signal": "85 Spule + vom Startknopf (Panel Motor, Kl. 15 ueber V10 vorn)"
+        },
+        {
+          "id": "pACNYq",
+          "signal": "86 Spule - Masse (Freigabe-Kontakt Heck-Controller in Reihe: offen)"
+        },
+        {
+          "id": "Oz7u7s",
+          "signal": "87 Kl. 50 -> Magnetschalter Anlasser (ca. 2,5 mm2, Hypothese)"
+        }
+      ]
+    },
+    {
+      "id": "pzIuYQ",
+      "label": "Hilfsrelais Zuendschalter (Relaisbox)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 2000
+      },
+      "cavities": [
+        {
+          "id": "JOTI2T",
+          "signal": "30 Kl. 30"
+        },
+        {
+          "id": "L60lYj",
+          "signal": "85 Spule + Kl. 30"
+        },
+        {
+          "id": "UgFehE",
+          "signal": "86 Spule - -> Ader nach vorn -> Zuendschalter (schaltet gegen Masse)"
+        },
+        {
+          "id": "Fuwpgn",
+          "signal": "87 Zuend-Plus geschaltet (kleiner 5-V-Wandler, Spule + ZL180, Ader nach vorn Lenkrad/MCP2003)"
         }
       ]
     }
