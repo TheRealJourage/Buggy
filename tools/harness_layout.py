@@ -35,6 +35,7 @@ CONNECTORS = {
     "Spiegel R T5a": (C, 1500),
     # D: front fuse block on X2
     "Front-Sicherungen (X2)": (D, -600),
+    "Grosser 5-V-Wandler XWST 30 A (vorn, Ort offen)": (D, -1800),
     # E: front units
     "ABS-Fuehler G47 VL": (E, -1800),
     "Servolenkung Hauptstrom (Corsa B/C, BoostWorks)": (E, -1500),
@@ -56,6 +57,7 @@ TERMINALS = {
     "RingHighBeamEx GND": (B - 390, -1380),
     "RingDriverLeft GND": (B - 390, 900),
     "X2 Bolzen 15 vorn (Front-Sicherungen)": (D, -1260),
+    "Masse grosser 5-V-Wandler (Massepunkt vorn offen)": (D - 390, -1800),
     "M1 Rahmen vorn links": (F, -1950),
     "M2 Rahmen vorn rechts": (F, 1500),
     "RingFogL GND": (H, -1200),

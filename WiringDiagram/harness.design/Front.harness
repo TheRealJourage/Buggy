@@ -447,6 +447,10 @@
         {
           "id": "SCXInt",
           "signal": "K3/30 Masse (2,5 mm2)"
+        },
+        {
+          "id": "-vDR2h",
+          "signal": "V9 Grosser 5-V-Wandler Kl. 15 (Wert offen)"
         }
       ]
     },
@@ -892,6 +896,32 @@
           "signal": "Masse gemeinsam"
         }
       ]
+    },
+    {
+      "id": "bkZ9Er",
+      "label": "Grosser 5-V-Wandler XWST 30 A (vorn, Ort offen)",
+      "schematicPosition": {
+        "x": 2400,
+        "y": -1800
+      },
+      "cavities": [
+        {
+          "id": "0LqyNM",
+          "signal": "+12 V Eingang (Kl. 15 ueber V9)"
+        },
+        {
+          "id": "QiVxfR",
+          "signal": "GND Eingang"
+        },
+        {
+          "id": "_Hfm5n",
+          "signal": "+5 V grosse Schiene (Pis, Displays, LED-Leiste, USB, Panels, CAN-Buendel)"
+        },
+        {
+          "id": "CuMp02",
+          "signal": "GND Ausgang"
+        }
+      ]
     }
   ],
   "terminals": [
@@ -983,6 +1013,15 @@
         "y": -1260
       },
       "signal": "X2 Bolzen 15 vorn (Front-Sicherungen)",
+      "type": "Ring"
+    },
+    {
+      "id": "bjBnB_",
+      "schematicPosition": {
+        "x": 2010,
+        "y": -1800
+      },
+      "signal": "Masse grosser 5-V-Wandler (Massepunkt vorn offen)",
       "type": "Ring"
     }
   ],
@@ -2211,6 +2250,32 @@
         "handle": "PkCUJm"
       },
       "stripeColor": "Yellow"
+    },
+    {
+      "id": "tPZPaI",
+      "color": "Red",
+      "identLabel": "Farbe offen",
+      "source": {
+        "id": "FxJN4n",
+        "handle": "-vDR2h"
+      },
+      "target": {
+        "id": "bkZ9Er",
+        "handle": "0LqyNM"
+      }
+    },
+    {
+      "id": "FnTn1V",
+      "color": "Black",
+      "identLabel": "Farbe offen",
+      "source": {
+        "id": "bkZ9Er",
+        "handle": "QiVxfR"
+      },
+      "target": {
+        "id": "bjBnB_",
+        "handle": "Terminal"
+      }
     }
   ]
 }
