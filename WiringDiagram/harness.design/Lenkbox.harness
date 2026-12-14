@@ -266,7 +266,7 @@
         },
         {
           "id": "tPjh1T",
-          "signal": "Motor-Schalter Eingang (Kl. 15)"
+          "signal": "Motor-Schalter Eingang (Kl. 15 ueber V10, Front-Sicherungsblock)"
         },
         {
           "id": "lAQxUl",
@@ -274,7 +274,7 @@
         },
         {
           "id": "bAeYFA",
-          "signal": "Start Eingang"
+          "signal": "Start Eingang (Kl. 15 ueber V10, Front-Sicherungsblock)"
         },
         {
           "id": "b9AVWh",

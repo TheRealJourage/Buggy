@@ -647,6 +647,10 @@
         {
           "id": "-vDR2h",
           "signal": "V9 Grosser 5-V-Wandler Kl. 15 (Wert offen)"
+        },
+        {
+          "id": "7eYcmQ",
+          "signal": "V10 Motor-Schalter + Startknopf Kl. 15 (ca. 3 A, Wert offen) -> Panel Motor (Lenkbox.harness)"
         }
       ]
     },

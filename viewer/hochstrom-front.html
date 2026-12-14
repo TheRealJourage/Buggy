@@ -173,6 +173,7 @@ const P = [
  {id: 'brk', name: 'Brems-|lichtschalter', bus: true, fA: ['V7', '3 A'], wire: '0,5 sw/rt', conn: 'F/1', cons: ['switch', 'F']},
  {id: 'brkO', name: 'Brems-|signal', up: ['E2 → CAN', '0x0405'], upFrom: 9, wire: '0,5 sw/rt', out: ['Abzweig', '→ ABS T25/12']},
  {id: 'e43', name: 'Spiegel-|schalter', bus: true, fA: ['V8', '5 A'], wire: '0,5 sw/bl', conn: 'E43/6', cons: ['box', 'E43', '→ T5/T5a 1–3'], gnd: ['E43/8', '0,5 br', 'M1']},
+ {id: 'mot15', name: 'Motor-Schalter|+ Start', bus: true, fA: ['V10', '≈ 3 A'], wire: '0,5 (offen)', conn: 'Panel Motor', cons: ['switch', 'Motor/Start', '→ Box: Motor-Rel. 85, Anlasser-Rel.']},
  {id: 'conv5', name: 'Großer|5-V-Wandler', bus: true, fA: ['V9', 'offen'], wire: 'offen', conn: '+12 V Eingang', cons: ['box', 'XWST 30 A', '→ große 5-V-Schiene'], gnd: ['GND Eingang', 'offen', 'offen']},
  {id: 'lowL', name: 'Abblend|links', x1: 1, src: ['Rel. Abbl.', '5 A · 15'], split: true, wire: '18 AWG bl', conn: 'SW-L/1', cons: ['lamp', 'Abblend L'], gnd: ['', 'über SW-L', 'M1']},
  {id: 'lowR', name: 'Abblend|rechts', from: 12, wire: '18 AWG bl', conn: 'SW-R/1', cons: ['lamp', 'Abblend R'], gnd: ['', 'über SW-R', 'M2']},
@@ -370,6 +371,7 @@ const FUSES = [
  ['V7', '3 A', 'Bremslichtschalter (Signal an ABS + Controller)', '0,5'],
  ['V8', '5 A', 'Spiegelschalter E43', '0,5'],
  ['V9', 'offen', 'Großer 5-V-Wandler XWST 30 A (Festgelegt User 2026-12-14: vorn; ≈ 7 A bei 15 A auf der 5-V-Seite, Schätzung)', 'offen'],
+ ['V10', '≈ 3 A (offen)', 'Motor-Schalter + Startknopf, Panel Motor (Festgelegt User 2026-12-14; nur Relaisspulen, Sicherung schützt die dünne Leitung)', '0,5'],
  ['Inline', '1 A', 'Lenkrad (an X1/8, Kl. 30)', '0,5']
 ];
 const tF = document.getElementById('tFuse');
@@ -415,7 +417,8 @@ const LINES = [
  ['E43/7 · 3 · 4', 'Spiegel R T5a/1 · 2 · 3 (Pin 4 über Spleiß)', '0,5', 'grün · gelb · lila', 'V8'],
  ['Diagnosebuchse Pin 4', 'M1', '0,5', 'braun', '—'],
  ['V9', 'Großer 5-V-Wandler +12 V Eingang', 'offen', 'offen', 'V9'],
- ['Großer 5-V-Wandler GND Eingang', 'Massepunkt vorn (offen)', 'offen', 'offen', '—']
+ ['Großer 5-V-Wandler GND Eingang', 'Massepunkt vorn (offen)', 'offen', 'offen', '—'],
+ ['V10', 'Panel Motor: Motor-Schalter + Startknopf (Eingang)', '0,5', 'offen', 'V10']
 ];
 const tL = document.getElementById('tLines');
 LINES.forEach((l, i) => {
