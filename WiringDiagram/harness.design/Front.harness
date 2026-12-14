@@ -326,19 +326,23 @@
         },
         {
           "id": "tHPYL7",
-          "notConnected": true
+          "notConnected": true,
+          "signal": "Zusatz-Fernlicht (Relais 13 Box) - nur am Box-Stecker X1B, zweigt in der Mitte ab; X1 vorn Blindstopfen"
         },
         {
           "id": "r36s7E",
-          "notConnected": true
+          "notConnected": true,
+          "signal": "Offroad Mitte (Relais 14 Box) - nur am Box-Stecker X1B, zweigt in der Mitte ab; X1 vorn Blindstopfen"
         },
         {
           "id": "gNtSZu",
-          "notConnected": true
+          "notConnected": true,
+          "signal": "Spiegelheizung (Relais 12 Box) - X1B/11 durch bis X1/11"
         },
         {
           "id": "qMpVuJ",
-          "notConnected": true
+          "notConnected": true,
+          "signal": "Reserve (Blindstopfen)"
         }
       ]
     },
@@ -1091,6 +1095,13 @@
       "schematicPosition": {
         "x": 1110,
         "y": -540
+      }
+    },
+    {
+      "id": "Idb1Wk",
+      "schematicPosition": {
+        "x": 1110,
+        "y": -1740
       }
     }
   ],
@@ -2278,6 +2289,97 @@
       },
       "target": {
         "id": "bjBnB_",
+        "handle": "Terminal"
+      }
+    },
+    {
+      "id": "0i7YDv",
+      "color": "Red",
+      "identLabel": "1,5 mm2, Farbe offen",
+      "source": {
+        "id": "L88nHq",
+        "handle": "tHPYL7"
+      },
+      "target": {
+        "id": "xMBT8b",
+        "handle": "Splice"
+      }
+    },
+    {
+      "id": "VSKgmV",
+      "color": "Red",
+      "identLabel": "1,0 mm2, Farbe offen",
+      "source": {
+        "id": "L88nHq",
+        "handle": "r36s7E"
+      },
+      "target": {
+        "id": "DCs1Rd",
+        "handle": "kSr6NT"
+      }
+    },
+    {
+      "id": "b4hUxP",
+      "color": "Red",
+      "identLabel": "1,0 mm2, Farbe offen",
+      "source": {
+        "id": "L88nHq",
+        "handle": "gNtSZu"
+      },
+      "target": {
+        "id": "Idb1Wk",
+        "handle": "Splice"
+      }
+    },
+    {
+      "id": "q63O5O",
+      "color": "Red",
+      "identLabel": "Farbe offen",
+      "source": {
+        "id": "Idb1Wk",
+        "handle": "Splice"
+      },
+      "target": {
+        "id": "YdF_tG",
+        "handle": "deW21U"
+      }
+    },
+    {
+      "id": "IM2GBU",
+      "color": "Red",
+      "identLabel": "Farbe offen",
+      "source": {
+        "id": "Idb1Wk",
+        "handle": "Splice"
+      },
+      "target": {
+        "id": "ZoWusq",
+        "handle": "e8M7y3"
+      }
+    },
+    {
+      "id": "drEytJ",
+      "color": "Brown",
+      "identLabel": "Farbe offen",
+      "source": {
+        "id": "YdF_tG",
+        "handle": "NMNRv6"
+      },
+      "target": {
+        "id": "6NamjU",
+        "handle": "Terminal"
+      }
+    },
+    {
+      "id": "a4XLX9",
+      "color": "Brown",
+      "identLabel": "Farbe offen",
+      "source": {
+        "id": "ZoWusq",
+        "handle": "I0WYJw"
+      },
+      "target": {
+        "id": "Fjsp_6",
         "handle": "Terminal"
       }
     }

@@ -53,7 +53,7 @@
 <h2>2. X1 – Deutsch DT 12-pol (18 AWG)</h2>
 <div class="dt">
   <div><b>1</b>Abblend</div><div><b>2</b>Fern</div><div><b>3</b>Stand/TFL</div><div><b>4</b>Blinker R</div><div><b>5</b>Blinker L</div><div><b>6</b>Nebel</div>
-  <div><b>12</b>Reserve</div><div><b>11</b>Reserve</div><div><b>10</b>Reserve</div><div><b>9</b>Reserve</div><div><b>8</b>Kl. 30</div><div><b>7</b>Servo ein</div>
+  <div><b>12</b>Reserve</div><div><b>11</b>Spiegelhzg.</div><div><b>10</b>(Offroad M.)</div><div><b>9</b>(Zusatz-Fern)</div><div><b>8</b>Kl. 30</div><div><b>7</b>Servo ein</div>
 </div>
 <p class="hint">Schematisch, Blick auf die Steckseite: oben 1–6, unten läuft die Zählung zurück 7–12. Es gelten die Ziffern auf dem Gehäuse.</p>
 <div class="wrap"><table>
@@ -66,8 +66,12 @@
 <tr><td><b>6</b></td><td>Nebel L+R (LED)</td><td>gelb</td><td>Relais Nebel · 7,5 A · <span class="badge b15">15</span>, Spule + aus Relais Stand</td><td>Spleiß → Nebel L + R</td><td>5,0 A</td></tr>
 <tr><td><b>7</b></td><td>Servolenkung Einschalten</td><td>schwarz/weiß</td><td><span class="badge bL">LAST</span> Motor läuft · 5 A</td><td>Kit-Box Zündungsplus</td><td>&lt; 1 A</td></tr>
 <tr><td><b>8</b></td><td>Dauerplus vorn</td><td>rot/weiß</td><td><span class="badge b30">30</span> · 3 A</td><td>Spleiß → Front-Controller, Diagnosebuchse Pin 16, Lenkrad über eigene 1-A-Sicherung</td><td>&lt; 1 A</td></tr>
-<tr><td><b>9–12</b></td><td>Reserve</td><td>—</td><td>—</td><td>Blindstopfen</td><td>—</td></tr>
+<tr><td><b>9</b></td><td>Zusatz-Fernlicht Mitte</td><td>1,5 mm², Farbe offen</td><td>Relais 13 · Sicherung offen</td><td><b>nur Box-Stecker X1B</b>, zweigt in der Mitte zu den Zusatz-Fernscheinwerfern ab; X1/9 vorn Blindstopfen</td><td>8,3 A</td></tr>
+<tr><td><b>10</b></td><td>Offroad Mitte</td><td>1,0 mm², Farbe offen</td><td>Relais 14 · Sicherung offen</td><td><b>nur Box-Stecker X1B</b>, zweigt in der Mitte zu Offroad vorn ab; X1/10 vorn Blindstopfen</td><td>2,85 A</td></tr>
+<tr><td><b>11</b></td><td>Spiegelheizung L+R</td><td>1,0 mm², Farbe offen</td><td>Relais 12 · Sicherung offen</td><td>X1B/11 → X1/11 → Spleiß → Spiegel T5/T5a Heizung +, Heizung − an M1/M2</td><td><span class="hyp">2 A</span></td></tr>
+<tr><td><b>12</b></td><td>Reserve</td><td>—</td><td>—</td><td>Blindstopfen (beide Stecker)</td><td>—</td></tr>
 </table></div>
+<p class="hint"><b>Box-Stecker X1B (Festgelegt User 2026-12-14):</b> an der Box ein DT 12-pol mit derselben Belegung 1–12; das Verlängerungskabel X1B → X1 (ca. 2,20 m) führt 1–8 und 11 durch, Pin 9 und 10 verlassen das Bündel in der Mitte. Alle offenen Kammern mit Blindstopfen verschließen. Pin 9–11 nicht in 18 AWG, Kontakte passend zum Querschnitt wählen.</p>
 <p class="hint"><b>18 AWG</b> (0,82 mm²): im Kabelbaum bis ~10 A, Sicherung max. 10 A; DT-Kontakt Größe 16: 13 A. Größte Last ist Nebel mit 5 A (LED, Spannungsfall ~0,5 V bei 4,5 m – gleicht der LED-Treiber aus). Stecker: Box-Seite DT06-12S (Buchsen, weil von dort Spannung kommt), Front-Seite DT04-12P, Kontakte Größe 16 für 16–20 AWG (0462-201-16141 / 0460-202-16141), Blindstopfen 0413-204-2005 für Pin 9–12. <span class="hyp">Teilenummern beim Kauf prüfen.</span><br>
 Je Funktion eine Sicherung für beide Seiten: Ein Kurzschluss auf einer Seite schaltet auch die andere aus (bewusst so, für mehr Reserve-Pins). Die Nebel-Kopplung (nur mit Standlicht) sitzt in der Box. Blinker sind LED → Blinkgeber muss LED-tauglich sein oder der Controller taktet.</p>
 
