@@ -6,6 +6,7 @@ usage: intake_v2_variants.py <fdm|fdm_kurz|fdm_opt|fdm_power|fdm_modular|sls|sls
 run long jobs via run_watchdog.sh, e.g. run_watchdog.sh 900 300 out/log.txt -- python intake_v2_variants.py fdm_modular out --step
 --test-runners (fdm_modular only): additionally export fit-test pieces of the outer runners 1 and 6
 --joint-coupons (fdm_modular only): additionally export fit coupons of the half joint (B tongue, A groove 0.10/0.15/0.20)
+--r6=k19r30 (fdm_modular): runner 6 rises earlier (block-side clearance, fit test 2026-12-15)
 (normal: ~2.5 min mesh only, ~6 min with --step; OCC booleans can hang on near-coincident surfaces)
 """
 import sys, os, json, math, tempfile
@@ -22,6 +23,13 @@ STEP = "--step" in sys.argv[3:]
 TEST_RUNNERS = "--test-runners" in sys.argv[3:]
 JOINT_COUPONS = "--joint-coupons" in sys.argv[3:]
 LEAD = next((float(a.split("=")[1]) for a in sys.argv[3:] if a.startswith("--lead=")), None)  # override, e.g. --lead=0 = state before 2026-12-06
+# runner 6 (port x -260.8) rubbed on the block side at z ~35-61 (user 2026-12-15, fit test): --r6=k19r30 lets it rise
+# earlier: 4 mm straight, 19 deg arc R30, straight, arc to 90 deg, 10 mm straight; same end point and tangent, so the
+# shared end plate does not move (solved for end y 92 / z 102 of lead 20, R77, L15)
+R6 = next((a.split("=")[1] for a in sys.argv[3:] if a.startswith("--r6=")), None)
+R6_SEGS = {"k19r30": [("S", 4.0), ("A", 30.0, math.radians(19.0)), ("S", 36.32260442276579),
+                      ("A", 72.48923678171944, math.radians(71.0)), ("S", 10.0)]}
+assert R6 is None or R6 in R6_SEGS, f"unknown --r6 variant {R6}"
 os.makedirs(OUT, exist_ok=True)
 CFG = {
     "sls": dict(wall=4.0, spigot_od=41.0, cone=4.0, tag="SLS", eyes=True),
@@ -185,21 +193,44 @@ def _clear(pts, xs, port, base):
     return bool(np.all(d >= np.minimum(need, base - 0.05)))
 
 
+def seg_points(segs, step=1.0, ds=0.25):
+    """(y, z) points from FACE_Z along straights ('S', L) and arcs ('A', R, dtheta); theta from +z towards +y,
+    resampled to ~step mm"""
+    y, z, t = 0.0, FACE_Z, 0.0
+    raw = [(y, z)]
+    for sg in segs:
+        L = sg[1] if sg[0] == "S" else sg[1] * sg[2]
+        k = 0.0 if sg[0] == "S" else 1.0 / sg[1]
+        nn = max(1, math.ceil(L / ds))
+        h = L / nn
+        for _ in range(nn):
+            tm = t + k * h / 2
+            y += h * math.sin(tm); z += h * math.cos(tm); t += k * h
+            raw.append((y, z))
+    raw = np.array(raw)
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(raw, axis=0), axis=1))]
+    s = np.linspace(0, d[-1], int(math.ceil(d[-1] / step)) + 1)
+    return list(zip(np.interp(s, d, raw[:, 0])[1:], np.interp(s, d, raw[:, 1])[1:]))
+
+
 def centreline_opt(port, x_end, n=90):
     """tangent-continuous bend starting at the flange face (vertical), radius r to 90 deg, short straight;
     lateral fan-out starts as early as the bolt access allows"""
     c = CFG["opt"]
     r, L, lead = c["r"], c["straight"], c.get("lead", 0.0)
     pts = [[port[0], port[1], FACE_Z - 1.5]]
-    m = math.ceil(lead / 2.0)
-    for i in range(1, m):                          # straight leg along the port axis, the bend starts at FACE_Z + lead
-        pts.append([port[0], port[1], FACE_Z + lead * i / m])
-    for i in range(n + 1):
-        ph = (math.pi / 2) * i / n
-        blend = 1 - G.smoothstep(math.degrees(ph) / 15)
-        pts.append([port[0], r * (1 - math.cos(ph)) + port[1] * blend, FACE_Z + lead + r * math.sin(ph)])
-    for i in range(1, 16):
-        pts.append([port[0], r + L * i / 15, FACE_Z + lead + r])
+    if R6 and abs(port[0] + 260.8) < 1e-6:
+        pts += [[port[0], port[1] + y, z] for y, z in seg_points(R6_SEGS[R6])]
+    else:
+        m = math.ceil(lead / 2.0)
+        for i in range(1, m):                          # straight leg along the port axis, the bend starts at FACE_Z + lead
+            pts.append([port[0], port[1], FACE_Z + lead * i / m])
+        for i in range(n + 1):
+            ph = (math.pi / 2) * i / n
+            blend = 1 - G.smoothstep(math.degrees(ph) / 15)
+            pts.append([port[0], r * (1 - math.cos(ph)) + port[1] * blend, FACE_Z + lead + r * math.sin(ph)])
+        for i in range(1, 16):
+            pts.append([port[0], r + L * i / 15, FACE_Z + lead + r])
     s = [0.0]
     for a, b in zip(pts, pts[1:]):
         s.append(s[-1] + math.dist(a, b))
