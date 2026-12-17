@@ -1,0 +1,78 @@
+export const COLOR_DE = {
+  Black: 'schwarz', Brown: 'braun', Red: 'rot', Orange: 'orange', Yellow: 'gelb', Green: 'grün', Blue: 'blau',
+  Violet: 'violett', Gray: 'grau', White: 'weiß', Pink: 'rosa', Tan: 'beige', Maroon: 'weinrot',
+  'Light Yellow': 'hellgelb', 'Light Green': 'hellgrün', 'Light Blue': 'hellblau', 'Light Gray': 'hellgrau',
+  Transparent: 'transparent', Shield: 'Schirm',
+};
+
+export const COLOR_CSS = {
+  Black: '#1b1b1b', Brown: '#8a5a2b', Red: '#e23b3b', Orange: '#f08a24', Yellow: '#f2d13d', Green: '#2fa84f', Blue: '#2f6fe0',
+  Violet: '#9a5ad6', Gray: '#9a9a9a', White: '#f4f4f4', Pink: '#f29ac4', Tan: '#d2b48c', Maroon: '#800000',
+  'Light Yellow': '#fff6a8', 'Light Green': '#a8e6a8', 'Light Blue': '#a8d0ff', 'Light Gray': '#cfcfcf',
+  Transparent: '#666', Shield: '#bbb',
+};
+
+export function colorName(w) {
+  const base = COLOR_DE[w.color] ?? w.color ?? '?';
+  return w.stripeColor ? `${base}-${COLOR_DE[w.stripeColor] ?? w.stripeColor}` : base;
+}
+
+const num = (s) => Number(s.replace(',', '.'));
+
+export function parseLabel(label = '') {
+  const mm = label.match(/(\d+(?:,\d+)?)\s*mm2/);
+  const len = label.match(/ca\.\s*(\d+(?:,\d+)?)\s*m\b/);
+  return {
+    mm2: mm ? num(mm[1]) : null,
+    lengthM: len ? num(len[1]) : null,
+    colorOpen: /Farbe( vorn)? offen/.test(label),
+  };
+}
+
+function endpoint(index, end) {
+  const node = index.get(end.id);
+  if (!node) return { comp: end.id, compLabel: `? ${end.id}`, pin: null, signal: '' };
+  if (node.kind === 'connector') {
+    const i = node.cavities.findIndex((c) => c.id === end.handle);
+    const cav = node.cavities[i];
+    return { comp: node.id, compLabel: node.label, pin: i >= 0 ? i + 1 : null, signal: (cav?.signal ?? '').replace(new RegExp(`^${i + 1}\\s+`), '') };
+  }
+  return { comp: node.id, compLabel: node.label, pin: null, signal: node.signal ?? '' };
+}
+
+export function parseHarness(doc) {
+  const index = new Map();
+  for (const c of doc.connectors ?? []) index.set(c.id, { kind: 'connector', id: c.id, label: c.label ?? c.id, cavities: c.cavities ?? [] });
+  for (const t of doc.terminals ?? []) index.set(t.id, { kind: 'terminal', id: t.id, label: t.signal ? `Ringöse ${t.signal}` : 'Ringöse', signal: t.signal });
+  let n = 0;
+  for (const s of doc.splices ?? []) index.set(s.id, { kind: 'splice', id: s.id, label: `Spleiß ${++n}` });
+
+  const wires = (doc.wires ?? []).map((w) => {
+    const from = endpoint(index, w.source);
+    const to = endpoint(index, w.target);
+    return { id: w.id, color: w.color, stripeColor: w.stripeColor, colorName: colorName(w), label: w.identLabel ?? '', ...parseLabel(w.identLabel), from, to };
+  });
+
+  const groups = new Map();
+  for (const w of wires) {
+    const key = `${w.from.comp}>${w.to.comp}`;
+    if (!groups.has(key)) groups.set(key, { key, from: w.from.compLabel, to: w.to.compLabel, wires: [] });
+    groups.get(key).wires.push(w);
+  }
+  for (const g of groups.values()) g.wires.sort((a, b) => (a.from.pin ?? 99) - (b.from.pin ?? 99));
+
+  return { title: doc.titleBlock?.title ?? '', wires, groups: [...groups.values()], cutList: cutList(wires) };
+}
+
+export function cutList(wires) {
+  const m = new Map();
+  for (const w of wires) {
+    const key = `${w.colorName}|${w.mm2 ?? '?'}`;
+    if (!m.has(key)) m.set(key, { colorName: w.colorName, color: w.color, stripeColor: w.stripeColor, mm2: w.mm2, count: 0, totalM: 0, unknownLength: 0 });
+    const e = m.get(key);
+    e.count++;
+    if (w.lengthM == null) e.unknownLength++;
+    else e.totalM = Math.round((e.totalM + w.lengthM) * 10) / 10;
+  }
+  return [...m.values()].sort((a, b) => (a.mm2 ?? 0) - (b.mm2 ?? 0) || a.colorName.localeCompare(b.colorName));
+}

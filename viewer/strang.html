@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy – Verkabelung: Farben, Längen, Stecker</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #111; color: #eee; font-size: 16px; line-height: 1.4; max-width: 1100px; }
+  h1 { font-size: 21px; margin: 4px 0 6px; }
+  h2 { font-size: 18px; margin: 26px 0 8px; color: #8cf; border-bottom: 1px solid #333; padding-bottom: 4px; }
+  h3 { font-size: 16px; margin: 18px 0 6px; }
+  .hint { color: #aaa; font-size: 14px; }
+  .warn { background: #3a2a10; border-left: 4px solid #e8a33d; padding: 8px 10px; margin: 10px 0; font-size: 15px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  select, button { font-size: 16px; background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 6px 10px; }
+  button.on { border-color: #8cf; color: #8cf; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 6px 0; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #2a2a2a; vertical-align: top; }
+  th { color: #8cf; font-weight: 600; }
+  td.n { text-align: right; white-space: nowrap; }
+  td input[type=checkbox] { width: 22px; height: 22px; }
+  tr.done td { opacity: .45; }
+  .wrap { overflow-x: auto; }
+  .sw { display: inline-block; width: 26px; height: 12px; border-radius: 3px; border: 1px solid #555; vertical-align: middle; margin-right: 6px; }
+  .chip { display: inline-flex; align-items: center; background: #1d1d1d; border: 1px solid #333; border-radius: 14px; padding: 3px 10px; cursor: pointer; font-size: 14px; }
+  .chip.on { border-color: #8cf; }
+  .svgwrap { overflow-x: auto; background: #181818; border-radius: 8px; padding: 6px; margin: 4px 0 10px; }
+  svg text { font-family: system-ui, sans-serif; }
+  .open { color: #e8c547; }
+  .pin { font-weight: 700; color: #fff; }
+  .sig { color: #aaa; font-size: 13px; }
+  .grp { color: #ccc; }
+</style>
+</head>
+<body>
+<h1>Verkabelung: Farben, Längen, Stecker</h1>
+<p class="hint">Liest die harness.design-Dateien (Quelle: <code>WiringDiagram/harness.design/</code>, ausgeliefert als Kopie unter <code>downloads/</code>). Längen und Querschnitte stehen nur dort, wo sie in der Datei eingetragen sind (bisher nur im Strang Box ↔ Front/Heck). Farbe in <span class="open">gelb</span> = in der Datei noch offen. Abhaken wird im Browser gespeichert.</p>
+
+<div class="bar">
+  <select id="file">
+    <option value="Strang">Strang Box ↔ Front / Heck (Verlängerungen)</option>
+    <option value="Front">Front</option>
+    <option value="Heck">Heck</option>
+    <option value="Box">Relaisbox</option>
+    <option value="Lenkbox">Lenkbox</option>
+  </select>
+  <button id="onlyOpen">nur nicht abgehakt</button>
+</div>
+<div id="err"></div>
+
+<h2>Zuschnitt</h2>
+<p class="hint">Je Farbe und Querschnitt: Anzahl Adern und Summe der Längen (ohne Verschnitt). Klick auf eine Farbe filtert unten.</p>
+<div class="wrap"><table id="cut"></table></div>
+
+<h2>Stecker und Adern</h2>
+<div id="groups"></div>
+
+<p class="hint" id="stand"></p>
+
+<script type="module">
+import { parseHarness, COLOR_CSS } from './strang.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (x, d = 1) => x == null ? '—' : x.toFixed(d).replace('.', ',');
+let data = null, file = 'Strang', colorFilter = null, onlyOpen = false;
+
+const fk = (w) => `${w.colorName}|${w.mm2 ?? '?'}`;
+const short = (s) => { const t = s.replace(/\s*\(.*$/, ''); return t.length > 22 ? t.slice(0, 21) + '…' : t; };
+const key = (id) => `strang_${file}_${id}`;
+const isDone = (id) => localStorage.getItem(key(id)) === '1';
+
+function swatch(color, stripe) {
+  const c = COLOR_CSS[color] ?? '#666';
+  const bg = stripe ? `linear-gradient(90deg, ${c} 0 60%, ${COLOR_CSS[stripe] ?? '#666'} 60% 100%)` : c;
+  return `<span class="sw" style="background:${bg}"></span>`;
+}
+
+function svgGroup(g) {
+  const rows = g.wires.length, h = 26 * rows + 34, w = 760, xL = 170, xR = 590;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px" role="img">`;
+  s += `<rect x="${xL - 150}" y="4" width="150" height="${h - 8}" rx="6" fill="#222" stroke="#555"/>`;
+  s += `<rect x="${xR}" y="4" width="150" height="${h - 8}" rx="6" fill="#222" stroke="#555"/>`;
+  s += `<text x="${xL - 75}" y="20" fill="#8cf" font-size="12" text-anchor="middle">${esc(short(g.from))}</text>`;
+  s += `<text x="${xR + 75}" y="20" fill="#8cf" font-size="12" text-anchor="middle">${esc(short(g.to))}</text>`;
+  g.wires.forEach((wr, i) => {
+    const y = 40 + i * 26, c = COLOR_CSS[wr.color] ?? '#666';
+    const dim = (colorFilter && fk(wr) !== colorFilter) ? ' opacity=".15"' : '';
+    s += `<g${dim}>`;
+    s += `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="#000" stroke-width="9"/>`;
+    s += `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="${c}" stroke-width="7"/>`;
+    if (wr.stripeColor) s += `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="${COLOR_CSS[wr.stripeColor]}" stroke-width="3" stroke-dasharray="14 10"/>`;
+    s += `<text x="${xL - 8}" y="${y + 4}" fill="#fff" font-size="13" text-anchor="end">${wr.from.pin ?? '•'}</text>`;
+    s += `<text x="${xR + 8}" y="${y + 4}" fill="#fff" font-size="13">${wr.to.pin ?? '•'}</text>`;
+    const mid = [wr.colorName, wr.mm2 != null ? `${fmt(wr.mm2)} mm²` : '', wr.lengthM != null ? `${fmt(wr.lengthM)} m` : ''].filter(Boolean).join(' · ');
+    s += `<text x="${(xL + xR) / 2}" y="${y - 6}" fill="#ccc" font-size="11" text-anchor="middle">${esc(mid)}</text>`;
+    s += `</g>`;
+  });
+  return s + '</svg>';
+}
+
+function render() {
+  const cut = data.cutList;
+  $('cut').innerHTML = '<tr><th>Farbe</th><th>mm²</th><th class="n">Adern</th><th class="n">Länge</th></tr>' + cut.map((e) => {
+    const on = colorFilter === fk(e) ? ' on' : '';
+    const len = e.unknownLength === e.count ? '—' : `${fmt(e.totalM)} m${e.unknownLength ? ` <span class="hint">+ ${e.unknownLength} ohne Länge</span>` : ''}`;
+    return `<tr><td><span class="chip${on}" data-color="${esc(fk(e))}">${swatch(e.color, e.stripeColor)}${esc(e.colorName)}</span></td><td>${e.mm2 == null ? '<span class="hint">offen</span>' : fmt(e.mm2)}</td><td class="n">${e.count}</td><td class="n">${len}</td></tr>`;
+  }).join('');
+
+  $('groups').innerHTML = data.groups.map((g) => {
+    const ws = g.wires.filter((w) => (!colorFilter || fk(w) === colorFilter) && (!onlyOpen || !isDone(w.id)));
+    if (!ws.length) return '';
+    const done = g.wires.filter((w) => isDone(w.id)).length;
+    const rows = ws.map((w) => `<tr class="${isDone(w.id) ? 'done' : ''}">
+      <td><input type="checkbox" data-id="${w.id}"${isDone(w.id) ? ' checked' : ''}></td>
+      <td><span class="pin">${w.from.pin ?? '•'}</span> <span class="sig">${esc(w.from.signal)}</span></td>
+      <td>${swatch(w.color, w.stripeColor)}<span class="${w.colorOpen ? 'open' : ''}">${esc(w.colorName)}${w.colorOpen ? ' (offen)' : ''}</span></td>
+      <td class="n">${w.mm2 == null ? '—' : fmt(w.mm2)}</td><td class="n">${w.lengthM == null ? '—' : fmt(w.lengthM) + ' m'}</td>
+      <td><span class="pin">${w.to.pin ?? '•'}</span> <span class="sig">${esc(w.to.signal)}</span></td></tr>`).join('');
+    return `<h3>${esc(g.from)} → ${esc(g.to)} <span class="hint">(${done}/${g.wires.length} abgehakt)</span></h3>
+      <div class="svgwrap">${svgGroup({ ...g, wires: ws })}</div>
+      <div class="wrap"><table><tr><th></th><th>Von Pin</th><th>Farbe</th><th class="n">mm²</th><th class="n">Länge</th><th>Nach Pin</th></tr>${rows}</table></div>`;
+  }).join('') || '<p class="hint">Keine Adern für diesen Filter.</p>';
+}
+
+async function load() {
+  $('err').innerHTML = '';
+  try {
+    const r = await fetch(`downloads/${file}.harness`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    data = parseHarness(await r.json());
+    $('stand').textContent = `Datei ${file}.harness: ${data.title} · ${data.wires.length} Adern`;
+    render();
+  } catch (e) {
+    $('err').innerHTML = `<div class="warn">${esc(file)}.harness nicht geladen: ${esc(e.message)}</div>`;
+  }
+}
+
+$('file').addEventListener('change', (e) => { file = e.target.value; colorFilter = null; history.replaceState(null, '', `?f=${file}`); load(); });
+$('onlyOpen').addEventListener('click', (e) => { onlyOpen = !onlyOpen; e.target.classList.toggle('on', onlyOpen); render(); });
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) { colorFilter = colorFilter === chip.dataset.color ? null : chip.dataset.color; render(); }
+});
+document.addEventListener('change', (e) => {
+  const id = e.target.dataset?.id;
+  if (!id) return;
+  if (e.target.checked) localStorage.setItem(key(id), '1'); else localStorage.removeItem(key(id));
+  render();
+});
+
+const f = new URLSearchParams(location.search).get('f');
+if (f && [...$('file').options].some((o) => o.value === f)) { file = f; $('file').value = f; }
+load();
+</script>
+</body>
+</html>
