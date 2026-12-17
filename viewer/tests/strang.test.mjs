@@ -11,12 +11,17 @@ test('parseLabel reads cross-section and length', () => {
   assert.deepEqual(parseLabel(''), { mm2: null, lengthM: null, colorOpen: false });
 });
 
-test('Strang: 31 wires in 4 connector pairs, pins resolved', () => {
+test('Strang: 32 wires, X1B/9+10 branch to the middle, X1B/12 reserve runs through', () => {
   const d = parseHarness(load('Strang'));
-  assert.equal(d.wires.length, 31);
-  assert.equal(d.groups.length, 4);
-  assert.ok(d.wires.every((w) => w.from.pin && w.to.pin && w.from.pin === w.to.pin));
-  assert.ok(d.wires.every((w) => w.mm2 != null && w.lengthM != null));
+  assert.equal(d.wires.length, 32);
+  assert.equal(d.groups.length, 5);
+  const mid = d.wires.filter((w) => w.to.compLabel.startsWith('Abzweig Mitte'));
+  assert.deepEqual(mid.map((w) => w.from.pin).sort(), [10, 9]);
+  assert.ok(mid.every((w) => w.lengthM == null && w.mm2 != null));
+  const rest = d.wires.filter((w) => !mid.includes(w));
+  assert.ok(rest.every((w) => w.from.pin && w.from.pin === w.to.pin && w.lengthM != null));
+  const res = d.wires.find((w) => w.label.startsWith('X1B/12'));
+  assert.equal(res.colorName, 'blau-weiß');
 });
 
 test('Strang cut list matches the order (grey 0.5 = 6 wires, white 1.5 = 1)', () => {
