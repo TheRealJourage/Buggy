@@ -76,3 +76,28 @@ export function cutList(wires) {
   }
   return [...m.values()].sort((a, b) => (a.mm2 ?? 0) - (b.mm2 ?? 0) || a.colorName.localeCompare(b.colorName));
 }
+
+export const STRANG_BUNDLES = [
+  { name: 'Kabelbaum Box ↔ Front', match: /^(X1B |X7 Box|CAN Box)/ },
+  { name: 'Verlängerung Box ↔ Heck', match: /^X3 Box/ },
+];
+
+export function bundleWires(wires, defs) {
+  const out = defs.map((d) => ({ name: d.name, sections: new Map() }));
+  for (const w of wires) {
+    const b = out.find((_, i) => defs[i].match.test(w.from.compLabel));
+    if (!b) continue;
+    if (!b.sections.has(w.from.comp)) b.sections.set(w.from.comp, { from: w.from.compLabel, wires: [] });
+    b.sections.get(w.from.comp).wires.push(w);
+  }
+  return out.filter((b) => b.sections.size).map((b) => ({
+    name: b.name,
+    sections: [...b.sections.values()].map((s) => {
+      const count = new Map();
+      for (const w of s.wires) count.set(w.to.comp, (count.get(w.to.comp) ?? 0) + 1);
+      const main = [...count.entries()].sort((a, c) => c[1] - a[1])[0][0];
+      const wires = s.wires.map((w) => ({ ...w, branch: w.to.comp !== main })).sort((a, c) => (a.from.pin ?? 99) - (c.from.pin ?? 99));
+      return { from: s.from, to: wires.find((w) => !w.branch).to.compLabel, wires };
+    }),
+  }));
+}

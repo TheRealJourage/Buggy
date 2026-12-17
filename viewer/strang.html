@@ -58,7 +58,7 @@
 <p class="hint" id="stand"></p>
 
 <script type="module">
-import { parseHarness, COLOR_CSS } from './strang.js';
+import { parseHarness, bundleWires, STRANG_BUNDLES, COLOR_CSS } from './strang.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -77,7 +77,7 @@ function swatch(color, stripe) {
 }
 
 function svgGroup(g) {
-  const rows = g.wires.length, h = 26 * rows + 34, w = 760, xL = 170, xR = 590;
+  const rows = g.wires.length, h = 26 * rows + 34, w = 880, xL = 170, xR = 710;
   let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px" role="img">`;
   s += `<rect x="${xL - 150}" y="4" width="150" height="${h - 8}" rx="6" fill="#222" stroke="#555"/>`;
   s += `<rect x="${xR}" y="4" width="150" height="${h - 8}" rx="6" fill="#222" stroke="#555"/>`;
@@ -87,13 +87,16 @@ function svgGroup(g) {
     const y = 40 + i * 26, c = COLOR_CSS[wr.color] ?? '#666';
     const dim = (colorFilter && fk(wr) !== colorFilter) ? ' opacity=".15"' : '';
     s += `<g${dim}>`;
-    s += `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="#000" stroke-width="9"/>`;
-    s += `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="${c}" stroke-width="7"/>`;
-    if (wr.stripeColor) s += `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="${COLOR_CSS[wr.stripeColor]}" stroke-width="3" stroke-dasharray="14 10"/>`;
+    const xB = (xL + xR) / 2 - 40;
+    const path = wr.branch ? `M${xL} ${y} H${xB} l14 10` : `M${xL} ${y} H${xR}`;
+    s += `<path d="${path}" fill="none" stroke="#000" stroke-width="9"/>`;
+    s += `<path d="${path}" fill="none" stroke="${c}" stroke-width="7"/>`;
+    if (wr.stripeColor) s += `<path d="${path}" fill="none" stroke="${COLOR_CSS[wr.stripeColor]}" stroke-width="3" stroke-dasharray="14 10"/>`;
     s += `<text x="${xL - 8}" y="${y + 4}" fill="#fff" font-size="13" text-anchor="end">${wr.from.pin ?? '•'}</text>`;
-    s += `<text x="${xR + 8}" y="${y + 4}" fill="#fff" font-size="13">${wr.to.pin ?? '•'}</text>`;
+    if (wr.branch) s += `<text x="${xB + 22}" y="${y + 4}" fill="#e8c547" font-size="12">tritt aus → ${esc(wr.to.compLabel.replace(/^Abzweig Mitte:\s*/, ''))}</text>`;
+    else s += `<text x="${xR + 8}" y="${y + 4}" fill="#fff" font-size="13">${wr.to.pin ?? '•'}</text>`;
     const mid = [wr.colorName, wr.mm2 != null ? `${fmt(wr.mm2)} mm²` : '', wr.lengthM != null ? `${fmt(wr.lengthM)} m` : ''].filter(Boolean).join(' · ');
-    s += `<text x="${(xL + xR) / 2}" y="${y - 6}" fill="#ccc" font-size="11" text-anchor="middle">${esc(mid)}</text>`;
+    s += `<text x="${wr.branch ? (xL + xB) / 2 : (xL + xR) / 2}" y="${y - 6}" fill="#ccc" font-size="11" text-anchor="middle">${esc(mid)}</text>`;
     s += `</g>`;
   });
   return s + '</svg>';
@@ -107,7 +110,10 @@ function render() {
     return `<tr><td><span class="chip${on}" data-color="${esc(fk(e))}">${swatch(e.color, e.stripeColor)}${esc(e.colorName)}</span></td><td>${e.mm2 == null ? '<span class="hint">offen</span>' : fmt(e.mm2)}</td><td class="n">${e.count}</td><td class="n">${len}</td></tr>`;
   }).join('');
 
-  $('groups').innerHTML = data.groups.map((g) => {
+  const groups = file === 'Strang'
+    ? bundleWires(data.wires, STRANG_BUNDLES).flatMap((b) => b.sections.map((sec, i) => ({ ...sec, bundle: i === 0 ? b.name : null })))
+    : data.groups;
+  $('groups').innerHTML = groups.map((g) => {
     const ws = g.wires.filter((w) => (!colorFilter || fk(w) === colorFilter) && (!onlyOpen || !isDone(w.id)));
     if (!ws.length) return '';
     const done = g.wires.filter((w) => isDone(w.id)).length;
@@ -116,8 +122,8 @@ function render() {
       <td><span class="pin">${w.from.pin ?? '•'}</span> <span class="sig">${esc(w.from.signal)}</span></td>
       <td>${swatch(w.color, w.stripeColor)}<span class="${w.colorOpen ? 'open' : ''}">${esc(w.colorName)}${w.colorOpen ? ' (offen)' : ''}</span></td>
       <td class="n">${w.mm2 == null ? '—' : fmt(w.mm2)}</td><td class="n">${w.lengthM == null ? '—' : fmt(w.lengthM) + ' m'}</td>
-      <td><span class="pin">${w.to.pin ?? '•'}</span> <span class="sig">${esc(w.to.signal)}</span></td></tr>`).join('');
-    return `<h3>${esc(g.from)} → ${esc(g.to)} <span class="hint">(${done}/${g.wires.length} abgehakt)</span></h3>
+      <td>${w.branch ? `<span class="open">tritt in der Mitte aus</span> <span class="sig">${esc(w.to.compLabel.replace(/^Abzweig Mitte:\s*/, ''))}</span>` : `<span class="pin">${w.to.pin ?? '•'}</span> <span class="sig">${esc(w.to.signal)}</span>`}</td></tr>`).join('');
+    return `${g.bundle ? `<h2 style="font-size:17px">${esc(g.bundle)}</h2>` : ''}<h3>${esc(g.from)} → ${esc(g.to)} <span class="hint">(${done}/${g.wires.length} abgehakt)</span></h3>
       <div class="svgwrap">${svgGroup({ ...g, wires: ws })}</div>
       <div class="wrap"><table><tr><th></th><th>Von Pin</th><th>Farbe</th><th class="n">mm²</th><th class="n">Länge</th><th>Nach Pin</th></tr>${rows}</table></div>`;
   }).join('') || '<p class="hint">Keine Adern für diesen Filter.</p>';

@@ -161,11 +161,13 @@
         },
         {
           "id": "5GiAm0",
-          "signal": "9 Zusatz-Fernlicht (Relais 13), endet in der Mitte"
+          "signal": "9 Blindstopfen (Ader tritt vorher in der Mitte aus)",
+          "notConnected": true
         },
         {
           "id": "r26JkJ",
-          "signal": "10 Offroad Mitte (Relais 14), endet in der Mitte"
+          "signal": "10 Blindstopfen (Ader tritt vorher in der Mitte aus)",
+          "notConnected": true
         },
         {
           "id": "JmJi_S",
@@ -437,13 +439,41 @@
           "notConnected": true
         }
       ]
+    },
+    {
+      "id": "PuwxVH",
+      "label": "Abzweig Mitte: Zusatz-Fernscheinwerfer",
+      "schematicPosition": {
+        "x": 450,
+        "y": -300
+      },
+      "cavities": [
+        {
+          "id": "wSu4iZ",
+          "signal": "Zusatz-Fernlicht +"
+        }
+      ]
+    },
+    {
+      "id": "aVych1",
+      "label": "Abzweig Mitte: Offroad Mitte",
+      "schematicPosition": {
+        "x": 450,
+        "y": -360
+      },
+      "cavities": [
+        {
+          "id": "Kd27TE",
+          "signal": "Offroad Mitte +"
+        }
+      ]
     }
   ],
   "wires": [
     {
       "id": "oO5BxL",
       "color": "White",
-      "identLabel": "X1B/1, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/1, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "oe0xiv"
@@ -456,7 +486,7 @@
     {
       "id": "UShARw",
       "color": "White",
-      "identLabel": "X1B/2, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/2, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "gMWARw"
@@ -469,7 +499,7 @@
     {
       "id": "lTHGGZ",
       "color": "White",
-      "identLabel": "X1B/3, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/3, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "UlxaPU"
@@ -482,7 +512,7 @@
     {
       "id": "uJ6Z4I",
       "color": "Yellow",
-      "identLabel": "X1B/4, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/4, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "0w8o72"
@@ -495,7 +525,7 @@
     {
       "id": "FydxFF",
       "color": "Yellow",
-      "identLabel": "X1B/5, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/5, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "MGUW3p"
@@ -508,7 +538,7 @@
     {
       "id": "6e_c1n",
       "color": "White",
-      "identLabel": "X1B/6, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/6, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "B9Dyzu"
@@ -521,7 +551,7 @@
     {
       "id": "O_Wgx3",
       "color": "Green",
-      "identLabel": "X1B/7, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/7, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "ob_irS"
@@ -534,7 +564,7 @@
     {
       "id": "jlsiqJ",
       "color": "Red",
-      "identLabel": "X1B/8, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/8, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "YvCnEr"
@@ -547,33 +577,33 @@
     {
       "id": "U9R9Ab",
       "color": "White",
-      "identLabel": "X1B/9, 1,5 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/9, 1,5 mm2, im Buendel Box -> Front, tritt in der Mitte aus (Laenge bis Abzweig offen)",
       "source": {
         "id": "lNRjeE",
         "handle": "wH0Sfw"
       },
       "target": {
-        "id": "vkMhdp",
-        "handle": "5GiAm0"
+        "id": "PuwxVH",
+        "handle": "wSu4iZ"
       }
     },
     {
       "id": "65qUCn",
       "color": "Green",
-      "identLabel": "X1B/10, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/10, 1,0 mm2, im Buendel Box -> Front, tritt in der Mitte aus (Laenge bis Abzweig offen)",
       "source": {
         "id": "lNRjeE",
         "handle": "giNAUM"
       },
       "target": {
-        "id": "vkMhdp",
-        "handle": "r26JkJ"
+        "id": "aVych1",
+        "handle": "Kd27TE"
       }
     },
     {
       "id": "HUGLBh",
       "color": "Green",
-      "identLabel": "X1B/11, 1,0 mm2, ca. 2,4 m (9+10 bis Mitte)",
+      "identLabel": "X1B/11, 1,0 mm2, ca. 2,4 m",
       "source": {
         "id": "lNRjeE",
         "handle": "RiA1pA"
