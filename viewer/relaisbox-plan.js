@@ -1,7 +1,8 @@
 // Relay box wiring plan: builds one electrical graph from several .harness files plus a sidecar
 // (relaisbox-plan.json: component layout, internal bridges, mates between files).
 // Pure functions, no DOM: used by relaisbox-plan.html and tests/relaisbox-plan.test.mjs.
-import { colorName, parseLabel } from './strang.js';
+import { colorName, parseLabel, parseConnector } from './strang.js';
+import { routeWires, layoutOf } from './relaisbox-route.js';
 
 export const STATUS = ['gebaut', 'festgelegt', 'Plan User', 'Vorschlag', 'offen'];
 
@@ -170,6 +171,38 @@ export function pinName(model, key) {
   return c.kind === 'connector' ? `${c.label} · ${p.idx}${p.signal ? ` (${p.signal})` : ''}` : c.label;
 }
 
+// IEC 60757 letter codes for the wire colours used in the .harness files
+export const IEC = { Black: 'BK', Brown: 'BN', Red: 'RD', Orange: 'OG', Yellow: 'YE', Green: 'GN', Blue: 'BU', Violet: 'VT', Gray: 'GY', White: 'WH', Pink: 'PK', Tan: 'TN' };
+export const iecCode = (w) => (w.color ? `${IEC[w.color] ?? '?'}${w.stripeColor ? '/' + (IEC[w.stripeColor] ?? '?') : ''}` : '?');
+
+// Contact gender of the part itself: label convention of strang.js first, then words in the name.
+export function genderOf(label = '') {
+  const p = parseConnector(label);
+  if (p.ownGender) return p.ownGender;
+  if (/Buchse|DT06/.test(label)) return 'Buchse';
+  if (/Stift|DT04/.test(label)) return 'Stift';
+  return 'offen';
+}
+
+export const isPlug = (side, comp) => comp.file === 'Box' && new RegExp(side.rules.plugPattern).test(comp.label);
+
+// Nets carrying permanent plus: the Kl.-30 rail and everything behind fuses only (no relay, no switch).
+export function plusNets(model, side) {
+  const { netOf, groups } = model._nets ?? (model._nets = nets(model));
+  const rail = [...model.comps.values()].find((c) => c.file === 'Box' && new RegExp(side.rules.railPattern).test(c.label));
+  if (!rail) return new Set();
+  const start = netOf.get(rail.pins[0].key), out = new Set([start]), queue = [start];
+  while (queue.length) {
+    const n = queue.shift();
+    for (const k of groups.get(n)) for (const l of model.pins.get(k).links) {
+      if (l.kind !== 'sicherung') continue;
+      const o = netOf.get(l.a === k ? l.b : l.a);
+      if (!out.has(o)) { out.add(o); queue.push(o); }
+    }
+  }
+  return out;
+}
+
 // Consistency checks used by the test suite and shown in the viewer.
 export function checks(model, side) {
   const out = [];
@@ -207,6 +240,29 @@ export function checks(model, side) {
   if (uln) for (const p of uln.pins) {
     const n = model.pins.get(p.key).wires.length;
     if (n > 1) push('fehler', `ULN ${p.signal}: ${n} Adern`);
+  }
+  // spec rule 1: thin wire between a removable module and anything else needs a plug at one end
+  if (side.segments) {
+    for (const p of routeWires(model, side).problems) push('fehler', p);
+    const removable = new Set(side.components.filter((c) => c.removable).map((c) => c.id));
+    for (const w of box) {
+      const ca = model.pins.get(w.a).comp, cb = model.pins.get(w.b).comp;
+      const la = layoutOf(side, ca), lb = layoutOf(side, cb);
+      if (!la || !lb || la === lb) continue;
+      const thin = w.mm2 == null || w.mm2 <= 1.0;
+      if (thin && (removable.has(la.id) || removable.has(lb.id)) && !isPlug(side, ca) && !isPlug(side, cb))
+        push('fehler', `Ohne Stecker (Modul): ${w.label}`);
+    }
+  }
+  // spec rule 4: the side carrying permanent plus gets the Buchse
+  if (side.rules.plugPattern) {
+    const plus = plusNets(model, side);
+    for (const c of model.comps.values()) {
+      if (!isPlug(side, c)) continue;
+      const g = genderOf(c.label);
+      if (g === 'offen') { push('offen', `Stecker ohne Stift/Buchse: ${c.label}`); continue; }
+      if (g === 'Stift') for (const p of c.pins) if (plus.has(netOf.get(p.key))) push('warnung', `Dauerplus auf Stift: ${c.label} · ${p.idx}`);
+    }
   }
   return out;
 }

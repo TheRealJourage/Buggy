@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildModel, trace, checks, nets, pinName } from '../relaisbox-plan.js';
+import { buildModel, trace, checks, nets, pinName, genderOf, isPlug, iecCode } from '../relaisbox-plan.js';
 
 
 const dir = new URL('..', import.meta.url);
@@ -23,9 +23,12 @@ test('sidecar resolves: every mate and bridge finds its parts, no wire end witho
   assert.deepEqual(model.problems, []);
 });
 
-test('no check reports an error (open items are allowed)', () => {
+// Rule 1 errors are expected until the plugs at the divider exist (Bauabschnitt 2); then set KNOWN_RULE1 to 0.
+const KNOWN_RULE1 = 35;
+test('no check reports an error except the known missing plugs (open items are allowed)', () => {
   const errs = checks(model, side).filter((c) => c.level === 'fehler');
-  assert.deepEqual(errs, []);
+  assert.deepEqual(errs.filter((c) => !c.text.startsWith('Ohne Stecker')), []);
+  assert.equal(errs.length, KNOWN_RULE1);
 });
 
 test('20 relays: each 30 at the Kl.-30 rail, each 87 on its own fuse', () => {
@@ -202,4 +205,45 @@ test('mutation: two coils on one ULN output and an overloaded fuse are errors', 
   const errs = checks(buildModel(f, s2), s2).filter((c) => c.level === 'fehler').map((c) => c.text);
   assert.ok(errs.some((t) => t.startsWith('ULN A OUT1')), errs.join('; '));
   assert.ok(errs.some((t) => t.startsWith('F8: Last')), errs.join('; '));
+});
+
+test('genderOf: convention first, then Stift/Buchse/DT04/DT06 in the name, else offen', () => {
+  assert.equal(genderOf('X1B Box DT12 (DT06-12S Buchse) ↔ Box-Pigtail DT04-12P Stift [Vorschlag]'), 'Buchse');
+  assert.equal(genderOf('X1B Pigtail Box DT04-12P Stift (-> Strang X1B)'), 'Stift');
+  assert.equal(genderOf('Stecker DT06-4S'), 'Buchse');
+  assert.equal(genderOf('Steuerstecker Leiste innen (Foto links, Relais ungerade)'), 'offen');
+});
+
+test('isPlug and iecCode', () => {
+  assert.ok(isPlug(side, box('X7 Pigtail')));
+  assert.ok(isPlug(side, box('Relaisbox-Nucleo J6')));
+  assert.ok(!isPlug(side, relay(1)));
+  assert.equal(iecCode({ color: 'Blue', stripeColor: 'White' }), 'BU/WH');
+  assert.equal(iecCode({ color: 'Black' }), 'BK');
+});
+
+test('rule 4: permanent plus on a Stift plug warns (X1B/8 Kl. 30 vorn), not after making the plug a Buchse', () => {
+  const warn = (m) => checks(m, side).filter((c) => c.text.startsWith('Dauerplus auf Stift')).map((c) => c.text);
+  assert.ok(warn(model).some((t) => t.startsWith('Dauerplus auf Stift: X1B Pigtail') && t.endsWith(' · 8')));
+  const f = clone();
+  const x1b = f.Box.connectors.find((c) => c.label.startsWith('X1B Pigtail'));
+  x1b.label = 'X1B Pigtail Box DT06-12S Buchse (-> Strang X1B)';
+  assert.ok(!warn(rebuilt(f)).some((t) => t.includes('X1B Pigtail')));
+});
+
+test('rule 1: a coil wire from the driver board straight to a relay (no plug) is an error', () => {
+  const f = clone();
+  const w = wireBy(f, /Steuerstecker Pin 1 -> ULN A OUT1/);
+  const r1 = f.Box.connectors.find((c) => c.label.startsWith('Relais 01 '));
+  const uln = f.Box.connectors.find((c) => c.label.startsWith('Treiberplatine ULN2003 Ausgaenge'));
+  const end = w.source.id === uln.id ? 'target' : 'source';
+  w[end] = { id: r1.id, handle: r1.cavities[3].id };
+  const errs = checks(rebuilt(f), side).filter((c) => c.level === 'fehler' && c.text.startsWith('Ohne Stecker'));
+  assert.equal(errs.length, KNOWN_RULE1 + 1);
+  assert.ok(errs.some((c) => c.text.includes('ULN A OUT1')));
+});
+
+test('plugs without gender are listed as offen', () => {
+  const open = checks(model, side).filter((c) => c.level === 'offen' && c.text.startsWith('Stecker ohne Stift/Buchse'));
+  assert.ok(open.some((c) => c.text.includes('Steuerstecker Leiste innen')));
 });
