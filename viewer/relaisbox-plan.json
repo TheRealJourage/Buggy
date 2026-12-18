@@ -1107,7 +1107,8 @@
    "loadSrc": "B gemessen 2026-10-25",
    "minMm2": 1.5,
    "rating": 10,
-   "note": "Festgelegt User 2026-12-18: erst 10 A testen; fliegt sie, 15 A auf 1,5 mm² (Ader nur 0,4 m im Bündel). Später LED."
+   "note": "Festgelegt User 2026-12-18: erst 10 A testen; fliegt sie, 15 A auf 1,5 mm² (Ader nur 0,4 m im Bündel). Später LED.",
+   "accepted": "Festgelegt User 2026-12-18: 10 A als Test, fliegt sie → 15 A"
   },
   {
    "id": "F14",

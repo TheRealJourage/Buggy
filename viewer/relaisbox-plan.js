@@ -197,7 +197,7 @@ export function checks(model, side) {
   for (const fz of side.fuses ?? []) {
     if (fz.rating == null) { push('offen', `${fz.id}: Wert offen (${fz.why ?? ''})`); continue; }
     if (fz.load != null && fz.load > fz.rating * side.rules.fuseDerating)
-      push('fehler', `${fz.id}: Last ${fz.load} A > ${Math.round(side.rules.fuseDerating * 100)} % von ${fz.rating} A`);
+      push(fz.accepted ? 'warnung' : 'fehler', `${fz.id}: Last ${fz.load} A > ${Math.round(side.rules.fuseDerating * 100)} % von ${fz.rating} A${fz.accepted ? ` (${fz.accepted})` : ''}`);
     const lim = side.rules.maxFuseForMm2[String(fz.minMm2)];
     if (lim == null) push('offen', `${fz.id}: kein Grenzwert für ${fz.minMm2} mm² hinterlegt`);
     else if (fz.rating > lim) push(fz.accepted ? 'warnung' : 'fehler', `${fz.id}: ${fz.rating} A > ${lim} A für ${fz.minMm2} mm²${fz.accepted ? ` (${fz.accepted})` : ''}`);
