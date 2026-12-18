@@ -48,7 +48,8 @@
    "harness": [
     "^Kl\\.-30-Verteilerschiene"
    ],
-   "note": "Heck-Ende (Festgelegt User 2026-12-18). Große Klemme: Batterie-Zuleitung; kleine Klemme: 16 mm² über FZL zum ZL180 (Plan User). 20 Abgänge zu den Relais 30 (gebaut). Plätze für FK-Block und FA offen."
+   "note": "Heck-Ende (Festgelegt User 2026-12-18). Große Klemme: Batterie-Zuleitung; kleine Klemme: 16 mm² über FZL zum ZL180 (Plan User). 20 Abgänge zu den Relais 30 (gebaut). Plätze für FK-Block und FA offen.",
+   "anchor": "a_schiene"
   },
   {
    "id": "zl180",
@@ -66,7 +67,8 @@
     "^Freilaufdiode ZL180",
     "^Sicherung FZL"
    ],
-   "note": "Plan User 2026-11-25: hinter der Schiene. Platz 47 mm, ZL180 ca. 45 mm, dazu die Muttern der Durchführungen hinten → nachmessen."
+   "note": "Plan User 2026-11-25: hinter der Schiene. Platz 47 mm, ZL180 ca. 45 mm, dazu die Muttern der Durchführungen hinten → nachmessen.",
+   "anchor": "a_zl180"
   },
   {
    "id": "traeger",
@@ -85,7 +87,8 @@
     "^Steuerstecker",
     "^Freilaufdiode Motor-Relais"
    ],
-   "detail": "carrier"
+   "detail": "carrier",
+   "anchor": "a_traeger"
   },
   {
    "id": "speeduino",
@@ -101,7 +104,8 @@
    "harness": [
     "^Speeduino"
    ],
-   "note": "Plan User 2026-11-25: Richtung Heck (Wanne S)."
+   "note": "Plan User 2026-11-25: Richtung Heck (Wanne S).",
+   "anchor": "a_speeduino"
   },
   {
    "id": "nucleo",
@@ -119,7 +123,9 @@
     "^Nucleo CN10"
    ],
    "link": "nucleo-heck.html",
-   "detail": "nucleo"
+   "detail": "nucleo",
+   "anchor": "a_nucleo",
+   "removable": true
   },
   {
    "id": "uln",
@@ -135,7 +141,9 @@
    "harness": [
     "^Treiberplatine"
    ],
-   "link": "relaistreiber.html"
+   "link": "relaistreiber.html",
+   "anchor": "a_uln",
+   "removable": true
   },
   {
    "id": "klein",
@@ -155,7 +163,9 @@
     "^Freilaufdiode Hilfsrelais",
     "^Sicherung FZ ",
     "^Diode Warnblinker"
-   ]
+   ],
+   "anchor": "a_klein",
+   "removable": true
   },
   {
    "id": "bremsoder",
@@ -170,7 +180,9 @@
    "status": "festgelegt",
    "harness": [
     "^Dioden-ODER Bremslicht"
-   ]
+   ],
+   "anchor": "a_bremsoder",
+   "removable": true
   },
   {
    "id": "masse",
@@ -186,7 +198,9 @@
    "harness": [
     "^Massebolzen",
     "^Masseband"
-   ]
+   ],
+   "anchor": "a_masse",
+   "buildNote": "Massebolzen vor dem Lackieren an die Box schweißen (Plan User 2026-12-18)."
   },
   {
    "id": "wandler",
@@ -201,7 +215,9 @@
    "status": "Vorschlag",
    "harness": [
     "^Kleiner 5-V-Wandler"
-   ]
+   ],
+   "anchor": "a_wandler",
+   "removable": true
   },
   {
    "id": "kl15",
@@ -217,7 +233,8 @@
    "harness": [
     "^Kl\\.-15-Verteiler"
    ],
-   "note": "Kein Platz auf der Lastseite. Liegt vorn → 16 mm² laufen ca. 35 cm durch die Box (Entscheidung E4)."
+   "note": "Kein Platz auf der Lastseite. Liegt vorn → 16 mm² laufen ca. 35 cm durch die Box (Entscheidung E4).",
+   "anchor": "a_kl15"
   },
   {
    "id": "fk",
@@ -233,7 +250,8 @@
    "harness": [
     "^Kleinsicherungen",
     "^Anlasser-Sicherung"
-   ]
+   ],
+   "anchor": "a_fk"
   },
   {
    "id": "anlasser",
@@ -249,7 +267,8 @@
    "harness": [
     "^Anlasser-Relais"
    ],
-   "note": "In der Relaisbox (Festgelegt User 2026-12-14); Hella 20/30 A, Spule an Masse (2026-12-18). Platz = Vorschlag."
+   "note": "In der Relaisbox (Festgelegt User 2026-12-14); Hella 20/30 A, Spule an Masse (2026-12-18). Platz = Vorschlag.",
+   "anchor": "a_anlasser"
   },
   {
    "id": "luefter",
@@ -278,7 +297,8 @@
    "harness": [
     "^X1B Pigtail"
    ],
-   "gland": "M20 (nach Bündel messen)"
+   "gland": "M20 (nach Bündel messen)",
+   "anchor": "a_d_x1b"
   },
   {
    "id": "d_x3",
@@ -294,7 +314,8 @@
    "harness": [
     "^X3 Pigtail"
    ],
-   "gland": "M20"
+   "gland": "M20",
+   "anchor": "a_d_x3"
   },
   {
    "id": "d_bat",
@@ -310,7 +331,8 @@
    "harness": [
     "^Durchfuehrung Batterie"
    ],
-   "gland": "M25 (35 mm²)"
+   "gland": "M25 (35 mm²)",
+   "anchor": "a_d_bat"
   },
   {
    "id": "d_x2",
@@ -326,7 +348,8 @@
    "harness": [
     "^Durchfuehrung X2"
    ],
-   "gland": "M20"
+   "gland": "M20",
+   "anchor": "a_d_x2"
   },
   {
    "id": "d_kl50",
@@ -342,7 +365,8 @@
    "harness": [
     "^Durchfuehrung Kl\\. 50"
    ],
-   "gland": "M16"
+   "gland": "M16",
+   "anchor": "a_d_kl50"
   },
   {
    "id": "d_mot",
@@ -362,7 +386,8 @@
     "^Spaeter",
     "^Ventilbox"
    ],
-   "gland": "M20"
+   "gland": "M20",
+   "anchor": "a_d_mot"
   },
   {
    "id": "d_gnd",
@@ -406,7 +431,8 @@
    "harness": [
     "^X7 Pigtail"
    ],
-   "gland": "M16"
+   "gland": "M16",
+   "anchor": "a_d_x7"
   },
   {
    "id": "d_can",
@@ -422,7 +448,8 @@
    "harness": [
     "^CAN Pigtail"
    ],
-   "gland": "M16"
+   "gland": "M16",
+   "anchor": "a_d_can"
   },
   {
    "id": "d_sig",
@@ -440,7 +467,8 @@
     "^Luefter",
     "^Warnblink"
    ],
-   "gland": "M16 (Ort Warnblinkschalter offen)"
+   "gland": "M16 (Ort Warnblinkschalter offen)",
+   "anchor": "a_d_sig"
   }
  ],
  "mates": [
@@ -983,11 +1011,11 @@
   "fuseDerating": 0.75,
   "fuseDeratingSource": "Littelfuse Fuseology Design Guide 2022: Dauerlast höchstens 75 % des Nennstroms bei 25 °C (UL 248-14). .research-fuse-ratings.md",
   "maxFuseForMm2": {
-   "0.5": 5,
    "1": 10,
+   "16": 80,
+   "0.5": 5,
    "1.5": 10,
-   "2.5": 15,
-   "16": 80
+   "2.5": 15
   },
   "maxFuseSource": "Gerechnet (Claude): Einzelleiter frei in Luft 40 °C (Anixter-Katalog: 0,5 → 14,7 A · 1,0 → 22,3 · 1,5 → 28,1 · 2,5 → 38,8 · 16 → 100 A) × Bündelfaktor 0,5 (8 Leiter, Anixter), abgerundet auf die nächste Normsicherung; 16 mm² einzeln (Faktor 0,8). Keine Herstellertabelle für FLRY-B gebündelt gefunden → Hypothese, konservativ.",
   "groundNet": "^(Massebolzen|Masseband|Treiberplatine COM/GND · 2|Relaisbox-Nucleo J2 ZL180 \\(JST XH 3\\) · [13]|Relaisbox-Nucleo K4/K5 \\(Loetpads 5 V\\) · 2|Relaisbox-Nucleo K10|Kleiner 5-V-Wandler XWST XW1224-5-10W · [24]|Speeduino Versorgung .* · 2|Warnblinkschalter .* · 2|CAN Pigtail .* · 4)",
@@ -1003,7 +1031,11 @@
    "rot wie X2",
    "rot F30"
   ],
-  "colourRule": "Innen (Festgelegt 2026-12-14, Kabelbaum-Übersicht): Last blau-weiß 1,0, Steuerung violett-weiß 0,5; rot nur Dauerplus (rot nur als 1,0 bestellt), schwarz nur Masse. Gebaute Adern behalten ihre Farbe."
+  "colourRule": "Innen (Festgelegt 2026-12-14, Kabelbaum-Übersicht): Last blau-weiß 1,0, Steuerung violett-weiß 0,5; rot nur Dauerplus (rot nur als 1,0 bestellt), schwarz nur Masse. Gebaute Adern behalten ihre Farbe.",
+  "wireAllowanceMm": 100,
+  "wireAllowanceNote": "Zugabe je Aderende für Abisolieren, Bogen und Reserve: Hypothese Claude 2026-12-18, am ersten Strang nachmessen.",
+  "plugPattern": "^((X1B|X3|X7|CAN) Pigtail|Steuerstecker|Relaisbox-Nucleo J\\d)",
+  "railPattern": "^Kl\\.-30-Verteilerschiene"
  },
  "fuses": [
   {
@@ -1458,6 +1490,663 @@
    "level": "festgelegt",
    "title": "Masse an den Superseal-Abzweigen",
    "text": "Plan User 2026-12-18: Masse nicht an jedem Abzweig, sondern an wenigen gruppierten Massepunkten (z. B. Box hinten, Beifahrersitz vorn unten, Fahrersitz vorn unten). Orte offen; schwarzes Kabel zählt der User selbst. Keine Masse-Ader aus der Box zu den Lampen."
+  }
+ ],
+ "nodes": [
+  {
+   "id": "a_speeduino",
+   "x": 160,
+   "y": 63,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_nucleo",
+   "x": 115,
+   "y": 190,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_uln",
+   "x": 168,
+   "y": 215,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_klein",
+   "x": 60,
+   "y": 330,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_bremsoder",
+   "x": 132,
+   "y": 300,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_masse",
+   "x": 170,
+   "y": 330,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_wandler",
+   "x": 50,
+   "y": 340,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_kl15",
+   "x": 180,
+   "y": 367,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_fk",
+   "x": 180,
+   "y": 427,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_anlasser",
+   "x": 50,
+   "y": 410,
+   "kind": "bauteil"
+  },
+  {
+   "id": "a_d_sig",
+   "x": 31,
+   "y": -2,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "a_d_x7",
+   "x": 147,
+   "y": -2,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "a_d_can",
+   "x": 174,
+   "y": -2,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "c_sig",
+   "x": 31,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_x7",
+   "x": 147,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_can",
+   "x": 174,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_top",
+   "x": 187,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_sp",
+   "x": 187,
+   "y": 63,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_100",
+   "x": 187,
+   "y": 100,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_nu",
+   "x": 168,
+   "y": 190,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_190",
+   "x": 187,
+   "y": 190,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_250",
+   "x": 187,
+   "y": 250,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_klein",
+   "x": 60,
+   "y": 335,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_wandler",
+   "x": 50,
+   "y": 335,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_brems",
+   "x": 132,
+   "y": 335,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_masse",
+   "x": 170,
+   "y": 335,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_335",
+   "x": 187,
+   "y": 335,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_367",
+   "x": 187,
+   "y": 367,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_anl",
+   "x": 50,
+   "y": 403,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_403",
+   "x": 187,
+   "y": 403,
+   "kind": "abzweig"
+  },
+  {
+   "id": "c_427",
+   "x": 187,
+   "y": 427,
+   "kind": "abzweig"
+  },
+  {
+   "id": "l_100",
+   "x": 245,
+   "y": 100,
+   "kind": "abzweig"
+  },
+  {
+   "id": "l_250",
+   "x": 245,
+   "y": 250,
+   "kind": "abzweig"
+  },
+  {
+   "id": "l_403",
+   "x": 245,
+   "y": 403,
+   "kind": "abzweig"
+  },
+  {
+   "id": "l_top",
+   "x": 245,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "l_56",
+   "x": 245,
+   "y": 56,
+   "kind": "abzweig"
+  },
+  {
+   "id": "l_193",
+   "x": 245,
+   "y": 193,
+   "kind": "abzweig"
+  },
+  {
+   "id": "a_zl180",
+   "x": 335,
+   "y": 52,
+   "kind": "bauteil"
+  },
+  {
+   "id": "m_56",
+   "x": 335,
+   "y": 56,
+   "kind": "abzweig"
+  },
+  {
+   "id": "r_56",
+   "x": 419,
+   "y": 56,
+   "kind": "abzweig"
+  },
+  {
+   "id": "a_schiene",
+   "x": 375,
+   "y": 125,
+   "kind": "bauteil"
+  },
+  {
+   "id": "r_125",
+   "x": 419,
+   "y": 125,
+   "kind": "abzweig"
+  },
+  {
+   "id": "r_193",
+   "x": 419,
+   "y": 193,
+   "kind": "abzweig"
+  },
+  {
+   "id": "m_193",
+   "x": 335,
+   "y": 193,
+   "kind": "abzweig"
+  },
+  {
+   "id": "a_traeger",
+   "x": 335,
+   "y": 195,
+   "kind": "bauteil"
+  },
+  {
+   "id": "t_mot",
+   "x": 252,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "t_kl50",
+   "x": 278,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "t_x2",
+   "x": 311,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "t_bat",
+   "x": 344,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "t_x3",
+   "x": 377,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "t_x1b",
+   "x": 410,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "t_r",
+   "x": 419,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "a_d_mot",
+   "x": 252,
+   "y": -28,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "a_d_kl50",
+   "x": 278,
+   "y": -2,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "a_d_x2",
+   "x": 311,
+   "y": -2,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "a_d_bat",
+   "x": 344,
+   "y": -2,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "a_d_x3",
+   "x": 377,
+   "y": -2,
+   "kind": "durchfuehrung"
+  },
+  {
+   "id": "a_d_x1b",
+   "x": 410,
+   "y": -2,
+   "kind": "durchfuehrung"
+  }
+ ],
+ "segments": [
+  {
+   "id": "S1",
+   "a": "a_d_sig",
+   "b": "c_sig"
+  },
+  {
+   "id": "S2",
+   "a": "a_d_x7",
+   "b": "c_x7"
+  },
+  {
+   "id": "S3",
+   "a": "a_d_can",
+   "b": "c_can"
+  },
+  {
+   "id": "S4",
+   "a": "c_sig",
+   "b": "c_x7"
+  },
+  {
+   "id": "S5",
+   "a": "c_x7",
+   "b": "c_can"
+  },
+  {
+   "id": "S6",
+   "a": "c_can",
+   "b": "c_top"
+  },
+  {
+   "id": "S7",
+   "a": "c_top",
+   "b": "c_sp"
+  },
+  {
+   "id": "S8",
+   "a": "a_speeduino",
+   "b": "c_sp"
+  },
+  {
+   "id": "S9",
+   "a": "c_sp",
+   "b": "c_100"
+  },
+  {
+   "id": "S10",
+   "a": "c_100",
+   "b": "c_190"
+  },
+  {
+   "id": "S11",
+   "a": "a_nucleo",
+   "b": "c_nu"
+  },
+  {
+   "id": "S12",
+   "a": "c_nu",
+   "b": "a_uln"
+  },
+  {
+   "id": "S13",
+   "a": "c_nu",
+   "b": "c_190"
+  },
+  {
+   "id": "S14",
+   "a": "c_190",
+   "b": "c_250"
+  },
+  {
+   "id": "S15",
+   "a": "c_250",
+   "b": "c_335"
+  },
+  {
+   "id": "S16",
+   "a": "a_klein",
+   "b": "c_klein"
+  },
+  {
+   "id": "S17",
+   "a": "a_wandler",
+   "b": "c_wandler"
+  },
+  {
+   "id": "S18",
+   "a": "c_wandler",
+   "b": "c_klein"
+  },
+  {
+   "id": "S19",
+   "a": "c_klein",
+   "b": "c_brems"
+  },
+  {
+   "id": "S20",
+   "a": "a_bremsoder",
+   "b": "c_brems"
+  },
+  {
+   "id": "S21",
+   "a": "c_brems",
+   "b": "c_masse"
+  },
+  {
+   "id": "S22",
+   "a": "a_masse",
+   "b": "c_masse"
+  },
+  {
+   "id": "S23",
+   "a": "c_masse",
+   "b": "c_335"
+  },
+  {
+   "id": "S24",
+   "a": "c_335",
+   "b": "c_367"
+  },
+  {
+   "id": "S25",
+   "a": "a_kl15",
+   "b": "c_367"
+  },
+  {
+   "id": "S26",
+   "a": "c_367",
+   "b": "c_403"
+  },
+  {
+   "id": "S27",
+   "a": "a_anlasser",
+   "b": "c_anl"
+  },
+  {
+   "id": "S28",
+   "a": "c_anl",
+   "b": "c_403"
+  },
+  {
+   "id": "S29",
+   "a": "c_403",
+   "b": "c_427"
+  },
+  {
+   "id": "S30",
+   "a": "a_fk",
+   "b": "c_427"
+  },
+  {
+   "id": "S31",
+   "a": "c_100",
+   "b": "l_100"
+  },
+  {
+   "id": "S32",
+   "a": "c_250",
+   "b": "l_250"
+  },
+  {
+   "id": "S33",
+   "a": "c_403",
+   "b": "l_403"
+  },
+  {
+   "id": "S34",
+   "a": "l_top",
+   "b": "l_56"
+  },
+  {
+   "id": "S35",
+   "a": "l_56",
+   "b": "l_100"
+  },
+  {
+   "id": "S36",
+   "a": "l_100",
+   "b": "l_193"
+  },
+  {
+   "id": "S37",
+   "a": "l_193",
+   "b": "l_250"
+  },
+  {
+   "id": "S38",
+   "a": "l_250",
+   "b": "l_403"
+  },
+  {
+   "id": "S39",
+   "a": "l_56",
+   "b": "m_56"
+  },
+  {
+   "id": "S40",
+   "a": "a_zl180",
+   "b": "m_56"
+  },
+  {
+   "id": "S41",
+   "a": "m_56",
+   "b": "r_56"
+  },
+  {
+   "id": "S42",
+   "a": "r_56",
+   "b": "r_125"
+  },
+  {
+   "id": "S43",
+   "a": "a_schiene",
+   "b": "r_125"
+  },
+  {
+   "id": "S44",
+   "a": "r_125",
+   "b": "r_193"
+  },
+  {
+   "id": "S45",
+   "a": "l_193",
+   "b": "m_193"
+  },
+  {
+   "id": "S46",
+   "a": "m_193",
+   "b": "r_193"
+  },
+  {
+   "id": "S47",
+   "a": "a_traeger",
+   "b": "m_193"
+  },
+  {
+   "id": "S48",
+   "a": "l_top",
+   "b": "t_mot"
+  },
+  {
+   "id": "S49",
+   "a": "t_mot",
+   "b": "t_kl50"
+  },
+  {
+   "id": "S50",
+   "a": "t_kl50",
+   "b": "t_x2"
+  },
+  {
+   "id": "S51",
+   "a": "t_x2",
+   "b": "t_bat"
+  },
+  {
+   "id": "S52",
+   "a": "t_bat",
+   "b": "t_x3"
+  },
+  {
+   "id": "S53",
+   "a": "t_x3",
+   "b": "t_x1b"
+  },
+  {
+   "id": "S54",
+   "a": "t_x1b",
+   "b": "t_r"
+  },
+  {
+   "id": "S55",
+   "a": "t_r",
+   "b": "r_56"
+  },
+  {
+   "id": "S56",
+   "a": "a_d_mot",
+   "b": "t_mot"
+  },
+  {
+   "id": "S57",
+   "a": "a_d_kl50",
+   "b": "t_kl50"
+  },
+  {
+   "id": "S58",
+   "a": "a_d_x2",
+   "b": "t_x2"
+  },
+  {
+   "id": "S59",
+   "a": "a_d_bat",
+   "b": "t_bat"
+  },
+  {
+   "id": "S60",
+   "a": "a_d_x3",
+   "b": "t_x3"
+  },
+  {
+   "id": "S61",
+   "a": "a_d_x1b",
+   "b": "t_x1b"
   }
  ]
 }
