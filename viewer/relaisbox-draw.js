@@ -9,6 +9,8 @@ export const ST_CSS = { gebaut: '#4caf50', festgelegt: '#2f8fe0', 'Plan User': '
 const LANE = 0.7;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const r2 = (x) => Math.round(x * 100) / 100;
+const fit = (t, w, fs) => { const n = Math.max(3, Math.floor(w / (fs * 0.55))); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+const HALO = (w) => ` paint-order="stroke" stroke="#15181b" stroke-width="${r2(w)}" stroke-linejoin="round"`;
 
 // Flow the parts of one layout component into its rect (rows left to right); shrink the pin pitch until it fits.
 export function placePlugs(rect, comps, { w = 14, gap = 3, maxPitch = 2.2, minPitch = 0.6 } = {}) {
@@ -48,7 +50,7 @@ export function createDrawing(svg, { side, model, routing, onSelect, onView }) {
   let view = { ...base }, level = 0, sel = null, hiSegs = new Set();
   const nodes = routing.graph.nodes;
 
-  const place = new Map(), pinXY = new Map();
+  const place = new Map(), pinXY = new Map(), pinDir = new Map();
   for (const lay of side.components) {
     const comps = [...model.comps.values()].filter((c) => layoutOf(side, c) === lay);
     const pl = comps.length ? placePlugs(lay.rect, comps) : null;
@@ -57,7 +59,7 @@ export function createDrawing(svg, { side, model, routing, onSelect, onView }) {
     for (const [c, b] of pl) {
       const right = a ? a.x >= b.x + b.w / 2 : true;
       place.set(c, { ...b, lay, right });
-      for (const p of c.pins) pinXY.set(p.key, [right ? b.x + b.w : b.x, b.y + b.head + (p.idx - 0.5) * b.pitch]);
+      for (const p of c.pins) { pinXY.set(p.key, [right ? b.x + b.w : b.x, b.y + b.head + (p.idx - 0.5) * b.pitch]); pinDir.set(p.key, right ? 1 : -1); }
     }
   }
   const lane = new Map([...routing.bundles].map(([id, ws]) => [id, new Map(ws.map((w, i) => [w.id, i]))]));
@@ -93,7 +95,7 @@ export function createDrawing(svg, { side, model, routing, onSelect, onView }) {
       s += `<g data-kind="comp" data-id="${esc(c.id)}" class="hit"><title>${esc(c.name)}</title>`;
       s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="2" fill="${col}${level === 1 ? '33' : '14'}" stroke="${on ? '#fff' : col}" stroke-width="${on ? 1.6 : 0.8}"/>`;
       if (level === 1) s += wrapText(c.name, x0, y0, x1 - x0, c.side === 'aus' ? 6 : 8);
-      else s += `<text x="${x0 + 1}" y="${y0 - 1}" fill="${col}" font-size="${level === 2 ? 3.2 : 1.8}">${esc(c.name)}</text>`;
+      else { const fs = level === 2 ? 3.2 : 1.8; s += `<text x="${x0 + 1}" y="${y0 - 1}" fill="${col}" font-size="${fs}"${HALO(fs * 0.35)}>${esc(fit(c.name, x1 - x0, fs))}</text>`; }
       s += '</g>';
     }
     return s;
@@ -118,8 +120,9 @@ export function createDrawing(svg, { side, model, routing, onSelect, onView }) {
       const [p, q] = pts.slice(1).map((pt, i) => [pts[i], pt]).sort((a, b) => pieceLen(b) - pieceLen(a))[0];
       const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, vert = Math.abs(q[1] - p[1]) > Math.abs(q[0] - p[0]);
       const fs = level === 1 ? 5 : level === 2 ? 3 : 1.6;
-      const txt = level === 1 ? `${id} · ${n}` : `${id} · ${n} Adern · ${mm2Summary(ws)} mm²`;
-      s += `<text x="${mx}" y="${r2(my - width / 2 - 0.8)}" fill="#dde" font-size="${fs}" text-anchor="middle"${vert ? ` transform="rotate(-90 ${mx} ${my})"` : ''}>${esc(txt)}</text>`;
+      const long = `${id} · ${n} Adern · ${mm2Summary(ws)} mm²`;
+      const txt = level === 1 || long.length * fs * 0.55 > pieceLen([p, q]) ? `${id} · ${n}` : long;
+      s += `<text x="${mx}" y="${r2(my - width / 2 - 0.8)}" fill="#dde" font-size="${fs}" text-anchor="middle"${HALO(fs * 0.3)}${vert ? ` transform="rotate(-90 ${mx} ${my})"` : ''}>${esc(txt)}</text>`;
     }
     for (const [id, nd] of nodes) {
       if (nd.kind === 'abzweig' && routing.graph.adj.get(id).length >= 3) s += `<circle cx="${nd.x}" cy="${nd.y}" r="${level === 3 ? 0.6 : 1.4}" fill="#8a9bb0"/>`;
@@ -135,7 +138,8 @@ export function createDrawing(svg, { side, model, routing, onSelect, onView }) {
       s += `<g data-kind="plug" data-id="${esc(key)}" class="hit"><title>${esc(c.label)}</title>`;
       s += `<rect x="${r2(b.x)}" y="${r2(b.y)}" width="${r2(b.w)}" height="${r2(b.h)}" rx=".5" fill="${plug ? '#2b2b45' : '#222'}" stroke="${on ? '#fff' : plug ? '#aab' : '#555'}" stroke-width="${on ? 0.5 : 0.25}"/>`;
       const mark = g ? ` ${g === 'Stift' ? '▶' : g === 'Buchse' ? '◀' : '?'}` : '';
-      s += `<text x="${r2(b.x + 0.4)}" y="${r2(b.y + b.head * 0.75)}" fill="#ddd" font-size="${r2(b.head * 0.55)}">${esc(c.label.replace(/\s*\(.*$/, '').slice(0, 26))}${mark}</text></g>`;
+      const name = c.label.replace(/\s*\(.*$/, ''), lfs = Math.min(b.head * 0.55, (b.w - 0.8) / ((name.length + mark.length) * 0.55));
+      s += `<text x="${r2(b.x + 0.4)}" y="${r2(b.y + b.head * 0.75)}" fill="#ddd" font-size="${r2(lfs)}">${esc(name)}${mark}</text></g>`;
       for (const p of c.pins) {
         const [x, y] = pinXY.get(p.key), pon = sel?.kind === 'pin' && sel.id === p.key;
         s += `<circle data-kind="pin" data-id="${esc(p.key)}" class="hit" cx="${r2(x)}" cy="${r2(y)}" r="${r2(b.pitch * (pon ? 0.45 : 0.28))}" fill="${pon ? '#fc6' : '#9cf'}"><title>${esc(`${p.idx} ${p.signal}`)}</title></circle>`;
@@ -149,14 +153,15 @@ export function createDrawing(svg, { side, model, routing, onSelect, onView }) {
   function wirePath(w) {
     const a = pinXY.get(w.a), b = pinXY.get(w.b), r = routing.routes.get(w.id);
     if (!a || !b) return null;
-    if (!r || r.intern) return [a, b];
-    const pts = [a];
+    const lead = (k, [x, y]) => [x + pinDir.get(k) * 1.5, y];
+    if (!r || r.intern) return [a, lead(w.a, a), lead(w.b, b), b];
+    const pts = [a, lead(w.a, a)];
     r.segs.forEach((id, i) => {
       const seg = routing.graph.segs.get(id);
       const lp = lanePoints(segPoints(seg, nodes), lane.get(id).get(w.id), routing.bundles.get(id).length);
       pts.push(...(seg.a === r.nodes[i] ? lp : lp.reverse()));
     });
-    pts.push(b);
+    pts.push(lead(w.b, b), b);
     return pts;
   }
 
@@ -175,8 +180,8 @@ export function createDrawing(svg, { side, model, routing, onSelect, onView }) {
 
   function render() {
     let s = frame() + bundles() + components();
-    if (level >= 2) s += plugs();
     if (level === 3) s += wires();
+    if (level >= 2) s += plugs();
     svg.innerHTML = s;
   }
 
