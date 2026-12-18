@@ -442,7 +442,7 @@
     },
     {
       "id": "PuwxVH",
-      "label": "Abzweig Mitte: Zusatz-Fernscheinwerfer",
+      "label": "Abzweig Mitte: Zusatz-Fernscheinwerfer, Superseal 2-pol male am Strang",
       "schematicPosition": {
         "x": 450,
         "y": -300
@@ -450,13 +450,13 @@
       "cavities": [
         {
           "id": "wSu4iZ",
-          "signal": "Zusatz-Fernlicht +"
+          "signal": "Zusatz-Fernlicht + (Pin offen)"
         }
       ]
     },
     {
       "id": "aVych1",
-      "label": "Abzweig Mitte: Offroad Mitte",
+      "label": "Abzweig Mitte: Offroad Mitte, Superseal 2-pol male am Strang",
       "schematicPosition": {
         "x": 450,
         "y": -360
@@ -464,7 +464,12 @@
       "cavities": [
         {
           "id": "Kd27TE",
-          "signal": "Offroad Mitte +"
+          "signal": "1 Offroad Mitte + (Versorgung)"
+        },
+        {
+          "id": "Kd27GN",
+          "signal": "2 GND (Herkunft offen)",
+          "notConnected": true
         }
       ]
     }
@@ -577,7 +582,7 @@
     {
       "id": "U9R9Ab",
       "color": "White",
-      "identLabel": "X1B/9, 1,5 mm2, im Buendel Box -> Front, tritt in der Mitte aus (Laenge bis Abzweig offen)",
+      "identLabel": "X1B/9, 1,5 mm2, ca. 0,4 m ab Box bis Superseal (gemessen User 2026-12-18)",
       "source": {
         "id": "lNRjeE",
         "handle": "wH0Sfw"
@@ -590,7 +595,7 @@
     {
       "id": "65qUCn",
       "color": "Green",
-      "identLabel": "X1B/10, 1,0 mm2, im Buendel Box -> Front, tritt in der Mitte aus (Laenge bis Abzweig offen)",
+      "identLabel": "X1B/10, 1,0 mm2, ca. 1,0 m ab Box bis Superseal (gemessen User 2026-12-18)",
       "source": {
         "id": "lNRjeE",
         "handle": "giNAUM"
