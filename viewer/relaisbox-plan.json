@@ -1106,8 +1106,8 @@
    "load": 8.3,
    "loadSrc": "B gemessen 2026-10-25",
    "minMm2": 1.5,
-   "rating": 15,
-   "accepted": "Festgelegt User 2026-12-18: 15 A auf 1,5 mm² (Ader nur 0,4 m im Bündel, Lampe dauerhaft 8,3 A); fliegt sie nicht, bleibt es so, sonst Test mit 10 A. Später LED."
+   "rating": 10,
+   "note": "Festgelegt User 2026-12-18: erst 10 A testen; fliegt sie, 15 A auf 1,5 mm² (Ader nur 0,4 m im Bündel). Später LED."
   },
   {
    "id": "F14",
@@ -1310,7 +1310,7 @@
    "id": "E2",
    "level": "festgelegt",
    "title": "Zusatz-Fernlicht (Relais 13) 8,3 A auf 1,5 mm²",
-   "text": "Festgelegt (User 2026-12-18): 15 A auf 1,5 mm². Lampe zieht dauerhaft 8,3 A, Ader nur ca. 0,4 m im Bündel. Rechnung gebündelt 14 A (Hypothese) wird bewusst um 1 A überschritten. Halogen nur für den Grundaufbau, später LED."
+   "text": "Festgelegt (User 2026-12-18): erst mit 10 A testen; fliegt die Sicherung, kommt 15 A rein (1,5 mm², Ader nur ca. 0,4 m im Bündel, Rechnung gebündelt 14 A = Hypothese). Halogen nur für den Grundaufbau, später LED."
   },
   {
    "id": "E3",
