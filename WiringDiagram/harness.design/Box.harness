@@ -388,7 +388,7 @@
     },
     {
       "id": "71uCPL",
-      "label": "Warnblinkschalter an der Relaisbox (2-polig, Vorschlag)",
+      "label": "Warnblinkschalter an der Relaisbox (Ein/Aus gegen Masse, festgelegt 2026-12-18)",
       "schematicPosition": {
         "x": 5400,
         "y": 1300
@@ -396,19 +396,11 @@
       "cavities": [
         {
           "id": "VROzLp",
-          "signal": "1 Kontakt A -> J6/4 (Eingang)"
+          "signal": "1 Schaltkontakt -> J6/4 + Diode zum Parkmodus-Relais 85"
         },
         {
           "id": "F0CVYy",
-          "signal": "2 Kontakt A Masse"
-        },
-        {
-          "id": "4eZxH8",
-          "signal": "3 Kontakt B ein: Kl. 30 ueber FK6"
-        },
-        {
-          "id": "CvgwZr",
-          "signal": "4 Kontakt B aus: Weckpfad -> Dioden-ODER 5 V"
+          "signal": "2 Masse"
         }
       ]
     },
@@ -422,7 +414,7 @@
       "cavities": [
         {
           "id": "YV9nub",
-          "signal": "1 In +12 V (Dioden-ODER: Zuend-Plus / Parkmodus / Warnblinker)"
+          "signal": "1 In +12 V (Dioden-ODER: Zuend-Plus / Parkmodus)"
         },
         {
           "id": "uDbh4I",
@@ -1677,10 +1669,6 @@
         {
           "id": "jDiZpd",
           "signal": "6 FK5 aus: Parkmodus-Kontakt"
-        },
-        {
-          "id": "1Djw64",
-          "signal": "7 FK6 aus: Warnblinkschalter Weckpfad"
         }
       ]
     },
@@ -1896,7 +1884,7 @@
     },
     {
       "id": "qwnsiL",
-      "label": "Dioden-ODER 5-V-Wandler (3 x 1N5819, Vorschlag)",
+      "label": "Dioden-ODER 5-V-Wandler (2 x 1N5819, Vorschlag)",
       "schematicPosition": {
         "x": 1800,
         "y": 2200
@@ -1911,12 +1899,8 @@
           "signal": "2 Anode B: Parkmodus-Relais 87"
         },
         {
-          "id": "NupaBT",
-          "signal": "3 Anode C: Warnblinkschalter Kontakt B"
-        },
-        {
           "id": "NCNEBo",
-          "signal": "4 Kathode gemeinsam -> Wandler In +"
+          "signal": "3 Kathode gemeinsam -> Wandler In +"
         }
       ]
     },
@@ -2409,6 +2393,24 @@
         {
           "id": "wnu52g",
           "signal": "2 12 V EPB (F15f)"
+        }
+      ]
+    },
+    {
+      "id": "ckYcfn",
+      "label": "Diode Warnblinker -> Parkmodus-Relais 85 (1N4007, festgelegt 2026-12-18)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": 1600
+      },
+      "cavities": [
+        {
+          "id": "nipHOd",
+          "signal": "1 Anode -> Parkmodus-Relais 85"
+        },
+        {
+          "id": "dwN6Fx",
+          "signal": "2 Kathode (Ring) -> Warnblinkschalter"
         }
       ]
     }
@@ -4356,33 +4358,6 @@
       "stripeColor": "White"
     },
     {
-      "id": "ja4As0",
-      "color": "Red",
-      "source": {
-        "id": "CymZUW",
-        "handle": "1Djw64"
-      },
-      "target": {
-        "id": "71uCPL",
-        "handle": "4eZxH8"
-      },
-      "identLabel": "[Vorschlag] 1,0 mm2 FK6 -> Warnblinkschalter Kontakt B (weckt den Nucleo ohne Zuendung)"
-    },
-    {
-      "id": "zznjB2",
-      "color": "Violet",
-      "source": {
-        "id": "71uCPL",
-        "handle": "CvgwZr"
-      },
-      "target": {
-        "id": "qwnsiL",
-        "handle": "NupaBT"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Warnblinkschalter Kontakt B -> Dioden-ODER C",
-      "stripeColor": "White"
-    },
-    {
       "id": "tVVW_x",
       "color": "Violet",
       "source": {
@@ -4393,7 +4368,7 @@
         "id": "71uCPL",
         "handle": "VROzLp"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 J6/4 -> Warnblinkschalter Kontakt A",
+      "identLabel": "[festgelegt] 0,5 mm2 J6/4 -> Warnblinkschalter Kontakt A (Diode D5 auf der Platine sperrt 12 V)",
       "stripeColor": "White"
     },
     {
@@ -4407,7 +4382,7 @@
         "id": "RiqJ2x",
         "handle": "xGE5QQ"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Warnblinkschalter Kontakt A -> Massebolzen"
+      "identLabel": "[festgelegt] 0,5 mm2 Warnblinkschalter Masse -> Massebolzen"
     },
     {
       "id": "v0mTd-",
@@ -5397,6 +5372,34 @@
         "handle": "wRKlpG"
       },
       "identLabel": "[Vorschlag] 0,5 mm2 K10 (Nucleo-GND = ueber J2/3 am Massebolzen = Box-Masse) -> Tankgeber Masse; Geber-Gehaeuse an Rahmenmasse?: offen"
+    },
+    {
+      "id": "24xGXd",
+      "color": "Violet",
+      "stripeColor": "White",
+      "source": {
+        "id": "b2MTnM",
+        "handle": "ZW0pWF"
+      },
+      "target": {
+        "id": "ckYcfn",
+        "handle": "nipHOd"
+      },
+      "identLabel": "[festgelegt] 0,5 mm2 Parkmodus-Relais 85 -> Diode Anode (Warnblinker weckt ueber das Parkmodus-Relais)"
+    },
+    {
+      "id": "wWlRC5",
+      "color": "Violet",
+      "stripeColor": "White",
+      "source": {
+        "id": "ckYcfn",
+        "handle": "dwN6Fx"
+      },
+      "target": {
+        "id": "71uCPL",
+        "handle": "VROzLp"
+      },
+      "identLabel": "[festgelegt] 0,5 mm2 Diode Kathode -> Warnblinkschalter Schaltkontakt"
     }
   ]
 }

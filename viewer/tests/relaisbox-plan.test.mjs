@@ -148,12 +148,18 @@ test('diodes conduct one way: brake lamp traces back to relay 11 only through th
   assert.ok(fwd.includes(lamp), 'emergency line reaches the brake lamp forward');
 });
 
-test('5-V converter: ignition plus, Parkmodus and hazard switch meet only behind diodes', () => {
+test('5-V converter: ignition plus and Parkmodus meet only behind diodes; hazard switch pulls the Parkmodus coil through a diode', () => {
   const { netOf } = nets(model);
   const o = box('Dioden-ODER 5-V').pins.map((p) => netOf.get(p.key));
-  assert.equal(new Set(o).size, 4);
-  assert.equal(o[3], netOf.get(box('Kleiner 5-V-Wandler').pins[0].key));
-  assert.equal(o[2], netOf.get(box('Warnblinkschalter').pins[3].key));
+  assert.equal(new Set(o).size, 3);
+  assert.equal(o[2], netOf.get(box('Kleiner 5-V-Wandler').pins[0].key));
+  const sw = box('Warnblinkschalter').pins, d = box('Diode Warnblinker').pins, pm = box('Parkmodus-Relais').pins;
+  assert.equal(netOf.get(sw[0].key), netOf.get(box('Relaisbox-Nucleo J6').pins[3].key), 'switch -> J6/4');
+  assert.equal(netOf.get(sw[0].key), netOf.get(d[1].key), 'switch -> diode cathode');
+  assert.equal(netOf.get(pm[3].key), netOf.get(d[0].key), 'diode anode -> Parkmodus 85');
+  assert.notEqual(netOf.get(pm[3].key), netOf.get(sw[0].key), 'ULN must not pull J6/4 low');
+  const back = trace(model, sw[0].key, { maxNets: 3 })[0];
+  assert.ok(back.blocked.some((b) => b.link.text.includes('Warnblinker')), 'diode blocks switch -> coil direction for ULN');
 });
 
 test('only ground is black, only permanent plus is red (except E11 Kl.-15 16 mm2)', () => {

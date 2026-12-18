@@ -153,7 +153,8 @@
     "^Parkmodus",
     "^Dioden-ODER 5-V",
     "^Freilaufdiode Hilfsrelais",
-    "^Sicherung FZ "
+    "^Sicherung FZ ",
+    "^Diode Warnblinker"
    ]
   },
   {
@@ -220,7 +221,7 @@
   },
   {
    "id": "fk",
-   "name": "Kleinsicherungen Kl. 30 (FK1–FK6) + FA",
+   "name": "Kleinsicherungen Kl. 30 (FK1–FK5) + FA",
    "rect": [
     90,
     405,
@@ -758,11 +759,6 @@
      1,
      6,
      "FK5 Parkmodus"
-    ],
-    [
-     1,
-     7,
-     "FK6 Warnblink-Weckpfad"
     ]
    ]
   },
@@ -808,9 +804,9 @@
    "kind": "schalter",
    "pairs": [
     [
-     3,
-     4,
-     "Warnblinkschalter Kontakt B (Weckpfad)"
+     1,
+     2,
+     "Warnblinkschalter (schaltet gegen Masse)"
     ]
    ]
   },
@@ -908,18 +904,13 @@
    "pairs": [
     [
      1,
-     4,
+     3,
      "Diode A Zünd-Plus"
     ],
     [
      2,
-     4,
-     "Diode B Parkmodus"
-    ],
-    [
      3,
-     4,
-     "Diode C Warnblinker"
+     "Diode B Parkmodus"
     ]
    ],
    "dir": 1
@@ -973,6 +964,19 @@
      "b": "Treiberplatine ULN2003 Ausgaenge (Pin 16..10)"
     }
    ]
+  },
+  {
+   "file": "Box",
+   "match": "^Diode Warnblinker",
+   "kind": "diode",
+   "pairs": [
+    [
+     1,
+     2,
+     "Diode Parkmodus 85 → Warnblinkschalter (Warnblinker zieht das Parkmodus-Relais)"
+    ]
+   ],
+   "dir": 1
   }
  ],
  "rules": {
@@ -994,7 +998,7 @@
   "groundOtherColour": [
    "weisses Kabel ULN GND"
   ],
-  "plusNet": "^(Kl\\.-30-Verteilerschiene|Kleinsicherungen Kl\\. 30 .* · [1-7]|Anlasser-Sicherung FA .* · [12]|Sicherung FZL .* · [12]|Durchfuehrung Batterie|Hilfsrelais Zuendschalter .* · (1|3)|Parkmodus-Relais .* · (1|3)|Warnblinkschalter .* · 3)",
+  "plusNet": "^(Kl\\.-30-Verteilerschiene|Kleinsicherungen Kl\\. 30 .* · [1-7]|Anlasser-Sicherung FA .* · [12]|Sicherung FZL .* · [12]|Durchfuehrung Batterie|Hilfsrelais Zuendschalter .* · (1|3)|Parkmodus-Relais .* · (1|3))",
   "redAllowed": [
    "rot wie X2",
    "rot F30"
@@ -1260,14 +1264,6 @@
    "rating": 3
   },
   {
-   "id": "FK6",
-   "what": "Warnblinkschalter Kontakt B → Dioden-ODER (Weckpfad)",
-   "load": 1,
-   "loadSrc": "S: Wandler 10 W",
-   "minMm2": 0.5,
-   "rating": 3
-  },
-  {
    "id": "FZ",
    "what": "Zünd-Plus vorn X7/2 (Lenkrad + 2 × MCP2003)",
    "load": 0.3,
@@ -1335,13 +1331,13 @@
    "id": "E6",
    "level": "fehler",
    "title": "Dünne Leitungen direkt an der Schiene ohne Sicherung",
-   "text": "Batteriemessung, Hilfsrelais, Parkmodus, Warnblink-Weckpfad, Spulen-Plus und Kl. 30 vorn hingen sonst nur an der Hauptsicherung. Deshalb FK1–FK6 (Vorschlag), dazu FZ für Zünd-Plus vorn."
+   "text": "Batteriemessung, Hilfsrelais, Parkmodus, Spulen-Plus und Kl. 30 vorn hingen sonst nur an der Hauptsicherung. Deshalb FK1–FK5 (Vorschlag), dazu FZ für Zünd-Plus vorn."
   },
   {
    "id": "E7",
    "level": "warnung",
    "title": "Parkmodus darf die ZL180-Spule nicht speisen",
-   "text": "Zünd-Plus, Parkmodus und Warnblinkschalter gehen über ein Dioden-ODER (3 × 1N5819) nur auf den 5-V-Wandler; die ZL180-Spule hängt allein am Hilfsrelais (Bordnetz-Konzept)."
+   "text": "Zünd-Plus und Parkmodus gehen über ein Dioden-ODER (2 × 1N5819) nur auf den 5-V-Wandler; die ZL180-Spule hängt allein am Hilfsrelais (Bordnetz-Konzept). Der Warnblinker weckt über das Parkmodus-Relais (E15)."
   },
   {
    "id": "E8",
@@ -1387,9 +1383,9 @@
   },
   {
    "id": "E15",
-   "level": "entscheiden",
-   "title": "Warnblinker ohne Zündung braucht einen Weckpfad",
-   "text": "Ohne Zündung ist der Nucleo aus und kann J6/4 nicht lesen. Vorschlag: zweipoliger Schalter, Kontakt B legt über FK6 und Diode C 12 V auf den 5-V-Wandler (Review B). Festgelegt ist nur „Schalter an der Relaisbox“."
+   "level": "festgelegt",
+   "title": "Warnblinker ohne Zündung weckt über das Parkmodus-Relais",
+   "text": "Festgelegt (User 2026-12-18): normaler Ein/Aus-Schalter gegen Masse. Schaltkontakt → J6/4 (Diode D5 auf der Platine) und über eine 1N4007 (Ring zum Schalter) an Parkmodus-Relais 85. Schalter ein → Relais zieht → kleine 5 V → Nucleo startet und blinkt. Am Prüfstand testen: Relais zieht mit ca. 11,3 V, J6/4 schaltet sauber (Hypothese)."
   },
   {
    "id": "E16",
