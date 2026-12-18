@@ -1906,7 +1906,7 @@
     },
     {
       "id": "97TM8O",
-      "label": "Anlasser-Relais (Sonderrelais in der Relaisbox)",
+      "label": "Anlasser-Relais (Hella 20/30 A wie VW J226, in der Relaisbox)",
       "schematicPosition": {
         "x": 3600,
         "y": 3600
@@ -1914,7 +1914,7 @@
       "cavities": [
         {
           "id": "cizzLB",
-          "signal": "30 Kl. 30 ueber FA"
+          "signal": "30 Kl. 30 ueber FA (Wert nach Messung)"
         },
         {
           "id": "LaQ3f9",
@@ -1926,7 +1926,7 @@
         },
         {
           "id": "8ktKWx",
-          "signal": "85 Spule - -> ULN C OUT7 (Freigabe BEREIT)"
+          "signal": "85 Spule - -> Massebolzen (Freigabe ueber Kl. 15: Startknopf an V10 hinter ZL180)"
         }
       ]
     },
@@ -2046,7 +2046,7 @@
         },
         {
           "id": "G5ESm9",
-          "signal": "10 Reserve"
+          "signal": "10 Anlasser-Relais 85"
         }
       ]
     },
@@ -4706,7 +4706,7 @@
         "id": "JthYuS",
         "handle": "aLw1u_"
       },
-      "identLabel": "[festgelegt] 2,5 mm2 blau (Bestand) Kl. 50 -> Anlasser (Querschnitt nach Einrueckstrom: Hypothese)"
+      "identLabel": "[festgelegt] 2,5 mm2 blau (Bestand) Kl. 50 -> Anlasser (wie VW AUE Stromlaufplan 8/2: 2,5 mm2)"
     },
     {
       "id": "SSfv91",
@@ -4720,20 +4720,6 @@
         "handle": "aVjZxx"
       },
       "identLabel": "[festgelegt] 0,5 mm2 X7/6 Start -> Anlasser-Relais 86",
-      "stripeColor": "White"
-    },
-    {
-      "id": "dCj34U",
-      "color": "Violet",
-      "source": {
-        "id": "97TM8O",
-        "handle": "8ktKWx"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "3hZ_YL"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Anlasser-Relais 85 -> ULN C OUT7 (Freigabe nur bei BEREIT; ULN-COM = Freilauf)",
       "stripeColor": "White"
     },
     {
@@ -5400,6 +5386,19 @@
         "handle": "VROzLp"
       },
       "identLabel": "[festgelegt] 0,5 mm2 Diode Kathode -> Warnblinkschalter Schaltkontakt"
+    },
+    {
+      "id": "anPbod",
+      "color": "Black",
+      "source": {
+        "id": "97TM8O",
+        "handle": "8ktKWx"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "G5ESm9"
+      },
+      "identLabel": "[festgelegt] 0,5 mm2 schwarz Anlasser-Relais 85 -> Massebolzen (festgelegt User 2026-12-18)"
     }
   ]
 }

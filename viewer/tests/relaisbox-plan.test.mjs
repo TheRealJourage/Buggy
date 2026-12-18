@@ -39,12 +39,13 @@ test('20 relays: each 30 at the Kl.-30 rail, each 87 on its own fuse', () => {
   }
 });
 
-test('every ULN output drives at most one coil; 19 relays + Parkmodus + starter release on the ULN, motor relay not', () => {
+test('every ULN output drives at most one coil; 19 relays + Parkmodus on the ULN, motor and starter relay not', () => {
   const out = box('Treiberplatine ULN2003 Ausgaenge');
   const used = out.pins.filter((p) => model.pins.get(p.key).wires.length === 1).length;
-  assert.equal(used, 21);
+  assert.equal(used, 20);
   const { netOf: n } = nets(model);
-  assert.equal(n.get(box('Anlasser-Relais').pins[3].key), n.get(out.pins[20].key), 'starter 85 -> C OUT7');
+  assert.equal(n.get(box('Anlasser-Relais').pins[3].key), n.get(box('Massebolzen').pins[0].key), 'starter 85 -> ground');
+  assert.equal(model.pins.get(out.pins[20].key).wires.length, 0, 'C OUT7 free');
   assert.equal(n.get(box('Parkmodus-Relais').pins[3].key), n.get(out.pins[6].key), 'Parkmodus 85 -> A OUT7');
   const { netOf } = nets(model);
   const outNets = new Set(out.pins.map((p) => netOf.get(p.key)));

@@ -249,7 +249,7 @@
    "harness": [
     "^Anlasser-Relais"
    ],
-   "note": "In der Relaisbox (Festgelegt User 2026-12-14); Platz = Vorschlag."
+   "note": "In der Relaisbox (Festgelegt User 2026-12-14); Hella 20/30 A, Spule an Masse (2026-12-18). Platz = Vorschlag."
   },
   {
    "id": "luefter",
@@ -1206,11 +1206,11 @@
   },
   {
    "id": "FA",
-   "what": "Anlasser-Relais → Kl. 50",
+   "what": "Anlasser-Relais → Kl. 50 (2,5 mm²)",
    "load": null,
    "minMm2": 2.5,
    "rating": null,
-   "why": "Einrückstrom Magnetschalter unbekannt (Hypothese: einige 10 A) → messen oder Datenblatt"
+   "why": "Strom an Klemme 50 nicht bekannt (VW AUE-Plan 8/2: 2,5 mm², kein Wert) → mit Strommesszange beim Start messen"
   },
   {
    "id": "F30",
@@ -1389,9 +1389,9 @@
   },
   {
    "id": "E16",
-   "level": "entscheiden",
-   "title": "Anlasser nur bei BEREIT",
-   "text": "Anlasser-Relais 85 an ULN C OUT7 (letzter freier Kanal): Startknopf wirkt nur, wenn der Nucleo freigibt. Folge: Kompressor-Freigabe hat keinen Kanal mehr → 4. ULN oder Port-Expander (offen)."
+   "level": "festgelegt",
+   "title": "Anlasser-Relais: Spule direkt an Masse",
+   "text": "Festgelegt (User 2026-12-18): Relais bleibt (Hella 20/30 A wie VW J226 beim Automatik-Golf 4, Stromlaufplan AUE 8/2), weil Klemme 50 deutlich mehr zieht als Knopf und X7-Ader tragen (VW: 2,5 mm²). Spule 85 an Masse; die Freigabe kommt über Kl. 15 (Startknopf an V10 hinter dem ZL180, den der Nucleo nach gültigem Code schaltet). ULN C OUT7 wieder frei (Kompressor). FA-Wert nach Messung."
   },
   {
    "id": "E17",
