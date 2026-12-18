@@ -62,7 +62,7 @@
   "connectors": [
     {
       "id": "lNRjeE",
-      "label": "X1B Box DT12 (DT06-12S)",
+      "label": "X1B Box DT12 (DT06-12S Buchse) ↔ Box-Pigtail DT04-12P Stift [Vorschlag]",
       "schematicPosition": {
         "x": 0,
         "y": 0
@@ -114,14 +114,13 @@
         },
         {
           "id": "pFPSib",
-          "signal": "12 Reserve (Blindstopfen)",
-          "notConnected": true
+          "signal": "12 Reserve (blau-weiss, beide Enden beschriftet)"
         }
       ]
     },
     {
       "id": "vkMhdp",
-      "label": "X1 Front DT12 (Front.harness)",
+      "label": "X1 Front DT12 (DT06-12S Buchse) ↔ Fahrzeug X1 DT04-12P Stift [gemessen User 2026-12-18]",
       "schematicPosition": {
         "x": 900,
         "y": 0
@@ -175,14 +174,13 @@
         },
         {
           "id": "Y9GCr7",
-          "signal": "12 Reserve (Blindstopfen)",
-          "notConnected": true
+          "signal": "12 Reserve (blau-weiss, beide Enden beschriftet)"
         }
       ]
     },
     {
       "id": "EUawhi",
-      "label": "X7 Box DT8",
+      "label": "X7 Box DT8 (DT06-08S Buchse) ↔ Box-Pigtail DT04-08P Stift [Vorschlag]",
       "schematicPosition": {
         "x": 0,
         "y": 700
@@ -226,7 +224,7 @@
     },
     {
       "id": "bhJzcK",
-      "label": "X7 Front DT8 (Lenkbox.harness)",
+      "label": "X7 Front DT8 (DT06-08S Buchse) ↔ Lenkbox DT04-08P Stift [Vorschlag]",
       "schematicPosition": {
         "x": 900,
         "y": 700
@@ -270,7 +268,7 @@
     },
     {
       "id": "-pix1Q",
-      "label": "CAN Box DT4",
+      "label": "CAN Box DT4 (DT06-4S Buchse) ↔ Box-Pigtail DT04-4P Stift [Vorschlag]",
       "schematicPosition": {
         "x": 0,
         "y": 1250
@@ -296,7 +294,7 @@
     },
     {
       "id": "p5Y-gU",
-      "label": "CAN Front DT4 (Front.harness)",
+      "label": "CAN Front DT4 (DT06-4S Buchse) ↔ Front DT04-4P Stift [Vorschlag]",
       "schematicPosition": {
         "x": 900,
         "y": 1250
@@ -322,7 +320,7 @@
     },
     {
       "id": "7vnB0w",
-      "label": "X3 Box DT12 (Verlaengerung)",
+      "label": "X3 Box DT12 (DT06-12S Buchse) ↔ Box-Pigtail DT04-12P Stift [Vorschlag]",
       "schematicPosition": {
         "x": 0,
         "y": 1650
@@ -382,7 +380,7 @@
     },
     {
       "id": "5IcJzo",
-      "label": "X3 Heck RearHarnessCon (Heck.harness)",
+      "label": "X3 Heck (Stecker offen) ↔ Heckkabelbaum RearHarnessCon offen [am Fahrzeug ablesen]",
       "schematicPosition": {
         "x": 900,
         "y": 1650
@@ -442,7 +440,7 @@
     },
     {
       "id": "PuwxVH",
-      "label": "Abzweig Mitte: Zusatz-Fernscheinwerfer, Superseal 2-pol male am Strang",
+      "label": "Abzweig Mitte: Zusatz-Fernscheinwerfer (Superseal 2-pol Stift) ↔ Lampe Superseal Buchse [gemessen User 2026-12-18]",
       "schematicPosition": {
         "x": 450,
         "y": -300
@@ -456,7 +454,7 @@
     },
     {
       "id": "aVych1",
-      "label": "Abzweig Mitte: Offroad Mitte, Superseal 2-pol male am Strang",
+      "label": "Abzweig Mitte: Offroad Mitte (Superseal 2-pol Stift) ↔ Lampe Superseal Buchse [gemessen User 2026-12-18]",
       "schematicPosition": {
         "x": 450,
         "y": -360
@@ -876,6 +874,20 @@
       "target": {
         "id": "5IcJzo",
         "handle": "IloMUi"
+      }
+    },
+    {
+      "id": "R8a3mp",
+      "color": "Blue",
+      "stripeColor": "White",
+      "identLabel": "X1B/12 Reserve, 1,0 mm2, ca. 2,4 m (Box-Seite isoliert aufgerollt, vorn Blindstopfen bis Nutzung; festgelegt User 2026-12-18)",
+      "source": {
+        "id": "lNRjeE",
+        "handle": "pFPSib"
+      },
+      "target": {
+        "id": "vkMhdp",
+        "handle": "Y9GCr7"
       }
     }
   ]

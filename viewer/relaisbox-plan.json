@@ -447,51 +447,51 @@
   {
    "a": [
     "Box",
-    "X1B Pigtail Box DT04-12P (-> Strang X1B)"
+    "X1B Pigtail Box DT04-12P Stift (-> Strang X1B)"
    ],
    "b": [
     "Strang",
-    "X1B Box DT12 (DT06-12S)"
+    "X1B Box DT12 (DT06-12S Buchse) ↔ Box-Pigtail DT04-12P Stift [Vorschlag]"
    ],
    "text": "Stecker X1B an der Box"
   },
   {
    "a": [
     "Box",
-    "X3 Pigtail Box DT04-12P (-> Strang X3)"
+    "X3 Pigtail Box DT04-12P Stift (-> Strang X3)"
    ],
    "b": [
     "Strang",
-    "X3 Box DT12 (Verlaengerung)"
+    "X3 Box DT12 (DT06-12S Buchse) ↔ Box-Pigtail DT04-12P Stift [Vorschlag]"
    ],
    "text": "Stecker X3 an der Box"
   },
   {
    "a": [
     "Box",
-    "X7 Pigtail Box DT04-08P (-> Strang X7)"
+    "X7 Pigtail Box DT04-08P Stift (-> Strang X7)"
    ],
    "b": [
     "Strang",
-    "X7 Box DT8"
+    "X7 Box DT8 (DT06-08S Buchse) ↔ Box-Pigtail DT04-08P Stift [Vorschlag]"
    ],
    "text": "Stecker X7 an der Box"
   },
   {
    "a": [
     "Box",
-    "CAN Pigtail Box DT04-04P (-> Strang CAN)"
+    "CAN Pigtail Box DT04-4P Stift (-> Strang CAN)"
    ],
    "b": [
     "Strang",
-    "CAN Box DT4"
+    "CAN Box DT4 (DT06-4S Buchse) ↔ Box-Pigtail DT04-4P Stift [Vorschlag]"
    ],
    "text": "Stecker CAN an der Box"
   },
   {
    "a": [
     "Strang",
-    "X1 Front DT12 (Front.harness)"
+    "X1 Front DT12 (DT06-12S Buchse) ↔ Fahrzeug X1 DT04-12P Stift [gemessen User 2026-12-18]"
    ],
    "b": [
     "Front",
@@ -502,7 +502,7 @@
   {
    "a": [
     "Strang",
-    "X3 Heck RearHarnessCon (Heck.harness)"
+    "X3 Heck (Stecker offen) ↔ Heckkabelbaum RearHarnessCon offen [am Fahrzeug ablesen]"
    ],
    "b": [
     "Heck",
@@ -513,7 +513,7 @@
   {
    "a": [
     "Strang",
-    "X7 Front DT8 (Lenkbox.harness)"
+    "X7 Front DT8 (DT06-08S Buchse) ↔ Lenkbox DT04-08P Stift [Vorschlag]"
    ],
    "b": [
     "Lenkbox",
@@ -524,7 +524,7 @@
   {
    "a": [
     "Strang",
-    "CAN Front DT4 (Front.harness)"
+    "CAN Front DT4 (DT06-4S Buchse) ↔ Front DT04-4P Stift [Vorschlag]"
    ],
    "b": [
     "Front",

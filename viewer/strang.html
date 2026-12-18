@@ -30,6 +30,9 @@
   .pin { font-weight: 700; color: #fff; }
   .sig { color: #aaa; font-size: 13px; }
   .grp { color: #ccc; }
+  .g { display: inline-block; font-size: 13px; padding: 1px 7px; border-radius: 10px; border: 1px solid #555; white-space: nowrap; }
+  .g-Buchse { border-color: #d68be8; color: #e7b6f2; } .g-Stift { border-color: #6cc3e8; color: #a9dcf2; } .g-offen { border-color: #e8c547; color: #e8c547; }
+  .conn { font-weight: 400; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -53,12 +56,13 @@
 <div class="wrap"><table id="cut"></table></div>
 
 <h2>Stecker und Adern</h2>
+<p class="hint">Stecker: <span class="g g-Buchse">♀ Buchse</span> = female (Deutsch DT06, Buchsenkontakte) · <span class="g g-Stift">♂ Stift</span> = male (Deutsch DT04, Stiftkontakte). Links das Teil am Strang, nach ↔ das Gegenstück, in Klammern der Stand.</p>
 <div id="groups"></div>
 
 <p class="hint" id="stand"></p>
 
 <script type="module">
-import { parseHarness, bundleWires, STRANG_BUNDLES, COLOR_CSS } from './strang.js';
+import { parseHarness, bundleWires, STRANG_BUNDLES, COLOR_CSS, parseConnector } from './strang.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -69,6 +73,17 @@ const fk = (w) => `${w.colorName}|${w.mm2 ?? '?'}`;
 const short = (s) => { const t = s.replace(/\s*\(.*$/, ''); return t.length > 22 ? t.slice(0, 21) + '…' : t; };
 const key = (id) => `strang_${file}_${id}`;
 const isDone = (id) => localStorage.getItem(key(id)) === '1';
+const SYM = { Buchse: '♀', Stift: '♂', offen: '?' };
+function connHtml(label) {
+  const c = parseConnector(label);
+  if (!c.own) return esc(label);
+  return `${esc(c.name)} <span class="conn"><span class="g g-${c.ownGender}">${SYM[c.ownGender]} ${esc(c.own)}</span> ↔ <span class="g g-${c.mateGender}">${SYM[c.mateGender]} ${esc(c.mate)}</span> <span class="hint">[${esc(c.status)}]</span></span>`;
+}
+function connSvg(label) {
+  const c = parseConnector(label);
+  if (!c.own) return '';
+  return `${SYM[c.ownGender]} ${c.own.replace(/\s*(Buchse|Stift)$/, '')} ↔ ${SYM[c.mateGender]}`;
+}
 
 function swatch(color, stripe) {
   const c = COLOR_CSS[color] ?? '#666';
@@ -77,12 +92,14 @@ function swatch(color, stripe) {
 }
 
 function svgGroup(g) {
-  const rows = g.wires.length, h = 26 * rows + 34, w = 880, xL = 170, xR = 710;
+  const rows = g.wires.length, h = 26 * rows + 48, w = 880, xL = 170, xR = 710;
   let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px" role="img">`;
   s += `<rect x="${xL - 150}" y="4" width="150" height="${h - 8}" rx="6" fill="#222" stroke="#555"/>`;
   s += `<rect x="${xR}" y="4" width="150" height="${h - 8}" rx="6" fill="#222" stroke="#555"/>`;
   s += `<text x="${xL - 75}" y="20" fill="#8cf" font-size="12" text-anchor="middle">${esc(short(g.from))}</text>`;
   s += `<text x="${xR + 75}" y="20" fill="#8cf" font-size="12" text-anchor="middle">${esc(short(g.to))}</text>`;
+  s += `<text x="${xL - 75}" y="${h - 10}" fill="#ccc" font-size="11" text-anchor="middle">${esc(connSvg(g.from))}</text>`;
+  s += `<text x="${xR + 75}" y="${h - 10}" fill="#ccc" font-size="11" text-anchor="middle">${esc(connSvg(g.to))}</text>`;
   g.wires.forEach((wr, i) => {
     const y = 40 + i * 26, c = COLOR_CSS[wr.color] ?? '#666';
     const dim = (colorFilter && fk(wr) !== colorFilter) ? ' opacity=".15"' : '';
@@ -93,7 +110,7 @@ function svgGroup(g) {
     s += `<path d="${path}" fill="none" stroke="${c}" stroke-width="7"/>`;
     if (wr.stripeColor) s += `<path d="${path}" fill="none" stroke="${COLOR_CSS[wr.stripeColor]}" stroke-width="3" stroke-dasharray="14 10"/>`;
     s += `<text x="${xL - 8}" y="${y + 4}" fill="#fff" font-size="13" text-anchor="end">${wr.from.pin ?? '•'}</text>`;
-    if (wr.branch) s += `<text x="${xB + 22}" y="${y + 4}" fill="#e8c547" font-size="12">tritt aus → ${esc(wr.to.compLabel.replace(/^Abzweig Mitte:\s*/, ''))}</text>`;
+    if (wr.branch) s += `<text x="${xB + 22}" y="${y + 4}" fill="#e8c547" font-size="12">tritt aus → ${esc(parseConnector(wr.to.compLabel.replace(/^Abzweig Mitte:\s*/, '')).name)} ${esc(connSvg(wr.to.compLabel))}</text>`;
     else s += `<text x="${xR + 8}" y="${y + 4}" fill="#fff" font-size="13">${wr.to.pin ?? '•'}</text>`;
     const mid = [wr.colorName, wr.mm2 != null ? `${fmt(wr.mm2)} mm²` : '', wr.lengthM != null ? `${fmt(wr.lengthM)} m` : ''].filter(Boolean).join(' · ');
     s += `<text x="${wr.branch ? (xL + xB) / 2 : (xL + xR) / 2}" y="${y - 6}" fill="#ccc" font-size="11" text-anchor="middle">${esc(mid)}</text>`;
@@ -122,8 +139,8 @@ function render() {
       <td><span class="pin">${w.from.pin ?? '•'}</span> <span class="sig">${esc(w.from.signal)}</span></td>
       <td>${swatch(w.color, w.stripeColor)}<span class="${w.colorOpen ? 'open' : ''}">${esc(w.colorName)}${w.colorOpen ? ' (offen)' : ''}</span></td>
       <td class="n">${w.mm2 == null ? '—' : fmt(w.mm2)}</td><td class="n">${w.lengthM == null ? '—' : fmt(w.lengthM) + ' m'}</td>
-      <td>${w.branch ? `<span class="open">tritt in der Mitte aus</span> <span class="sig">${esc(w.to.compLabel.replace(/^Abzweig Mitte:\s*/, ''))}</span>` : `<span class="pin">${w.to.pin ?? '•'}</span> <span class="sig">${esc(w.to.signal)}</span>`}</td></tr>`).join('');
-    return `${g.bundle ? `<h2 style="font-size:17px">${esc(g.bundle)}</h2>` : ''}<h3>${esc(g.from)} → ${esc(g.to)} <span class="hint">(${done}/${g.wires.length} abgehakt)</span></h3>
+      <td>${w.branch ? `<span class="open">tritt in der Mitte aus</span> <span class="sig">${connHtml(w.to.compLabel.replace(/^Abzweig Mitte:\s*/, ''))}</span>` : `<span class="pin">${w.to.pin ?? '•'}</span> <span class="sig">${esc(w.to.signal)}</span>`}</td></tr>`).join('');
+    return `${g.bundle ? `<h2 style="font-size:17px">${esc(g.bundle)}</h2>` : ''}<h3>${connHtml(g.from)}<br>→ ${connHtml(g.to)} <span class="hint">(${done}/${g.wires.length} abgehakt)</span></h3>
       <div class="svgwrap">${svgGroup({ ...g, wires: ws })}</div>
       <div class="wrap"><table><tr><th></th><th>Von Pin</th><th>Farbe</th><th class="n">mm²</th><th class="n">Länge</th><th>Nach Pin</th></tr>${rows}</table></div>`;
   }).join('') || '<p class="hint">Keine Adern für diesen Filter.</p>';

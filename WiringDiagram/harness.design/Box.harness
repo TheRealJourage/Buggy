@@ -2052,7 +2052,7 @@
     },
     {
       "id": "4slUt4",
-      "label": "X1B Pigtail Box DT04-12P (-> Strang X1B)",
+      "label": "X1B Pigtail Box DT04-12P Stift (-> Strang X1B)",
       "schematicPosition": {
         "x": 5400,
         "y": -2400
@@ -2104,13 +2104,13 @@
         },
         {
           "id": "GHiGmS",
-          "signal": "12 Reserve (Blindstopfen)"
+          "signal": "12 Reserve (Ader im Strang, in der Box isoliert aufgerollt)"
         }
       ]
     },
     {
       "id": "A5ZyJ-",
-      "label": "X3 Pigtail Box DT04-12P (-> Strang X3)",
+      "label": "X3 Pigtail Box DT04-12P Stift (-> Strang X3)",
       "schematicPosition": {
         "x": 5400,
         "y": -600
@@ -2168,7 +2168,7 @@
     },
     {
       "id": "dVG4mY",
-      "label": "X7 Pigtail Box DT04-08P (-> Strang X7)",
+      "label": "X7 Pigtail Box DT04-08P Stift (-> Strang X7)",
       "schematicPosition": {
         "x": -900,
         "y": 1800
@@ -2210,7 +2210,7 @@
     },
     {
       "id": "C5JkAk",
-      "label": "CAN Pigtail Box DT04-04P (-> Strang CAN)",
+      "label": "CAN Pigtail Box DT04-4P Stift (-> Strang CAN)",
       "schematicPosition": {
         "x": -900,
         "y": -1200

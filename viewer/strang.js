@@ -64,6 +64,15 @@ export function parseHarness(doc) {
   return { title: doc.titleBlock?.title ?? '', wires, groups: [...groups.values()], cutList: cutList(wires) };
 }
 
+// Connector label convention: "Name (own part Buchse|Stift) ↔ counterpart Buchse|Stift [status]".
+// Buchse = female (DT06 / socket contacts), Stift = male (DT04 / pin contacts).
+export function parseConnector(label = '') {
+  const m = label.match(/^(.*?)\s*\(([^)]*)\)\s*↔\s*(.+?)\s*\[([^\]]+)\]\s*$/);
+  if (!m) return { name: label, own: null, ownGender: null, mate: null, mateGender: null, status: null };
+  const g = (s) => (/Buchse/.test(s) ? 'Buchse' : /Stift/.test(s) ? 'Stift' : 'offen');
+  return { name: m[1], own: m[2], ownGender: g(m[2]), mate: m[3], mateGender: g(m[3]), status: m[4] };
+}
+
 export function cutList(wires) {
   const m = new Map();
   for (const w of wires) {

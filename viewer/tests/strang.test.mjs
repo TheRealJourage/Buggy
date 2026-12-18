@@ -11,9 +11,9 @@ test('parseLabel reads cross-section and length', () => {
   assert.deepEqual(parseLabel(''), { mm2: null, lengthM: null, colorOpen: false });
 });
 
-test('Strang: 31 wires, pins resolved', () => {
+test('Strang: 32 wires (incl. reserve X1B/12), pins resolved', () => {
   const d = parseHarness(load('Strang'));
-  assert.equal(d.wires.length, 31);
+  assert.equal(d.wires.length, 32);
   assert.ok(d.wires.every((w) => w.from.pin && w.to.pin));
   assert.ok(d.wires.every((w) => w.mm2 != null));
 });
@@ -48,5 +48,28 @@ test('Strang bundles: one harness Box -> Front with X1B/9+10 as mid-way branches
   const x1 = b[0].sections[0];
   assert.match(x1.to, /^X1 Front/);
   assert.deepEqual(x1.wires.filter((w) => w.branch).map((w) => w.from.pin), [9, 10]);
-  assert.equal(b[0].sections.reduce((n, s) => n + s.wires.length, 0), 21);
+  assert.equal(b[0].sections.reduce((n, s) => n + s.wires.length, 0), 22);
+});
+
+test('every Strang connector names its own part, gender and counterpart', async () => {
+  const { parseConnector } = await import('../strang.js');
+  const doc = load('Strang');
+  for (const c of doc.connectors) {
+    const p = parseConnector(c.label);
+    assert.ok(p.own && p.mate && p.status, c.label);
+  }
+  const x1 = parseConnector(doc.connectors.find((c) => c.label.startsWith('X1 Front')).label);
+  assert.equal(x1.ownGender, 'Buchse');
+  assert.equal(x1.mateGender, 'Stift');
+  for (const c of doc.connectors.filter((c) => /^(X1B|X7|CAN) /.test(c.label))) {
+    const p = parseConnector(c.label);
+    assert.notEqual(p.ownGender, p.mateGender, `${c.label}: Buchse must meet Stift`);
+  }
+});
+
+test('reserve X1B/12: blue-white 1.0 mm2 through to X1/12', () => {
+  const w = parseHarness(load('Strang')).wires.find((x) => x.label.startsWith('X1B/12'));
+  assert.equal(w.colorName, 'blau-weiß');
+  assert.equal(w.mm2, 1);
+  assert.equal(w.to.pin, 12);
 });
