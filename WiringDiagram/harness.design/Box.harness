@@ -55,8 +55,8 @@
     }
   },
   "titleBlock": {
-    "title": "Buggy Relaisbox Steuerseite (Nucleo wie gebaut 2026-11-20)",
-    "date": "2026-11-25",
+    "title": "Buggy Relaisbox komplett (Lastseite + Steuerseite), Verkabelungsplan 2026-12-18",
+    "date": "2026-12-18",
     "drawnBy": "TheRealJourage + Claude"
   },
   "connectors": [
@@ -96,7 +96,7 @@
     },
     {
       "id": "xSrWLY",
-      "label": "Relaisbox-Nucleo J3 Serial3 (2-pol, Pinfolge offen)",
+      "label": "Relaisbox-Nucleo J3 Serial3 (2-pol)",
       "schematicPosition": {
         "x": 0,
         "y": -600
@@ -104,17 +104,17 @@
       "cavities": [
         {
           "id": "KlNfpr",
-          "signal": "D14 TX3 -> PC11 RX (R8 10k)"
+          "signal": "1 D14 TX3 -> PC11 RX (R8 10k)"
         },
         {
           "id": "BQuXpx",
-          "signal": "D15 RX3 <- PC10 TX (Pegelwandler HV4)"
+          "signal": "2 D15 RX3 <- PC10 TX (Pegelwandler HV4)"
         }
       ]
     },
     {
       "id": "hTCjoA",
-      "label": "Relaisbox-Nucleo J1 Luefter (2-pol, Pinfolge offen)",
+      "label": "Relaisbox-Nucleo J1 Luefter (2-pol)",
       "schematicPosition": {
         "x": 0,
         "y": -900
@@ -122,17 +122,17 @@
       "cavities": [
         {
           "id": "ubZWWu",
-          "signal": "Kl. 15 fuer PWM-Pull-up (2 x 2k)"
+          "signal": "1 Kl. 15 fuer PWM-Pull-up (2 x 2k)"
         },
         {
           "id": "ONUCzD",
-          "signal": "Luefter-PWM 25 Hz (PA15, BC547B, TVS)"
+          "signal": "2 Luefter-PWM 25 Hz (PA15, BC547B, TVS)"
         }
       ]
     },
     {
       "id": "tFehhI",
-      "label": "Relaisbox-Nucleo J5 CAN (2-pol, Pinfolge offen)",
+      "label": "Relaisbox-Nucleo J5 CAN (2-pol)",
       "schematicPosition": {
         "x": 0,
         "y": -1200
@@ -140,11 +140,11 @@
       "cavities": [
         {
           "id": "CmMCdN",
-          "signal": "CAN-H"
+          "signal": "1 CAN-H"
         },
         {
           "id": "674VPm",
-          "signal": "CAN-L"
+          "signal": "2 CAN-L"
         }
       ]
     },
@@ -203,10 +203,104 @@
       ]
     },
     {
+      "id": "VFYkZ3",
+      "label": "Nucleo CN10-Platine Buendel A/B/C (gebaut)",
+      "schematicPosition": {
+        "x": 0,
+        "y": -2400
+      },
+      "cavities": [
+        {
+          "id": "ZUceGf",
+          "signal": "A1 PA9 CN10-21 (Lila)"
+        },
+        {
+          "id": "CbVe-G",
+          "signal": "A2 PA8 CN10-23 (Gruen)"
+        },
+        {
+          "id": "M-o2Hf",
+          "signal": "A3 PB10 CN10-25 (Orange)"
+        },
+        {
+          "id": "sx5R7a",
+          "signal": "A4 PB4 CN10-27 (Weiss)"
+        },
+        {
+          "id": "gy060m",
+          "signal": "A5 PB5 CN10-29 (Gelb)"
+        },
+        {
+          "id": "vIczgt",
+          "signal": "A6 PB3 CN10-31 (Blau)"
+        },
+        {
+          "id": "x5UPCv",
+          "signal": "A7 PA10 CN10-33 (Grau)"
+        },
+        {
+          "id": "axzNhM",
+          "signal": "B1 PB12 CN10-16 (Lila)"
+        },
+        {
+          "id": "6aQHry",
+          "signal": "B2 PB2 CN10-22 (Gruen)"
+        },
+        {
+          "id": "JAMKJe",
+          "signal": "B3 PB1 CN10-24 (Orange)"
+        },
+        {
+          "id": "a7RUgH",
+          "signal": "B4 PB15 CN10-26 (Weiss)"
+        },
+        {
+          "id": "RIC6u7",
+          "signal": "B5 PB14 CN10-28 (Gelb)"
+        },
+        {
+          "id": "Z16vIl",
+          "signal": "B6 PB13 CN10-30 (Blau)"
+        },
+        {
+          "id": "bw5b9q",
+          "signal": "B7 PC4 CN10-34 (Grau)"
+        },
+        {
+          "id": "_XTa_r",
+          "signal": "C1 PB8 CN10-3 (Lila)"
+        },
+        {
+          "id": "zZGwdC",
+          "signal": "C2 PB9 CN10-5 (Gruen)"
+        },
+        {
+          "id": "6GONip",
+          "signal": "C3 PC5 CN10-6 (Orange)"
+        },
+        {
+          "id": "SSQKs9",
+          "signal": "C4 PA6 CN10-13 (Weiss)"
+        },
+        {
+          "id": "AkIcRy",
+          "signal": "C5 PA7 CN10-15 (Gelb)"
+        },
+        {
+          "id": "MDzIpl",
+          "signal": "C6 PB6 CN10-17 (Blau)"
+        },
+        {
+          "id": "M8LiCy",
+          "signal": "C7 PA5 CN10-11 (Grau)"
+        }
+      ]
+    },
+    {
       "id": "6Mppmd",
       "label": "Speeduino Serial3 (D14/D15 herausgefuehrt)",
       "schematicPosition": {
-        "x": 1800,
+        "x": 900,
         "y": -600
       },
       "cavities": [
@@ -228,7 +322,7 @@
       "id": "_cY04P",
       "label": "Speeduino 2-Pin-Stecker (Pin 29 / Pin 31)",
       "schematicPosition": {
-        "x": 1800,
+        "x": 900,
         "y": -200
       },
       "cavities": [
@@ -243,50 +337,20 @@
       ]
     },
     {
-      "id": "MuUAJ0",
-      "label": "Motor-Relais (Sockel 5, Hella 4RD)",
+      "id": "lJlzaA",
+      "label": "Speeduino Versorgung (12 V Kl. 15 / Leistungsmasse)",
       "schematicPosition": {
-        "x": 1800,
+        "x": 900,
         "y": 200
       },
       "cavities": [
         {
-          "id": "X6cOtm",
-          "signal": "30 Kl.-30-Schiene"
+          "id": "tu3_ek",
+          "signal": "1 +12 V Kl. 15"
         },
         {
-          "id": "rMwKx9",
-          "signal": "85 Spule + vom Motor-Schalter (Panel Motor, Leitung offen)"
-        },
-        {
-          "id": "v0YgYc",
-          "signal": "86 Spule - Speeduino Pin 31"
-        },
-        {
-          "id": "_S9mDy",
-          "signal": "87 Motor-Gruppe (Pumpe, Spulen, Duesen, Lambda)"
-        },
-        {
-          "id": "Qk2nH1",
-          "notConnected": true
-        }
-      ]
-    },
-    {
-      "id": "6DuKOa",
-      "label": "ZL180 Kl.-15-Relais (200 A)",
-      "schematicPosition": {
-        "x": 1800,
-        "y": 600
-      },
-      "cavities": [
-        {
-          "id": "2RyPA2",
-          "signal": "Spule + (Zuend-Plus geschaltet, Hilfsrelais 87)"
-        },
-        {
-          "id": "EFAV29",
-          "signal": "Spule -"
+          "id": "QlgXue",
+          "signal": "2 GND (Lastmasse, Duesen-Rueckstrom)"
         }
       ]
     },
@@ -294,7 +358,7 @@
       "id": "UxY44T",
       "label": "Luefter-Steuergeraet J293 (RIDEX 508R0028)",
       "schematicPosition": {
-        "x": 1800,
+        "x": 5400,
         "y": -900
       },
       "cavities": [
@@ -305,28 +369,10 @@
       ]
     },
     {
-      "id": "C5JkAk",
-      "label": "CAN Box (Gegenstueck CAN Front)",
-      "schematicPosition": {
-        "x": 1800,
-        "y": -1200
-      },
-      "cavities": [
-        {
-          "id": "RWhbQw",
-          "signal": "CAN-H"
-        },
-        {
-          "id": "8KdzKY",
-          "signal": "CAN-L"
-        }
-      ]
-    },
-    {
       "id": "GiFqud",
       "label": "Tankgeber (0-190 Ohm)",
       "schematicPosition": {
-        "x": 1800,
+        "x": 5400,
         "y": 1000
       },
       "cavities": [
@@ -342,19 +388,27 @@
     },
     {
       "id": "71uCPL",
-      "label": "Warnblinkschalter an der Relaisbox",
+      "label": "Warnblinkschalter an der Relaisbox (2-polig, Vorschlag)",
       "schematicPosition": {
-        "x": 1800,
+        "x": 5400,
         "y": 1300
       },
       "cavities": [
         {
           "id": "VROzLp",
-          "signal": "Schaltkontakt (gegen Masse)"
+          "signal": "1 Kontakt A -> J6/4 (Eingang)"
         },
         {
           "id": "F0CVYy",
-          "signal": "Masse"
+          "signal": "2 Kontakt A Masse"
+        },
+        {
+          "id": "4eZxH8",
+          "signal": "3 Kontakt B ein: Kl. 30 ueber FK6"
+        },
+        {
+          "id": "CvgwZr",
+          "signal": "4 Kontakt B aus: Weckpfad -> Dioden-ODER 5 V"
         }
       ]
     },
@@ -368,45 +422,1387 @@
       "cavities": [
         {
           "id": "YV9nub",
-          "signal": "In +12 V (Zuend-Plus / Parkmodus-Relais, Anbindung offen)"
+          "signal": "1 In +12 V (Dioden-ODER: Zuend-Plus / Parkmodus / Warnblinker)"
         },
         {
           "id": "uDbh4I",
-          "signal": "In GND"
+          "signal": "2 In GND"
         },
         {
           "id": "TjNqEV",
-          "signal": "Out +5 V"
+          "signal": "3 Out +5 V kleine Schiene"
         },
         {
           "id": "Qs0fzG",
-          "signal": "Out GND"
+          "signal": "4 Out GND"
         }
       ]
     },
     {
-      "id": "97TM8O",
-      "label": "Anlasser-Relais (Sonderrelais in der Relaisbox)",
+      "id": "fcZwxW",
+      "label": "Treiberplatine ULN2003 Eingaenge (gebaut)",
       "schematicPosition": {
-        "x": 1800,
-        "y": 1700
+        "x": 900,
+        "y": -2400
       },
       "cavities": [
         {
-          "id": "TAgnDt",
-          "signal": "30 Kl.-30-Schiene ueber eigene Sicherung (Wert offen)"
+          "id": "dambf5",
+          "signal": "A IN1 (Lila)"
         },
         {
-          "id": "4ybOu9",
-          "signal": "85 Spule + vom Startknopf (Panel Motor, Kl. 15 ueber V10 vorn)"
+          "id": "u4rJfR",
+          "signal": "A IN2 (Gruen)"
         },
         {
-          "id": "pACNYq",
-          "signal": "86 Spule - Masse (Freigabe-Kontakt Heck-Controller in Reihe: offen)"
+          "id": "JoEQNQ",
+          "signal": "A IN3 (Orange)"
         },
         {
-          "id": "Oz7u7s",
-          "signal": "87 Kl. 50 -> Magnetschalter Anlasser (ca. 2,5 mm2, Hypothese)"
+          "id": "yVLr5G",
+          "signal": "A IN4 (Weiss)"
+        },
+        {
+          "id": "p_7gQy",
+          "signal": "A IN5 (Gelb)"
+        },
+        {
+          "id": "4POakD",
+          "signal": "A IN6 (Blau)"
+        },
+        {
+          "id": "QnNF10",
+          "signal": "A IN7 (Grau)"
+        },
+        {
+          "id": "K-kQWT",
+          "signal": "B IN1 (Lila)"
+        },
+        {
+          "id": "GUi-V8",
+          "signal": "B IN2 (Gruen)"
+        },
+        {
+          "id": "o_kMn9",
+          "signal": "B IN3 (Orange)"
+        },
+        {
+          "id": "B7e11j",
+          "signal": "B IN4 (Weiss)"
+        },
+        {
+          "id": "YcSOwC",
+          "signal": "B IN5 (Gelb)"
+        },
+        {
+          "id": "fma5Lm",
+          "signal": "B IN6 (Blau)"
+        },
+        {
+          "id": "sRuhWJ",
+          "signal": "B IN7 (Grau)"
+        },
+        {
+          "id": "RcuU90",
+          "signal": "C IN1 (Lila)"
+        },
+        {
+          "id": "4BP0gL",
+          "signal": "C IN2 (Gruen)"
+        },
+        {
+          "id": "beTTp0",
+          "signal": "C IN3 (Orange)"
+        },
+        {
+          "id": "AMqQwk",
+          "signal": "C IN4 (Weiss)"
+        },
+        {
+          "id": "coZlq0",
+          "signal": "C IN5 (Gelb)"
+        },
+        {
+          "id": "4dJaXZ",
+          "signal": "C IN6 (Blau)"
+        },
+        {
+          "id": "DKJswS",
+          "signal": "C IN7 (Grau)"
+        }
+      ]
+    },
+    {
+      "id": "sh0vFu",
+      "label": "Treiberplatine ULN2003 Ausgaenge (Pin 16..10)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": -2400
+      },
+      "cavities": [
+        {
+          "id": "iWZ0Xd",
+          "signal": "A OUT1 (Pin 16)"
+        },
+        {
+          "id": "N-93FL",
+          "signal": "A OUT2 (Pin 15)"
+        },
+        {
+          "id": "C2MkwL",
+          "signal": "A OUT3 (Pin 14)"
+        },
+        {
+          "id": "qxEWEe",
+          "signal": "A OUT4 (Pin 13)"
+        },
+        {
+          "id": "_GrzDx",
+          "signal": "A OUT5 (Pin 12)"
+        },
+        {
+          "id": "Teq1tS",
+          "signal": "A OUT6 (Pin 11)"
+        },
+        {
+          "id": "TNNsCb",
+          "signal": "A OUT7 (Pin 10)"
+        },
+        {
+          "id": "09Vvh9",
+          "signal": "B OUT1 (Pin 16)"
+        },
+        {
+          "id": "PrKhmc",
+          "signal": "B OUT2 (Pin 15)"
+        },
+        {
+          "id": "yQ72tf",
+          "signal": "B OUT3 (Pin 14)"
+        },
+        {
+          "id": "jAKEip",
+          "signal": "B OUT4 (Pin 13)"
+        },
+        {
+          "id": "8iEbMG",
+          "signal": "B OUT5 (Pin 12)"
+        },
+        {
+          "id": "W8Fjbi",
+          "signal": "B OUT6 (Pin 11)"
+        },
+        {
+          "id": "e3kYIA",
+          "signal": "B OUT7 (Pin 10)"
+        },
+        {
+          "id": "geq0zi",
+          "signal": "C OUT1 (Pin 16)"
+        },
+        {
+          "id": "UJZ6cg",
+          "signal": "C OUT2 (Pin 15)"
+        },
+        {
+          "id": "u8wRnt",
+          "signal": "C OUT3 (Pin 14)"
+        },
+        {
+          "id": "XhyUyc",
+          "signal": "C OUT4 (Pin 13)"
+        },
+        {
+          "id": "8Lk1rF",
+          "signal": "C OUT5 (Pin 12)"
+        },
+        {
+          "id": "rSkOKy",
+          "signal": "C OUT6 (Pin 11)"
+        },
+        {
+          "id": "3hZ_YL",
+          "signal": "C OUT7 (Pin 10)"
+        }
+      ]
+    },
+    {
+      "id": "OqMDGN",
+      "label": "Treiberplatine COM/GND",
+      "schematicPosition": {
+        "x": 1800,
+        "y": -2900
+      },
+      "cavities": [
+        {
+          "id": "4fmNoE",
+          "signal": "1 COM Pin 9 Chip A+B+C (gebaut: 3 weisse Adern unter Schrumpfschlauch)"
+        },
+        {
+          "id": "oOOju_",
+          "signal": "2 GND Pin 8 + Pull-downs (gebaut: weisses Kabel, lang)"
+        }
+      ]
+    },
+    {
+      "id": "1vvZDh",
+      "label": "Steuerstecker Leiste innen (Foto links, Relais ungerade)",
+      "schematicPosition": {
+        "x": 2700,
+        "y": -2600
+      },
+      "cavities": [
+        {
+          "id": "nS-u1B",
+          "signal": "1 Spule 85 (-) Relais 01 Blinker links"
+        },
+        {
+          "id": "GbEjEW",
+          "signal": "2 Spule 85 (-) Relais 03 Standlicht / Ruecklicht / Kennzeichen"
+        },
+        {
+          "id": "5ofEqj",
+          "signal": "3 Spule 85 (-) Relais 05 Zusatz-Rueckfahrlicht"
+        },
+        {
+          "id": "cvCE4N",
+          "signal": "4 Spule 85 (-) Relais 07 Fernlicht"
+        },
+        {
+          "id": "DwRIeL",
+          "signal": "5 Spule 85 (-) Relais 09 Nebelschlussleuchte"
+        },
+        {
+          "id": "_VG5fi",
+          "signal": "6 Spule 85 (-) Relais 11 Bremslicht"
+        },
+        {
+          "id": "fRnQqK",
+          "signal": "7 Spule 85 (-) Relais 13 Zusatz-Fernlicht Mitte"
+        },
+        {
+          "id": "qpqa-E",
+          "signal": "8 Spule 85 (-) Relais 15 Offroad Heck L+R"
+        },
+        {
+          "id": "qPTY06",
+          "signal": "9 Spule 85 (-) Relais 17 Nahfeldlicht (spaeter)"
+        },
+        {
+          "id": "V1RO0c",
+          "signal": "10 Spule 85 (-) Relais 19 Motor-Relais (Pumpe, Spulen, Duesen, Lambda)"
+        },
+        {
+          "id": "pBtPIf",
+          "signal": "11 Spulen-Plus +12V_STEUER (graues Kabel -> Schleife 86)"
+        },
+        {
+          "id": "5v8A-z",
+          "signal": "12 Spule 86 (+) Motor-Relais vom Motor-Schalter (X7/5)"
+        }
+      ]
+    },
+    {
+      "id": "zkqhwk",
+      "label": "Steuerstecker Leiste aussen (Foto rechts, Relais gerade)",
+      "schematicPosition": {
+        "x": 2700,
+        "y": -1800
+      },
+      "cavities": [
+        {
+          "id": "QYYLLP",
+          "signal": "1 Spule 85 (-) Relais 02 Blinker rechts"
+        },
+        {
+          "id": "MIaLta",
+          "signal": "2 Spule 85 (-) Relais 04 Nachlaufpumpe V51"
+        },
+        {
+          "id": "qvWHmS",
+          "signal": "3 Spule 85 (-) Relais 06 Abblendlicht"
+        },
+        {
+          "id": "Eiwjd7",
+          "signal": "4 Spule 85 (-) Relais 08 Nebelscheinwerfer vorn"
+        },
+        {
+          "id": "hoNcUO",
+          "signal": "5 Spule 85 (-) Relais 10 Rueckfahrlicht"
+        },
+        {
+          "id": "bum8sc",
+          "signal": "6 Spule 85 (-) Relais 12 Spiegelheizung"
+        },
+        {
+          "id": "IkA_sA",
+          "signal": "7 Spule 85 (-) Relais 14 Offroad Mitte"
+        },
+        {
+          "id": "aUIYev",
+          "signal": "8 Spule 85 (-) Relais 16 Rundumleuchte (spaeter)"
+        },
+        {
+          "id": "3rgAqg",
+          "signal": "9 Spule 85 (-) Relais 18 Suchscheinwerfer + Pan/Tilt (spaeter)"
+        },
+        {
+          "id": "YUDdAq",
+          "signal": "10 Spule 85 (-) Relais 20 Servolenkung Einschalten"
+        },
+        {
+          "id": "zazJMQ",
+          "signal": "11 Spulen-Plus +12V_STEUER (graues Kabel -> Schleife 86)"
+        },
+        {
+          "id": "3JgYpu",
+          "signal": "12 Reserve"
+        }
+      ]
+    },
+    {
+      "id": "qUx7Oo",
+      "label": "Kl.-30-Verteilerschiene (Heck-Ende)",
+      "schematicPosition": {
+        "x": 2700,
+        "y": 0
+      },
+      "cavities": [
+        {
+          "id": "M8s9LZ",
+          "signal": "1 grosse Klemme: Zuleitung Batterie (ueber Hauptsicherung)"
+        },
+        {
+          "id": "GAxTAU",
+          "signal": "2 kleine Klemme: Sicherung FZL -> ZL180"
+        },
+        {
+          "id": "34dqX3",
+          "signal": "3 Abgang Sockel 01 (rot, gebaut)"
+        },
+        {
+          "id": "vX6goq",
+          "signal": "4 Abgang Sockel 02 (rot, gebaut)"
+        },
+        {
+          "id": "WuTf5l",
+          "signal": "5 Abgang Sockel 03 (rot, gebaut)"
+        },
+        {
+          "id": "ewS_5s",
+          "signal": "6 Abgang Sockel 04 (rot, gebaut)"
+        },
+        {
+          "id": "4MBI0T",
+          "signal": "7 Abgang Sockel 05 (rot, gebaut)"
+        },
+        {
+          "id": "WN_spO",
+          "signal": "8 Abgang Sockel 06 (rot, gebaut)"
+        },
+        {
+          "id": "StPThI",
+          "signal": "9 Abgang Sockel 07 (rot, gebaut)"
+        },
+        {
+          "id": "6ji7gJ",
+          "signal": "10 Abgang Sockel 08 (rot, gebaut)"
+        },
+        {
+          "id": "wwsaf6",
+          "signal": "11 Abgang Sockel 09 (rot, gebaut)"
+        },
+        {
+          "id": "JjUAxC",
+          "signal": "12 Abgang Sockel 10 (rot, gebaut)"
+        },
+        {
+          "id": "rbvv2_",
+          "signal": "13 Abgang Sockel 11 (rot, gebaut)"
+        },
+        {
+          "id": "Hyn4jZ",
+          "signal": "14 Abgang Sockel 12 (rot, gebaut)"
+        },
+        {
+          "id": "RO2cJ4",
+          "signal": "15 Abgang Sockel 13 (rot, gebaut)"
+        },
+        {
+          "id": "X74Ykl",
+          "signal": "16 Abgang Sockel 14 (rot, gebaut)"
+        },
+        {
+          "id": "zP1F-N",
+          "signal": "17 Abgang Sockel 15 (rot, gebaut)"
+        },
+        {
+          "id": "QYRhBs",
+          "signal": "18 Abgang Sockel 16 (rot, gebaut)"
+        },
+        {
+          "id": "lvUEPF",
+          "signal": "19 Abgang Sockel 17 (rot, gebaut)"
+        },
+        {
+          "id": "e-7V4Y",
+          "signal": "20 Abgang Sockel 18 (rot, gebaut)"
+        },
+        {
+          "id": "0003VU",
+          "signal": "21 Abgang Sockel 19 (rot, gebaut)"
+        },
+        {
+          "id": "Qrbmil",
+          "signal": "22 Abgang Sockel 20 (rot, gebaut)"
+        },
+        {
+          "id": "2s3z_W",
+          "signal": "23 Abgang Kleinsicherungen FK (Klemmplatz offen)"
+        },
+        {
+          "id": "vv5BDt",
+          "signal": "24 Abgang Anlasser-Sicherung FA (Klemmplatz offen)"
+        }
+      ]
+    },
+    {
+      "id": "rjALtd",
+      "label": "Relais 01 (innen, Reihe 1) Blinker links",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -2700
+      },
+      "cavities": [
+        {
+          "id": "b5hLvF",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "QL10P7",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "Si6hvA",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "ZNEm8K",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "Zg8yep",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "a0fsbr",
+      "label": "Relais 02 (aussen, Reihe 1) Blinker rechts",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -2400
+      },
+      "cavities": [
+        {
+          "id": "i82nBI",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "rqiUyS",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "rTgWRS",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "C2qMAK",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "3s1xdW",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "srdZCG",
+      "label": "Relais 03 (innen, Reihe 2) Standlicht / Ruecklicht / Kennzeichen",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -2100
+      },
+      "cavities": [
+        {
+          "id": "lfU_-N",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "EQXBje",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "OeYUoZ",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "mYOQ0X",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "hq0aHL",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "rf6gkt",
+      "label": "Relais 04 (aussen, Reihe 2) Nachlaufpumpe V51",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -1800
+      },
+      "cavities": [
+        {
+          "id": "gR_5ov",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "SOoTTA",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "8BZVIz",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "gi79Nt",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "IjE2XU",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "lbktpC",
+      "label": "Relais 05 (innen, Reihe 3) Zusatz-Rueckfahrlicht",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -1500
+      },
+      "cavities": [
+        {
+          "id": "u8O3Rs",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "estao3",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "M7YJhv",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "yO4A9T",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "lAicA7",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "0Ge54j",
+      "label": "Relais 06 (aussen, Reihe 3) Abblendlicht",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -1200
+      },
+      "cavities": [
+        {
+          "id": "TEX6vy",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "ADYD-L",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "riGl1E",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "8sg1Of",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "NsLS5e",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "yoRNkG",
+      "label": "Relais 07 (innen, Reihe 4) Fernlicht",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -900
+      },
+      "cavities": [
+        {
+          "id": "hN-mOz",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "HnBhV9",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "ytdoTG",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "dJLAKy",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "reSmO3",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "Q1Emuv",
+      "label": "Relais 08 (aussen, Reihe 4) Nebelscheinwerfer vorn",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -600
+      },
+      "cavities": [
+        {
+          "id": "ncimzD",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "MHnMPa",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "TbQgxM",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "Wez_Pt",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "3SQClp",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "nYaRNY",
+      "label": "Relais 09 (innen, Reihe 5) Nebelschlussleuchte",
+      "schematicPosition": {
+        "x": 3600,
+        "y": -300
+      },
+      "cavities": [
+        {
+          "id": "-jBmJk",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "Qx3P9M",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "-hlBKe",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "TOfMTy",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "4aVB7H",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "_R0dLw",
+      "label": "Relais 10 (aussen, Reihe 5) Rueckfahrlicht",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 0
+      },
+      "cavities": [
+        {
+          "id": "hGHdvZ",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "qNn-i_",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "WMg-4p",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "RpxkWy",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "DHsGzJ",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "GbTJhF",
+      "label": "Relais 11 (innen, Reihe 6) Bremslicht",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 300
+      },
+      "cavities": [
+        {
+          "id": "4b3Mzx",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "o9agQ7",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "fypbmE",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "VNQ6xR",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "zdCw7F",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "Pcbsa4",
+      "label": "Relais 12 (aussen, Reihe 6) Spiegelheizung",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 600
+      },
+      "cavities": [
+        {
+          "id": "nX41RU",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "5nLMeu",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "7EQMVv",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "_0rmXT",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "UYM4wh",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "_NCDEJ",
+      "label": "Relais 13 (innen, Reihe 7) Zusatz-Fernlicht Mitte",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 900
+      },
+      "cavities": [
+        {
+          "id": "Y-Ovgv",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "T3WCDp",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "jTCAgk",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "7hfqpy",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "H2iv7y",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "K6QuIa",
+      "label": "Relais 14 (aussen, Reihe 7) Offroad Mitte",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 1200
+      },
+      "cavities": [
+        {
+          "id": "SSJBDe",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "ZKOupW",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "4lHHGC",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "JxrjOv",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "yn27Ya",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "wjASyr",
+      "label": "Relais 15 (innen, Reihe 8) Offroad Heck L+R",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 1500
+      },
+      "cavities": [
+        {
+          "id": "51vWKU",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "4CMOeN",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "9MDp-6",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "JWVlmk",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "FDUbUC",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "alwFC7",
+      "label": "Relais 16 (aussen, Reihe 8) Rundumleuchte (spaeter)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 1800
+      },
+      "cavities": [
+        {
+          "id": "n6Mj_L",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "YfopaA",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "yP_ww5",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "uvpmXB",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "DWXu63",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "B-yIi6",
+      "label": "Relais 17 (innen, Reihe 9) Nahfeldlicht (spaeter)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 2100
+      },
+      "cavities": [
+        {
+          "id": "gkOHa6",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "9pON5q",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "PINGz4",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "M6lQRh",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "Z26PTB",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "VPs_o8",
+      "label": "Relais 18 (aussen, Reihe 9) Suchscheinwerfer + Pan/Tilt (spaeter)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 2400
+      },
+      "cavities": [
+        {
+          "id": "Ax_Ukh",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "L2bht0",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "Hp9hCr",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "AQ-Pyy",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "aBwPw2",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "MPIMtE",
+      "label": "Relais 19 (innen, Reihe 10) Motor-Relais (Pumpe, Spulen, Duesen, Lambda)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 2700
+      },
+      "cavities": [
+        {
+          "id": "XHauaT",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "QNVbV8",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "ocibjA",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "Pgsw1w",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "XrxVc-",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "u97zq2",
+      "label": "Relais 20 (aussen, Reihe 10) Servolenkung Einschalten",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 3000
+      },
+      "cavities": [
+        {
+          "id": "UQxmdj",
+          "signal": "30 Kl. 30 (rot von der Schiene)"
+        },
+        {
+          "id": "Nae1d9",
+          "signal": "87 Ausgang -> Sicherung (blau 2,5)"
+        },
+        {
+          "id": "EPNtiv",
+          "signal": "86 Spule +"
+        },
+        {
+          "id": "G_aFKo",
+          "signal": "85 Spule -"
+        },
+        {
+          "id": "EBEQrW",
+          "signal": "87a frei"
+        }
+      ]
+    },
+    {
+      "id": "s45PRB",
+      "label": "Sicherungskasten oben (F1-F10)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": -2400
+      },
+      "cavities": [
+        {
+          "id": "sbLNrM",
+          "signal": "F1 ein"
+        },
+        {
+          "id": "UQsHfN",
+          "signal": "F1 aus"
+        },
+        {
+          "id": "xvvHM7",
+          "signal": "F2 ein"
+        },
+        {
+          "id": "7_UYhf",
+          "signal": "F2 aus"
+        },
+        {
+          "id": "qywHDt",
+          "signal": "F3 ein"
+        },
+        {
+          "id": "y-ktrQ",
+          "signal": "F3 aus"
+        },
+        {
+          "id": "GWUtbS",
+          "signal": "F4 ein"
+        },
+        {
+          "id": "j_1iq1",
+          "signal": "F4 aus"
+        },
+        {
+          "id": "NHipUy",
+          "signal": "F5 ein"
+        },
+        {
+          "id": "1rJImg",
+          "signal": "F5 aus"
+        },
+        {
+          "id": "axMVge",
+          "signal": "F6 ein"
+        },
+        {
+          "id": "wHBWjn",
+          "signal": "F6 aus"
+        },
+        {
+          "id": "Snp3zx",
+          "signal": "F7 ein"
+        },
+        {
+          "id": "3Jl4qM",
+          "signal": "F7 aus"
+        },
+        {
+          "id": "n6BKV1",
+          "signal": "F8 ein"
+        },
+        {
+          "id": "CDZFkB",
+          "signal": "F8 aus"
+        },
+        {
+          "id": "gLPXY1",
+          "signal": "F9 ein"
+        },
+        {
+          "id": "3D56bS",
+          "signal": "F9 aus"
+        },
+        {
+          "id": "nPMjDJ",
+          "signal": "F10 ein"
+        },
+        {
+          "id": "3QTvQQ",
+          "signal": "F10 aus"
+        }
+      ]
+    },
+    {
+      "id": "29nQb6",
+      "label": "Sicherungskasten unten (F11-F20)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": 600
+      },
+      "cavities": [
+        {
+          "id": "7k-e0p",
+          "signal": "F11 ein"
+        },
+        {
+          "id": "Onv8DO",
+          "signal": "F11 aus"
+        },
+        {
+          "id": "Bc_mQf",
+          "signal": "F12 ein"
+        },
+        {
+          "id": "aj2fkI",
+          "signal": "F12 aus"
+        },
+        {
+          "id": "-4qJe5",
+          "signal": "F13 ein"
+        },
+        {
+          "id": "gF6nvv",
+          "signal": "F13 aus"
+        },
+        {
+          "id": "nIsf7D",
+          "signal": "F14 ein"
+        },
+        {
+          "id": "7Dkshq",
+          "signal": "F14 aus"
+        },
+        {
+          "id": "Z8Vi7P",
+          "signal": "F15 ein"
+        },
+        {
+          "id": "FWsbNS",
+          "signal": "F15 aus"
+        },
+        {
+          "id": "T0iOby",
+          "signal": "F16 ein"
+        },
+        {
+          "id": "tzQ8wr",
+          "signal": "F16 aus"
+        },
+        {
+          "id": "3MK9se",
+          "signal": "F17 ein"
+        },
+        {
+          "id": "cRqdin",
+          "signal": "F17 aus"
+        },
+        {
+          "id": "Xrbe27",
+          "signal": "F18 ein"
+        },
+        {
+          "id": "UCsShV",
+          "signal": "F18 aus"
+        },
+        {
+          "id": "osaucE",
+          "signal": "F19 ein"
+        },
+        {
+          "id": "BxCRKj",
+          "signal": "F19 aus"
+        },
+        {
+          "id": "UUdZpb",
+          "signal": "F20 ein"
+        },
+        {
+          "id": "A5WfZN",
+          "signal": "F20 aus"
+        }
+      ]
+    },
+    {
+      "id": "CymZUW",
+      "label": "Kleinsicherungen Kl. 30 (FK-Block, Vorschlag)",
+      "schematicPosition": {
+        "x": 2700,
+        "y": 1600
+      },
+      "cavities": [
+        {
+          "id": "Tv0002",
+          "signal": "1 Einspeisung Kl. 30"
+        },
+        {
+          "id": "OHpe8K",
+          "signal": "2 FK1 aus: +12V_STEUER (Spulen-Plus, ULN-COM, Parkmodus-Spule)"
+        },
+        {
+          "id": "ErFFwG",
+          "signal": "3 FK2 aus: Kl. 30 vorn (X1B/8)"
+        },
+        {
+          "id": "KEmMpW",
+          "signal": "4 FK3 aus: Hilfsrelais Zuendschalter"
+        },
+        {
+          "id": "FUfjZS",
+          "signal": "5 FK4 aus: Batteriemessung (J6/2)"
+        },
+        {
+          "id": "jDiZpd",
+          "signal": "6 FK5 aus: Parkmodus-Kontakt"
+        },
+        {
+          "id": "1Djw64",
+          "signal": "7 FK6 aus: Warnblinkschalter Weckpfad"
+        }
+      ]
+    },
+    {
+      "id": "lIFNcA",
+      "label": "Anlasser-Sicherung FA (Vorschlag)",
+      "schematicPosition": {
+        "x": 2700,
+        "y": 2200
+      },
+      "cavities": [
+        {
+          "id": "VZx7C7",
+          "signal": "1 ein Kl. 30"
+        },
+        {
+          "id": "sAXpz6",
+          "signal": "2 aus -> Anlasser-Relais 30"
+        }
+      ]
+    },
+    {
+      "id": "5oeoAn",
+      "label": "Sicherung FZL ZL180-Zuleitung (Vorschlag)",
+      "schematicPosition": {
+        "x": 2700,
+        "y": 2500
+      },
+      "cavities": [
+        {
+          "id": "uwGGEz",
+          "signal": "1 ein kleine Klemme Schiene"
+        },
+        {
+          "id": "yPrUxC",
+          "signal": "2 aus -> ZL180 Eingang"
+        }
+      ]
+    },
+    {
+      "id": "6DuKOa",
+      "label": "ZL180 Kl.-15-Relais (200 A)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 2400
+      },
+      "cavities": [
+        {
+          "id": "MMJyJk",
+          "signal": "1 Bolzen Eingang Kl. 30"
+        },
+        {
+          "id": "lHXqVV",
+          "signal": "2 Bolzen Ausgang Kl. 15"
+        },
+        {
+          "id": "V5GIVj",
+          "signal": "3 Spule + (Zuend-Plus)"
+        },
+        {
+          "id": "fofj-6",
+          "signal": "4 Spule - (IRLZ44N, J2/2)"
+        }
+      ]
+    },
+    {
+      "id": "E4Nt2e",
+      "label": "Freilaufdiode ZL180 (1N4007, an den Spulenklemmen)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": 2400
+      },
+      "cavities": [
+        {
+          "id": "1DUTG2",
+          "signal": "1 Kathode (Ring) -> Spule +"
+        },
+        {
+          "id": "vv4PDh",
+          "signal": "2 Anode -> Spule -"
+        }
+      ]
+    },
+    {
+      "id": "oBoU80",
+      "label": "Kl.-15-Verteiler (Vorschlag)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 3000
+      },
+      "cavities": [
+        {
+          "id": "daxYNY",
+          "signal": "1 Einspeisung vom ZL180-Ausgang"
+        },
+        {
+          "id": "6Abvrs",
+          "signal": "2 F30 aus (80 A): X2 nach vorn"
+        },
+        {
+          "id": "WSdaHQ",
+          "signal": "3 F15a aus: Speeduino"
+        },
+        {
+          "id": "a8RgZN",
+          "signal": "4 F15b aus: Kl.-15-Messung J6/3 + Luefter-Pull-up J1/1"
+        },
+        {
+          "id": "BJkYFU",
+          "signal": "5 F15c aus: Luefter-Leistung (Variante A/B offen)"
+        },
+        {
+          "id": "6PoBLp",
+          "signal": "6 F15d aus: 12-V-Dosen (Ort offen)"
+        },
+        {
+          "id": "9gSiit",
+          "signal": "7 F15e aus: Ventilbox 12 V Steuerung"
+        },
+        {
+          "id": "1O6ZkH",
+          "signal": "8 F15f aus: Ventilbox 12 V EPB"
         }
       ]
     },
@@ -414,286 +1810,2581 @@
       "id": "pzIuYQ",
       "label": "Hilfsrelais Zuendschalter (Relaisbox)",
       "schematicPosition": {
-        "x": 1800,
-        "y": 2000
+        "x": 2700,
+        "y": 2800
       },
       "cavities": [
         {
-          "id": "JOTI2T",
-          "signal": "30 Kl. 30"
+          "id": "qHEvvM",
+          "signal": "30 Kl. 30 ueber FK3"
         },
         {
-          "id": "L60lYj",
-          "signal": "85 Spule + Kl. 30"
+          "id": "-LiX8S",
+          "signal": "87 Zuend-Plus geschaltet"
         },
         {
-          "id": "UgFehE",
-          "signal": "86 Spule - -> Ader nach vorn -> Zuendschalter (schaltet gegen Masse)"
+          "id": "NVP6zo",
+          "signal": "86 Spule + Kl. 30 ueber FK3"
         },
         {
-          "id": "Fuwpgn",
-          "signal": "87 Zuend-Plus geschaltet (kleiner 5-V-Wandler, Spule + ZL180, Ader nach vorn Lenkrad/MCP2003)"
+          "id": "yjBPda",
+          "signal": "85 Spule - -> X7/1 -> Zuendschalter (schaltet gegen Masse)"
+        }
+      ]
+    },
+    {
+      "id": "3br0wz",
+      "label": "Freilaufdiode Hilfsrelais (1N4007, Vorschlag)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 3100
+      },
+      "cavities": [
+        {
+          "id": "yfyXsz",
+          "signal": "1 Kathode (Ring) -> 86"
+        },
+        {
+          "id": "cScZYr",
+          "signal": "2 Anode -> 85"
+        }
+      ]
+    },
+    {
+      "id": "oI9rF3",
+      "label": "Sicherung FZ Zuend-Plus vorn (Vorschlag)",
+      "schematicPosition": {
+        "x": 2700,
+        "y": 3100
+      },
+      "cavities": [
+        {
+          "id": "VUOe0k",
+          "signal": "1 ein Zuend-Plus"
+        },
+        {
+          "id": "onlHnI",
+          "signal": "2 aus -> X7/2 Lenkrad + MCP2003"
+        }
+      ]
+    },
+    {
+      "id": "b2MTnM",
+      "label": "Parkmodus-Relais (Kleinrelais, Vorschlag)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 2800
+      },
+      "cavities": [
+        {
+          "id": "Zy06Uj",
+          "signal": "30 Kl. 30 ueber FK5"
+        },
+        {
+          "id": "QhZ5Qz",
+          "signal": "87 -> Dioden-ODER 5-V-Wandler"
+        },
+        {
+          "id": "U_zaxK",
+          "signal": "86 Spule + (+12V_STEUER)"
+        },
+        {
+          "id": "ZW0pWF",
+          "signal": "85 Spule - (ULN A OUT7)"
+        }
+      ]
+    },
+    {
+      "id": "qwnsiL",
+      "label": "Dioden-ODER 5-V-Wandler (3 x 1N5819, Vorschlag)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 2200
+      },
+      "cavities": [
+        {
+          "id": "a87XEn",
+          "signal": "1 Anode A: Zuend-Plus (Hilfsrelais 87)"
+        },
+        {
+          "id": "3ewb5T",
+          "signal": "2 Anode B: Parkmodus-Relais 87"
+        },
+        {
+          "id": "NupaBT",
+          "signal": "3 Anode C: Warnblinkschalter Kontakt B"
+        },
+        {
+          "id": "NCNEBo",
+          "signal": "4 Kathode gemeinsam -> Wandler In +"
+        }
+      ]
+    },
+    {
+      "id": "97TM8O",
+      "label": "Anlasser-Relais (Sonderrelais in der Relaisbox)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 3600
+      },
+      "cavities": [
+        {
+          "id": "cizzLB",
+          "signal": "30 Kl. 30 ueber FA"
+        },
+        {
+          "id": "LaQ3f9",
+          "signal": "87 Kl. 50 -> Magnetschalter Anlasser"
+        },
+        {
+          "id": "aVjZxx",
+          "signal": "86 Spule + vom Startknopf (X7/6, V10 vorn)"
+        },
+        {
+          "id": "8ktKWx",
+          "signal": "85 Spule - -> ULN C OUT7 (Freigabe BEREIT)"
+        }
+      ]
+    },
+    {
+      "id": "5OkjJ0",
+      "label": "Dioden-ODER Bremslicht (2 x 1N5819, Prinzip festgelegt 2026-10-24)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": -600
+      },
+      "cavities": [
+        {
+          "id": "TyXihf",
+          "signal": "1 Anode A: Relais 11 ueber F11"
+        },
+        {
+          "id": "lKCUqH",
+          "signal": "2 Anode B: Not-Leitung X7/4"
+        },
+        {
+          "id": "XmhhUO",
+          "signal": "3 Kathode gemeinsam -> X3/6 + X3/9"
+        }
+      ]
+    },
+    {
+      "id": "X2ZiB2",
+      "label": "Motor-Gruppe Unterverteilung (offen)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": 1800
+      },
+      "cavities": [
+        {
+          "id": "mwMitD",
+          "signal": "1 Einspeisung von F19"
+        },
+        {
+          "id": "GHvhKV",
+          "signal": "2 Benzinpumpe"
+        },
+        {
+          "id": "JtrKqJ",
+          "signal": "3 Zuendspulen"
+        },
+        {
+          "id": "SeiIhs",
+          "signal": "4 Einspritzduesen"
+        },
+        {
+          "id": "JnUAIE",
+          "signal": "5 Lambda-Heizung"
+        }
+      ]
+    },
+    {
+      "id": "IQLiBP",
+      "label": "Freilaufdiode Motor-Relais 19 (1N4007, Vorschlag)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": 1500
+      },
+      "cavities": [
+        {
+          "id": "gA3Rd8",
+          "signal": "1 Kathode (Ring) -> 86"
+        },
+        {
+          "id": "q-rimT",
+          "signal": "2 Anode -> 85"
+        }
+      ]
+    },
+    {
+      "id": "RiqJ2x",
+      "label": "Massebolzen Box (zentraler Massepunkt, Plan User: an die Box geschweisst)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 1200
+      },
+      "cavities": [
+        {
+          "id": "boO8X9",
+          "signal": "1 Masseband -> Batterie Minus"
+        },
+        {
+          "id": "ScFlRC",
+          "signal": "2 Treiberplatine GND"
+        },
+        {
+          "id": "HxUwTH",
+          "signal": "3 Nucleo J2/3 GND"
+        },
+        {
+          "id": "xmuqVg",
+          "signal": "4 Nucleo J2/1 Source IRLZ44N"
+        },
+        {
+          "id": "W_2Is8",
+          "signal": "5 Speeduino GND (Serial3)"
+        },
+        {
+          "id": "ZyIEB9",
+          "signal": "6 Speeduino Lastmasse"
+        },
+        {
+          "id": "Bw5YB3",
+          "signal": "7 5-V-Wandler In GND"
+        },
+        {
+          "id": "xGE5QQ",
+          "signal": "8 Warnblinkschalter Kontakt A"
+        },
+        {
+          "id": "jx8IUV",
+          "signal": "9 CAN Box Pin 4 GND"
+        },
+        {
+          "id": "G5ESm9",
+          "signal": "10 Reserve"
+        }
+      ]
+    },
+    {
+      "id": "4slUt4",
+      "label": "X1B Pigtail Box DT04-12P (-> Strang X1B)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": -2400
+      },
+      "cavities": [
+        {
+          "id": "hoON0p",
+          "signal": "1 Abblendlicht L+R"
+        },
+        {
+          "id": "d57hs7",
+          "signal": "2 Fernlicht L+R"
+        },
+        {
+          "id": "W21SiP",
+          "signal": "3 Standlicht/TFL L+R"
+        },
+        {
+          "id": "raljUN",
+          "signal": "4 Blinker R"
+        },
+        {
+          "id": "xjqvm8",
+          "signal": "5 Blinker L"
+        },
+        {
+          "id": "thrIel",
+          "signal": "6 Nebel L+R"
+        },
+        {
+          "id": "su_WoQ",
+          "signal": "7 Servolenkung Einschalten"
+        },
+        {
+          "id": "ixdSSu",
+          "signal": "8 Kl. 30 Dauerplus vorn"
+        },
+        {
+          "id": "6ddw_D",
+          "signal": "9 Zusatz-Fernlicht (Relais 13)"
+        },
+        {
+          "id": "eu70qm",
+          "signal": "10 Offroad Mitte (Relais 14)"
+        },
+        {
+          "id": "N1eOo0",
+          "signal": "11 Spiegelheizung (Relais 12)"
+        },
+        {
+          "id": "GHiGmS",
+          "signal": "12 Reserve (Blindstopfen)"
+        }
+      ]
+    },
+    {
+      "id": "A5ZyJ-",
+      "label": "X3 Pigtail Box DT04-12P (-> Strang X3)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": -600
+      },
+      "cavities": [
+        {
+          "id": "MiZO5R",
+          "signal": "1 frei (Blindstopfen)"
+        },
+        {
+          "id": "qTFbFK",
+          "signal": "2 Rueckfahrlicht"
+        },
+        {
+          "id": "OMy2n8",
+          "signal": "3 Ruecklicht R"
+        },
+        {
+          "id": "AO3y3n",
+          "signal": "4 Blinker R"
+        },
+        {
+          "id": "CwVu1F",
+          "signal": "5 Nebelschluss"
+        },
+        {
+          "id": "ASHz2l",
+          "signal": "6 Bremslicht R"
+        },
+        {
+          "id": "boxG-q",
+          "signal": "7 Offroad Heck"
+        },
+        {
+          "id": "JQU4eB",
+          "signal": "8 Zusatz-Rueckfahrlicht"
+        },
+        {
+          "id": "xhj4s0",
+          "signal": "9 Bremslicht L"
+        },
+        {
+          "id": "eLiqEH",
+          "signal": "10 Ruecklicht L"
+        },
+        {
+          "id": "E6a-q3",
+          "signal": "11 Blinker L"
+        },
+        {
+          "id": "2gW7_f",
+          "signal": "12 frei (Blindstopfen)"
+        }
+      ]
+    },
+    {
+      "id": "dVG4mY",
+      "label": "X7 Pigtail Box DT04-08P (-> Strang X7)",
+      "schematicPosition": {
+        "x": -900,
+        "y": 1800
+      },
+      "cavities": [
+        {
+          "id": "s6DxYw",
+          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 85)"
+        },
+        {
+          "id": "svcCfU",
+          "signal": "2 Zuend-Plus (Hilfsrelais 87 ueber FZ) -> Lenkrad + MCP2003"
+        },
+        {
+          "id": "D_Ynzw",
+          "signal": "3 +5 V kleine Schiene -> Front-Nucleo E5V"
+        },
+        {
+          "id": "VvoPHb",
+          "signal": "4 Bremslicht-Not-Leitung -> Dioden-ODER"
+        },
+        {
+          "id": "TBjl-N",
+          "signal": "5 Motor-Schalter -> Motor-Relais 86"
+        },
+        {
+          "id": "SLhWjj",
+          "signal": "6 Start -> Anlasser-Relais 86"
+        },
+        {
+          "id": "ZU8K50",
+          "signal": "7 Reserve (Blindstopfen)"
+        },
+        {
+          "id": "6PAnit",
+          "signal": "8 Reserve (Blindstopfen)"
+        }
+      ]
+    },
+    {
+      "id": "C5JkAk",
+      "label": "CAN Pigtail Box DT04-04P (-> Strang CAN)",
+      "schematicPosition": {
+        "x": -900,
+        "y": -1200
+      },
+      "cavities": [
+        {
+          "id": "gxOp5F",
+          "signal": "1 CAN-H"
+        },
+        {
+          "id": "7qnr2j",
+          "signal": "2 CAN-L"
+        },
+        {
+          "id": "ePubv5",
+          "signal": "3 +5 V grosse Schiene (durch die Box zum Elektronik-Koffer)"
+        },
+        {
+          "id": "0PWQFh",
+          "signal": "4 GND"
+        }
+      ]
+    },
+    {
+      "id": "Or5ssq",
+      "label": "CAN Pigtail Elektronik-Koffer (offen)",
+      "schematicPosition": {
+        "x": -900,
+        "y": -1600
+      },
+      "cavities": [
+        {
+          "id": "LlP_Tx",
+          "signal": "1 CAN-H"
+        },
+        {
+          "id": "Q6Tjqn",
+          "signal": "2 CAN-L"
+        },
+        {
+          "id": "V3lU6B",
+          "signal": "3 +5 V grosse Schiene"
+        },
+        {
+          "id": "1i2Hsr",
+          "signal": "4 GND"
+        }
+      ]
+    },
+    {
+      "id": "VVg-2z",
+      "label": "Durchfuehrung X2 (16 mm2 Kl. 15 nach vorn)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": 3000
+      },
+      "cavities": [
+        {
+          "id": "GHXpvY",
+          "signal": "1 X2 Kl. 15 -> Front-Sicherungsblock"
+        }
+      ]
+    },
+    {
+      "id": "auDrUx",
+      "label": "Durchfuehrung Batterie-Zuleitung (Kl. 30)",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 0
+      },
+      "cavities": [
+        {
+          "id": "ZECGlJ",
+          "signal": "1 von der Hauptsicherung an der Batterie"
+        }
+      ]
+    },
+    {
+      "id": "_wm9Hg",
+      "label": "Masseband Box -> Batterie Minus",
+      "schematicPosition": {
+        "x": 1800,
+        "y": 1700
+      },
+      "cavities": [
+        {
+          "id": "wkUblR",
+          "signal": "1 Batterie Minus"
+        }
+      ]
+    },
+    {
+      "id": "JthYuS",
+      "label": "Durchfuehrung Kl. 50 Anlasser",
+      "schematicPosition": {
+        "x": 5400,
+        "y": 3600
+      },
+      "cavities": [
+        {
+          "id": "aLw1u_",
+          "signal": "1 Kl. 50 -> Magnetschalter"
+        }
+      ]
+    },
+    {
+      "id": "Ewc4MO",
+      "label": "Durchfuehrung Motor-Gruppe (X5, Leistung)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": 1800
+      },
+      "cavities": [
+        {
+          "id": "cAl1hM",
+          "signal": "1 Benzinpumpe"
+        },
+        {
+          "id": "KrXVkA",
+          "signal": "2 Zuendspulen"
+        },
+        {
+          "id": "SVkzpV",
+          "signal": "3 Einspritzduesen"
+        },
+        {
+          "id": "Q_tnNb",
+          "signal": "4 Lambda-Heizung"
+        }
+      ]
+    },
+    {
+      "id": "wJVR3w",
+      "label": "Nachlaufpumpe V51 (Ausgang offen)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": 1300
+      },
+      "cavities": [
+        {
+          "id": "V-W9UK",
+          "signal": "1 + von F4"
+        }
+      ]
+    },
+    {
+      "id": "XNJ891",
+      "label": "Spaeter: Zusatzverbraucher (Ausgaenge offen)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": 2200
+      },
+      "cavities": [
+        {
+          "id": "DIFOHf",
+          "signal": "1 Rundumleuchte (F16)"
+        },
+        {
+          "id": "0Mkoj1",
+          "signal": "2 Nahfeldlicht (F17)"
+        },
+        {
+          "id": "UeS52Y",
+          "signal": "3 Suchscheinwerfer (F18)"
+        }
+      ]
+    },
+    {
+      "id": "9o_16G",
+      "label": "Ventilbox / Elektronik-Koffer 12 V (offen)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": 2600
+      },
+      "cavities": [
+        {
+          "id": "7ZZPgS",
+          "signal": "1 12 V Steuerung (F15e)"
+        },
+        {
+          "id": "wnu52g",
+          "signal": "2 12 V EPB (F15f)"
         }
       ]
     }
   ],
-  "terminals": [
-    {
-      "id": "U7xvOd",
-      "schematicPosition": {
-        "x": 900,
-        "y": 300
-      },
-      "signal": "Zentraler Massepunkt Box",
-      "type": "Ring"
-    },
-    {
-      "id": "LMfxM1",
-      "schematicPosition": {
-        "x": 900,
-        "y": -300
-      },
-      "signal": "Kl.-30-Verteilerschiene",
-      "type": "Ring"
-    },
-    {
-      "id": "Yv_SOm",
-      "schematicPosition": {
-        "x": 900,
-        "y": 700
-      },
-      "signal": "ZL180 Bolzen Kl. 15 (Ausgang)",
-      "type": "Ring"
-    }
-  ],
+  "terminals": [],
   "splices": [],
   "wires": [
     {
-      "id": "qFiQmA",
+      "id": "IOxeAW",
       "color": "Red",
       "source": {
-        "id": "xSrWLY",
-        "handle": "KlNfpr"
+        "id": "qUx7Oo",
+        "handle": "34dqX3"
       },
       "target": {
-        "id": "6Mppmd",
-        "handle": "WJ_hLO"
-      }
+        "id": "rjALtd",
+        "handle": "b5hLvF"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 01/30 (Querschnitt nicht gemessen)"
     },
     {
-      "id": "5eJyQ9",
-      "color": "White",
+      "id": "GZmATR",
+      "color": "Blue",
       "source": {
-        "id": "xSrWLY",
-        "handle": "BQuXpx"
+        "id": "rjALtd",
+        "handle": "QL10P7"
       },
       "target": {
-        "id": "6Mppmd",
-        "handle": "kXToEr"
-      }
+        "id": "s45PRB",
+        "handle": "sbLNrM"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 01/87 -> F1 ein"
     },
     {
-      "id": "0igFSN",
-      "color": "Black",
+      "id": "s6fP-R",
+      "color": "Red",
       "source": {
-        "id": "6Mppmd",
-        "handle": "LugaBQ"
+        "id": "qUx7Oo",
+        "handle": "vX6goq"
       },
       "target": {
-        "id": "U7xvOd",
-        "handle": "Terminal"
+        "id": "a0fsbr",
+        "handle": "i82nBI"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 02/30 (Querschnitt nicht gemessen)"
     },
     {
-      "id": "WEnz91",
-      "color": "White",
+      "id": "LVxcur",
+      "color": "Blue",
       "source": {
-        "id": "bNs6UP",
-        "handle": "t3O2Vc"
+        "id": "a0fsbr",
+        "handle": "rqiUyS"
       },
       "target": {
-        "id": "_cY04P",
-        "handle": "uKdMcb"
+        "id": "s45PRB",
+        "handle": "xvvHM7"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[gebaut] 2,5 mm2 Relais 02/87 -> F2 ein"
     },
     {
-      "id": "_eO9jo",
+      "id": "bimnM9",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "WuTf5l"
+      },
+      "target": {
+        "id": "srdZCG",
+        "handle": "lfU_-N"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 03/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "65JkY0",
+      "color": "Blue",
+      "source": {
+        "id": "srdZCG",
+        "handle": "EQXBje"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "qywHDt"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 03/87 -> F3 ein"
+    },
+    {
+      "id": "Fc24Yc",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "ewS_5s"
+      },
+      "target": {
+        "id": "rf6gkt",
+        "handle": "gR_5ov"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 04/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "YILA5E",
+      "color": "Blue",
+      "source": {
+        "id": "rf6gkt",
+        "handle": "SOoTTA"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "GWUtbS"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 04/87 -> F4 ein"
+    },
+    {
+      "id": "vH-nz9",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "4MBI0T"
+      },
+      "target": {
+        "id": "lbktpC",
+        "handle": "u8O3Rs"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 05/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "dMkZWc",
+      "color": "Blue",
+      "source": {
+        "id": "lbktpC",
+        "handle": "estao3"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "NHipUy"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 05/87 -> F5 ein"
+    },
+    {
+      "id": "17KjMr",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "WN_spO"
+      },
+      "target": {
+        "id": "0Ge54j",
+        "handle": "TEX6vy"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 06/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "AqYAyS",
+      "color": "Blue",
+      "source": {
+        "id": "0Ge54j",
+        "handle": "ADYD-L"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "axMVge"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 06/87 -> F6 ein"
+    },
+    {
+      "id": "KDsRxo",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "StPThI"
+      },
+      "target": {
+        "id": "yoRNkG",
+        "handle": "hN-mOz"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 07/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "amBpAp",
+      "color": "Blue",
+      "source": {
+        "id": "yoRNkG",
+        "handle": "HnBhV9"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "Snp3zx"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 07/87 -> F7 ein"
+    },
+    {
+      "id": "3TInzT",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "6ji7gJ"
+      },
+      "target": {
+        "id": "Q1Emuv",
+        "handle": "ncimzD"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 08/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "YuobaD",
+      "color": "Blue",
+      "source": {
+        "id": "Q1Emuv",
+        "handle": "MHnMPa"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "n6BKV1"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 08/87 -> F8 ein"
+    },
+    {
+      "id": "YKM-iQ",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "wwsaf6"
+      },
+      "target": {
+        "id": "nYaRNY",
+        "handle": "-jBmJk"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 09/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "j2u7_F",
+      "color": "Blue",
+      "source": {
+        "id": "nYaRNY",
+        "handle": "Qx3P9M"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "gLPXY1"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 09/87 -> F9 ein"
+    },
+    {
+      "id": "pU_XJE",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "JjUAxC"
+      },
+      "target": {
+        "id": "_R0dLw",
+        "handle": "hGHdvZ"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 10/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "j3QKHI",
+      "color": "Blue",
+      "source": {
+        "id": "_R0dLw",
+        "handle": "qNn-i_"
+      },
+      "target": {
+        "id": "s45PRB",
+        "handle": "nPMjDJ"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 10/87 -> F10 ein"
+    },
+    {
+      "id": "qu4MnY",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "rbvv2_"
+      },
+      "target": {
+        "id": "GbTJhF",
+        "handle": "4b3Mzx"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 11/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "sX_4Le",
+      "color": "Blue",
+      "source": {
+        "id": "GbTJhF",
+        "handle": "o9agQ7"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "7k-e0p"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 11/87 -> F11 ein"
+    },
+    {
+      "id": "VgdwRC",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "Hyn4jZ"
+      },
+      "target": {
+        "id": "Pcbsa4",
+        "handle": "nX41RU"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 12/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "OhOluz",
+      "color": "Blue",
+      "source": {
+        "id": "Pcbsa4",
+        "handle": "5nLMeu"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "Bc_mQf"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 12/87 -> F12 ein"
+    },
+    {
+      "id": "B5V3eV",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "RO2cJ4"
+      },
+      "target": {
+        "id": "_NCDEJ",
+        "handle": "Y-Ovgv"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 13/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "qFfMD1",
+      "color": "Blue",
+      "source": {
+        "id": "_NCDEJ",
+        "handle": "T3WCDp"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "-4qJe5"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 13/87 -> F13 ein"
+    },
+    {
+      "id": "S4MHTs",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "X74Ykl"
+      },
+      "target": {
+        "id": "K6QuIa",
+        "handle": "SSJBDe"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 14/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "nBVijl",
+      "color": "Blue",
+      "source": {
+        "id": "K6QuIa",
+        "handle": "ZKOupW"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "nIsf7D"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 14/87 -> F14 ein"
+    },
+    {
+      "id": "KLMK-N",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "zP1F-N"
+      },
+      "target": {
+        "id": "wjASyr",
+        "handle": "51vWKU"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 15/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "lOqqBH",
+      "color": "Blue",
+      "source": {
+        "id": "wjASyr",
+        "handle": "4CMOeN"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "Z8Vi7P"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 15/87 -> F15 ein"
+    },
+    {
+      "id": "Mb0Ff7",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "QYRhBs"
+      },
+      "target": {
+        "id": "alwFC7",
+        "handle": "n6Mj_L"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 16/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "tnWyY1",
+      "color": "Blue",
+      "source": {
+        "id": "alwFC7",
+        "handle": "YfopaA"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "T0iOby"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 16/87 -> F16 ein"
+    },
+    {
+      "id": "eqFyFS",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "lvUEPF"
+      },
+      "target": {
+        "id": "B-yIi6",
+        "handle": "gkOHa6"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 17/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "BwUf4S",
+      "color": "Blue",
+      "source": {
+        "id": "B-yIi6",
+        "handle": "9pON5q"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "3MK9se"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 17/87 -> F17 ein"
+    },
+    {
+      "id": "L7CJWh",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "e-7V4Y"
+      },
+      "target": {
+        "id": "VPs_o8",
+        "handle": "Ax_Ukh"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 18/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "KyJGeL",
+      "color": "Blue",
+      "source": {
+        "id": "VPs_o8",
+        "handle": "L2bht0"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "Xrbe27"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 18/87 -> F18 ein"
+    },
+    {
+      "id": "T4W_VX",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "0003VU"
+      },
+      "target": {
+        "id": "MPIMtE",
+        "handle": "XHauaT"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 19/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "F-CAtj",
+      "color": "Blue",
+      "source": {
+        "id": "MPIMtE",
+        "handle": "QNVbV8"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "osaucE"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 19/87 -> F19 ein"
+    },
+    {
+      "id": "S0nIDx",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "Qrbmil"
+      },
+      "target": {
+        "id": "u97zq2",
+        "handle": "UQxmdj"
+      },
+      "identLabel": "[gebaut] Kl. 30 Schiene -> Relais 20/30 (Querschnitt nicht gemessen)"
+    },
+    {
+      "id": "r5qj4U",
+      "color": "Blue",
+      "source": {
+        "id": "u97zq2",
+        "handle": "Nae1d9"
+      },
+      "target": {
+        "id": "29nQb6",
+        "handle": "UUdZpb"
+      },
+      "identLabel": "[gebaut] 2,5 mm2 Relais 20/87 -> F20 ein"
+    },
+    {
+      "id": "iC-b2L",
       "color": "Gray",
       "source": {
+        "id": "1vvZDh",
+        "handle": "pBtPIf"
+      },
+      "target": {
+        "id": "rjALtd",
+        "handle": "Si6hvA"
+      },
+      "identLabel": "[gebaut] Schleife innen: graues Kabel -> Relais 01/86 (Querschnitt messen)"
+    },
+    {
+      "id": "2HF5wa",
+      "color": "Black",
+      "source": {
+        "id": "rjALtd",
+        "handle": "Si6hvA"
+      },
+      "target": {
+        "id": "srdZCG",
+        "handle": "OeYUoZ"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 01/86 -> 03/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "NlNYxy",
+      "color": "Black",
+      "source": {
+        "id": "srdZCG",
+        "handle": "OeYUoZ"
+      },
+      "target": {
+        "id": "lbktpC",
+        "handle": "M7YJhv"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 03/86 -> 05/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "5b4ImM",
+      "color": "Black",
+      "source": {
+        "id": "lbktpC",
+        "handle": "M7YJhv"
+      },
+      "target": {
+        "id": "yoRNkG",
+        "handle": "ytdoTG"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 05/86 -> 07/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "QwKCnM",
+      "color": "Black",
+      "source": {
+        "id": "yoRNkG",
+        "handle": "ytdoTG"
+      },
+      "target": {
+        "id": "nYaRNY",
+        "handle": "-hlBKe"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 07/86 -> 09/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "zol6cp",
+      "color": "Black",
+      "source": {
+        "id": "nYaRNY",
+        "handle": "-hlBKe"
+      },
+      "target": {
+        "id": "GbTJhF",
+        "handle": "fypbmE"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 09/86 -> 11/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "TNgsV_",
+      "color": "Black",
+      "source": {
+        "id": "GbTJhF",
+        "handle": "fypbmE"
+      },
+      "target": {
+        "id": "_NCDEJ",
+        "handle": "jTCAgk"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 11/86 -> 13/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "lIhOAH",
+      "color": "Black",
+      "source": {
+        "id": "_NCDEJ",
+        "handle": "jTCAgk"
+      },
+      "target": {
+        "id": "wjASyr",
+        "handle": "9MDp-6"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 13/86 -> 15/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "jQrb2k",
+      "color": "Black",
+      "source": {
+        "id": "wjASyr",
+        "handle": "9MDp-6"
+      },
+      "target": {
+        "id": "B-yIi6",
+        "handle": "PINGz4"
+      },
+      "identLabel": "[gebaut] Schleife innen: Relais 15/86 -> 17/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "eJtcyQ",
+      "color": "Gray",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "zazJMQ"
+      },
+      "target": {
+        "id": "a0fsbr",
+        "handle": "rTgWRS"
+      },
+      "identLabel": "[gebaut] Schleife aussen: graues Kabel -> Relais 02/86 (Querschnitt messen)"
+    },
+    {
+      "id": "ImxilB",
+      "color": "Black",
+      "source": {
+        "id": "a0fsbr",
+        "handle": "rTgWRS"
+      },
+      "target": {
+        "id": "rf6gkt",
+        "handle": "8BZVIz"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 02/86 -> 04/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "utp3cd",
+      "color": "Black",
+      "source": {
+        "id": "rf6gkt",
+        "handle": "8BZVIz"
+      },
+      "target": {
+        "id": "0Ge54j",
+        "handle": "riGl1E"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 04/86 -> 06/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "3kIax9",
+      "color": "Black",
+      "source": {
+        "id": "0Ge54j",
+        "handle": "riGl1E"
+      },
+      "target": {
+        "id": "Q1Emuv",
+        "handle": "TbQgxM"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 06/86 -> 08/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "tDZ3gx",
+      "color": "Black",
+      "source": {
+        "id": "Q1Emuv",
+        "handle": "TbQgxM"
+      },
+      "target": {
+        "id": "_R0dLw",
+        "handle": "WMg-4p"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 08/86 -> 10/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "f5xHTF",
+      "color": "Black",
+      "source": {
+        "id": "_R0dLw",
+        "handle": "WMg-4p"
+      },
+      "target": {
+        "id": "Pcbsa4",
+        "handle": "7EQMVv"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 10/86 -> 12/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "Hs_jbo",
+      "color": "Black",
+      "source": {
+        "id": "Pcbsa4",
+        "handle": "7EQMVv"
+      },
+      "target": {
+        "id": "K6QuIa",
+        "handle": "4lHHGC"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 12/86 -> 14/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "7YPcRV",
+      "color": "Black",
+      "source": {
+        "id": "K6QuIa",
+        "handle": "4lHHGC"
+      },
+      "target": {
+        "id": "alwFC7",
+        "handle": "yP_ww5"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 14/86 -> 16/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "BE1R27",
+      "color": "Black",
+      "source": {
+        "id": "alwFC7",
+        "handle": "yP_ww5"
+      },
+      "target": {
+        "id": "VPs_o8",
+        "handle": "Hp9hCr"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 16/86 -> 18/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "4I7OPG",
+      "color": "Black",
+      "source": {
+        "id": "VPs_o8",
+        "handle": "Hp9hCr"
+      },
+      "target": {
+        "id": "u97zq2",
+        "handle": "EPNtiv"
+      },
+      "identLabel": "[gebaut] Schleife aussen: Relais 18/86 -> 20/86 (schwarz = Spulen-Plus, nicht Masse!)"
+    },
+    {
+      "id": "fsOxG5",
+      "color": "Violet",
+      "source": {
+        "id": "rjALtd",
+        "handle": "ZNEm8K"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "nS-u1B"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 01/85 -> Steuerstecker Pin 1",
+      "stripeColor": "White"
+    },
+    {
+      "id": "uX4qRA",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "nS-u1B"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "iWZ0Xd"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 1 -> ULN A OUT1 (Pin 16)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "zoC9aP",
+      "color": "Violet",
+      "source": {
+        "id": "a0fsbr",
+        "handle": "C2qMAK"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "QYYLLP"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 02/85 -> Steuerstecker Pin 1",
+      "stripeColor": "White"
+    },
+    {
+      "id": "wrqGVY",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "QYYLLP"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "09Vvh9"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 1 -> ULN B OUT1 (Pin 16)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "yyDd_P",
+      "color": "Violet",
+      "source": {
+        "id": "srdZCG",
+        "handle": "mYOQ0X"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "GbEjEW"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 03/85 -> Steuerstecker Pin 2",
+      "stripeColor": "White"
+    },
+    {
+      "id": "fL5UdO",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "GbEjEW"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "N-93FL"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 2 -> ULN A OUT2 (Pin 15)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "mP0dXy",
+      "color": "Violet",
+      "source": {
+        "id": "rf6gkt",
+        "handle": "gi79Nt"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "MIaLta"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 04/85 -> Steuerstecker Pin 2",
+      "stripeColor": "White"
+    },
+    {
+      "id": "lAHJ1J",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "MIaLta"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "Teq1tS"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 2 -> ULN A OUT6 (Pin 11)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "4fXcbK",
+      "color": "Violet",
+      "source": {
+        "id": "lbktpC",
+        "handle": "yO4A9T"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "5ofEqj"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 05/85 -> Steuerstecker Pin 3",
+      "stripeColor": "White"
+    },
+    {
+      "id": "r-VFRA",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "5ofEqj"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "W8Fjbi"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 3 -> ULN B OUT6 (Pin 11)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "RcNekV",
+      "color": "Violet",
+      "source": {
+        "id": "0Ge54j",
+        "handle": "8sg1Of"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "qvWHmS"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 06/85 -> Steuerstecker Pin 3",
+      "stripeColor": "White"
+    },
+    {
+      "id": "hqs5Yf",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "qvWHmS"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "C2MkwL"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 3 -> ULN A OUT3 (Pin 14)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Xt8xyz",
+      "color": "Violet",
+      "source": {
+        "id": "yoRNkG",
+        "handle": "dJLAKy"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "cvCE4N"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 07/85 -> Steuerstecker Pin 4",
+      "stripeColor": "White"
+    },
+    {
+      "id": "1djwnE",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "cvCE4N"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "PrKhmc"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 4 -> ULN B OUT2 (Pin 15)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "z7-vZs",
+      "color": "Violet",
+      "source": {
+        "id": "Q1Emuv",
+        "handle": "Wez_Pt"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "Eiwjd7"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 08/85 -> Steuerstecker Pin 4",
+      "stripeColor": "White"
+    },
+    {
+      "id": "C01MP-",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "Eiwjd7"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "jAKEip"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 4 -> ULN B OUT4 (Pin 13)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "ti-wxF",
+      "color": "Violet",
+      "source": {
+        "id": "nYaRNY",
+        "handle": "TOfMTy"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "DwRIeL"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 09/85 -> Steuerstecker Pin 5",
+      "stripeColor": "White"
+    },
+    {
+      "id": "NrK7yH",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "DwRIeL"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "8iEbMG"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 5 -> ULN B OUT5 (Pin 12)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "3eFSQZ",
+      "color": "Violet",
+      "source": {
+        "id": "_R0dLw",
+        "handle": "RpxkWy"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "hoNcUO"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 10/85 -> Steuerstecker Pin 5",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Nfzwrf",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "hoNcUO"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "yQ72tf"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 5 -> ULN B OUT3 (Pin 14)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "W1-BAy",
+      "color": "Violet",
+      "source": {
+        "id": "GbTJhF",
+        "handle": "VNQ6xR"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "_VG5fi"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 11/85 -> Steuerstecker Pin 6",
+      "stripeColor": "White"
+    },
+    {
+      "id": "H-T04V",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "_VG5fi"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "qxEWEe"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 6 -> ULN A OUT4 (Pin 13)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "0oER7z",
+      "color": "Violet",
+      "source": {
+        "id": "Pcbsa4",
+        "handle": "_0rmXT"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "bum8sc"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 12/85 -> Steuerstecker Pin 6",
+      "stripeColor": "White"
+    },
+    {
+      "id": "u2kuno",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "bum8sc"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "e3kYIA"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 6 -> ULN B OUT7 (Pin 10)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "M22pg1",
+      "color": "Violet",
+      "source": {
+        "id": "_NCDEJ",
+        "handle": "7hfqpy"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "fRnQqK"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 13/85 -> Steuerstecker Pin 7",
+      "stripeColor": "White"
+    },
+    {
+      "id": "J5L9Qv",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "fRnQqK"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "geq0zi"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 7 -> ULN C OUT1 (Pin 16)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "GwEpsj",
+      "color": "Violet",
+      "source": {
+        "id": "K6QuIa",
+        "handle": "JxrjOv"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "IkA_sA"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 14/85 -> Steuerstecker Pin 7",
+      "stripeColor": "White"
+    },
+    {
+      "id": "O7Kzcx",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "IkA_sA"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "UJZ6cg"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 7 -> ULN C OUT2 (Pin 15)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "U4Fz5e",
+      "color": "Violet",
+      "source": {
+        "id": "wjASyr",
+        "handle": "JWVlmk"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "qpqa-E"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 15/85 -> Steuerstecker Pin 8",
+      "stripeColor": "White"
+    },
+    {
+      "id": "sG-Mbt",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "qpqa-E"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "u8wRnt"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 8 -> ULN C OUT3 (Pin 14)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "TYf3Op",
+      "color": "Violet",
+      "source": {
+        "id": "alwFC7",
+        "handle": "uvpmXB"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "aUIYev"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 16/85 -> Steuerstecker Pin 8",
+      "stripeColor": "White"
+    },
+    {
+      "id": "JL_Hbc",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "aUIYev"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "XhyUyc"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 8 -> ULN C OUT4 (Pin 13)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "hRlF0n",
+      "color": "Violet",
+      "source": {
+        "id": "B-yIi6",
+        "handle": "M6lQRh"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "qPTY06"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 17/85 -> Steuerstecker Pin 9",
+      "stripeColor": "White"
+    },
+    {
+      "id": "pwRsEU",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "qPTY06"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "8Lk1rF"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 9 -> ULN C OUT5 (Pin 12)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "MprdYk",
+      "color": "Violet",
+      "source": {
+        "id": "VPs_o8",
+        "handle": "AQ-Pyy"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "3rgAqg"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 18/85 -> Steuerstecker Pin 9",
+      "stripeColor": "White"
+    },
+    {
+      "id": "LoCFqE",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "3rgAqg"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "rSkOKy"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 9 -> ULN C OUT6 (Pin 11)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Ygpujp",
+      "color": "Violet",
+      "source": {
+        "id": "u97zq2",
+        "handle": "G_aFKo"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "YUDdAq"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Relais 20/85 -> Steuerstecker Pin 10",
+      "stripeColor": "White"
+    },
+    {
+      "id": "zZeY-X",
+      "color": "Violet",
+      "source": {
+        "id": "zkqhwk",
+        "handle": "YUDdAq"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "_GrzDx"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 10 -> ULN A OUT5 (Pin 12)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "wFTyg9",
+      "color": "Violet",
+      "source": {
+        "id": "dVG4mY",
+        "handle": "TBjl-N"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "5v8A-z"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 X7/5 Motor-Schalter -> Steuerstecker innen Pin 12 (Leitung festgelegt 2026-11-01)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "BAZTqh",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "5v8A-z"
+      },
+      "target": {
+        "id": "MPIMtE",
+        "handle": "ocibjA"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 12 -> Motor-Relais 19/86 (Schleife 17 -> 19 darf nicht existieren: pruefen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "YKsoIL",
+      "color": "Violet",
+      "source": {
+        "id": "MPIMtE",
+        "handle": "Pgsw1w"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "V1RO0c"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Motor-Relais 19/85 -> Steuerstecker innen Pin 10",
+      "stripeColor": "White"
+    },
+    {
+      "id": "cCbLUo",
+      "color": "Violet",
+      "source": {
+        "id": "1vvZDh",
+        "handle": "V1RO0c"
+      },
+      "target": {
         "id": "_cY04P",
         "handle": "aKEFJg"
       },
-      "target": {
-        "id": "MuUAJ0",
-        "handle": "v0YgYc"
-      },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 10 -> Speeduino Pin 31 (Pumpenausgang, Zuordnung festgelegt 2026-11-01)",
+      "stripeColor": "White"
     },
     {
-      "id": "ovm4gf",
-      "color": "Red",
+      "id": "SsVNda",
+      "color": "Violet",
       "source": {
-        "id": "MuUAJ0",
-        "handle": "X6cOtm"
+        "id": "IQLiBP",
+        "handle": "gA3Rd8"
       },
       "target": {
-        "id": "LMfxM1",
-        "handle": "Terminal"
+        "id": "MPIMtE",
+        "handle": "ocibjA"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] Diodenbein, Ring an 86",
+      "stripeColor": "White"
     },
     {
-      "id": "nvE_0r",
+      "id": "GxmU7l",
+      "color": "Violet",
+      "source": {
+        "id": "IQLiBP",
+        "handle": "q-rimT"
+      },
+      "target": {
+        "id": "MPIMtE",
+        "handle": "Pgsw1w"
+      },
+      "identLabel": "[Vorschlag] Diodenbein an 85",
+      "stripeColor": "White"
+    },
+    {
+      "id": "mTNKj2",
+      "color": "Violet",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "ZUceGf"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "dambf5"
+      },
+      "identLabel": "[gebaut] Buendel A: PA9 -> A IN1"
+    },
+    {
+      "id": "CfYo-H",
+      "color": "Green",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "CbVe-G"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "u4rJfR"
+      },
+      "identLabel": "[gebaut] Buendel A: PA8 -> A IN2"
+    },
+    {
+      "id": "v8uZLZ",
+      "color": "Orange",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "M-o2Hf"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "JoEQNQ"
+      },
+      "identLabel": "[gebaut] Buendel A: PB10 -> A IN3"
+    },
+    {
+      "id": "NZVKdU",
+      "color": "White",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "sx5R7a"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "yVLr5G"
+      },
+      "identLabel": "[gebaut] Buendel A: PB4 -> A IN4"
+    },
+    {
+      "id": "LE17nP",
+      "color": "Yellow",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "gy060m"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "p_7gQy"
+      },
+      "identLabel": "[gebaut] Buendel A: PB5 -> A IN5"
+    },
+    {
+      "id": "OZuPdM",
+      "color": "Blue",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "vIczgt"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "4POakD"
+      },
+      "identLabel": "[gebaut] Buendel A: PB3 -> A IN6"
+    },
+    {
+      "id": "K9r3Nl",
+      "color": "Gray",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "x5UPCv"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "QnNF10"
+      },
+      "identLabel": "[gebaut] Buendel A: PA10 -> A IN7"
+    },
+    {
+      "id": "bl8NVK",
+      "color": "Violet",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "axzNhM"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "K-kQWT"
+      },
+      "identLabel": "[gebaut] Buendel B: PB12 -> B IN1"
+    },
+    {
+      "id": "zpv9Iw",
+      "color": "Green",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "6aQHry"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "GUi-V8"
+      },
+      "identLabel": "[gebaut] Buendel B: PB2 -> B IN2"
+    },
+    {
+      "id": "hVLeDg",
+      "color": "Orange",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "JAMKJe"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "o_kMn9"
+      },
+      "identLabel": "[gebaut] Buendel B: PB1 -> B IN3"
+    },
+    {
+      "id": "jFhzFE",
+      "color": "White",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "a7RUgH"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "B7e11j"
+      },
+      "identLabel": "[gebaut] Buendel B: PB15 -> B IN4"
+    },
+    {
+      "id": "SJhffm",
+      "color": "Yellow",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "RIC6u7"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "YcSOwC"
+      },
+      "identLabel": "[gebaut] Buendel B: PB14 -> B IN5"
+    },
+    {
+      "id": "dTcjpi",
+      "color": "Blue",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "Z16vIl"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "fma5Lm"
+      },
+      "identLabel": "[gebaut] Buendel B: PB13 -> B IN6"
+    },
+    {
+      "id": "M4jdsR",
+      "color": "Gray",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "bw5b9q"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "sRuhWJ"
+      },
+      "identLabel": "[gebaut] Buendel B: PC4 -> B IN7"
+    },
+    {
+      "id": "7-Or86",
+      "color": "Violet",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "_XTa_r"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "RcuU90"
+      },
+      "identLabel": "[gebaut] Buendel C: PB8 -> C IN1"
+    },
+    {
+      "id": "N9eZk5",
+      "color": "Green",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "zZGwdC"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "4BP0gL"
+      },
+      "identLabel": "[gebaut] Buendel C: PB9 -> C IN2"
+    },
+    {
+      "id": "6eaC6v",
+      "color": "Orange",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "6GONip"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "beTTp0"
+      },
+      "identLabel": "[gebaut] Buendel C: PC5 -> C IN3"
+    },
+    {
+      "id": "UN71rv",
+      "color": "White",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "SSQKs9"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "AMqQwk"
+      },
+      "identLabel": "[gebaut] Buendel C: PA6 -> C IN4"
+    },
+    {
+      "id": "_MRPNv",
+      "color": "Yellow",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "AkIcRy"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "coZlq0"
+      },
+      "identLabel": "[gebaut] Buendel C: PA7 -> C IN5"
+    },
+    {
+      "id": "bWKUit",
+      "color": "Blue",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "MDzIpl"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "4dJaXZ"
+      },
+      "identLabel": "[gebaut] Buendel C: PB6 -> C IN6"
+    },
+    {
+      "id": "hh4wLF",
+      "color": "Gray",
+      "source": {
+        "id": "VFYkZ3",
+        "handle": "M8LiCy"
+      },
+      "target": {
+        "id": "fcZwxW",
+        "handle": "DKJswS"
+      },
+      "identLabel": "[gebaut] Buendel C: PA5 -> C IN7"
+    },
+    {
+      "id": "inGD3x",
       "color": "Red",
       "source": {
+        "id": "qUx7Oo",
+        "handle": "2s3z_W"
+      },
+      "target": {
+        "id": "CymZUW",
+        "handle": "Tv0002"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 Schiene -> FK-Block (Klemmplatz offen)"
+    },
+    {
+      "id": "9rb5oX",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "OHpe8K"
+      },
+      "target": {
+        "id": "1vvZDh",
+        "handle": "pBtPIf"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 FK1 +12V_STEUER -> Steuerstecker Pin 11 (Spulen-Plus Schleife)"
+    },
+    {
+      "id": "Ppx68J",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "OHpe8K"
+      },
+      "target": {
+        "id": "zkqhwk",
+        "handle": "zazJMQ"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 FK1 +12V_STEUER -> Steuerstecker Pin 11 (Spulen-Plus Schleife)"
+    },
+    {
+      "id": "ad5b3n",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "OHpe8K"
+      },
+      "target": {
+        "id": "OqMDGN",
+        "handle": "4fmNoE"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 FK1 +12V_STEUER -> ULN COM (fest verloeten, Abriss = Treiber ohne Freilauf)"
+    },
+    {
+      "id": "4sKeJY",
+      "color": "White",
+      "source": {
+        "id": "OqMDGN",
+        "handle": "oOOju_"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "ScFlRC"
+      },
+      "identLabel": "[gebaut] weisses Kabel ULN GND -> Massebolzen (als Masse markieren)"
+    },
+    {
+      "id": "KSdDf7",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "ErFFwG"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "ixdSSu"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 FK2 -> X1B/8 Kl. 30 vorn (Pin festgelegt 2026-10-19)"
+    },
+    {
+      "id": "_Ec6MX",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "FUfjZS"
+      },
+      "target": {
         "id": "bNs6UP",
         "handle": "p8cHzl"
       },
-      "target": {
-        "id": "LMfxM1",
-        "handle": "Terminal"
-      },
-      "stripeColor": "White",
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 1,0 mm2 FK4 -> J6/2 Batteriemessung (Abgriff Schiene festgelegt 2026-12-18)"
     },
     {
-      "id": "GRV3XM",
+      "id": "3DkZ93",
       "color": "Red",
       "source": {
-        "id": "bNs6UP",
-        "handle": "QEW_ht"
+        "id": "CymZUW",
+        "handle": "KEmMpW"
       },
       "target": {
-        "id": "Yv_SOm",
-        "handle": "Terminal"
+        "id": "pzIuYQ",
+        "handle": "qHEvvM"
       },
-      "stripeColor": "Black",
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 1,0 mm2 FK3 -> Hilfsrelais 30"
     },
     {
-      "id": "4Z4U2h",
+      "id": "f3J2ps",
       "color": "Red",
       "source": {
-        "id": "hTCjoA",
-        "handle": "ubZWWu"
+        "id": "pzIuYQ",
+        "handle": "qHEvvM"
       },
       "target": {
-        "id": "Yv_SOm",
-        "handle": "Terminal"
+        "id": "pzIuYQ",
+        "handle": "NVP6zo"
       },
-      "stripeColor": "Black",
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 1,0 mm2 Hilfsrelais 30 -> 86 (Spule + an Kl. 30, festgelegt 2026-12-14)"
     },
     {
-      "id": "tVAZDV",
+      "id": "cIhf79",
       "color": "Violet",
       "source": {
-        "id": "hTCjoA",
-        "handle": "ONUCzD"
+        "id": "3br0wz",
+        "handle": "yfyXsz"
       },
       "target": {
-        "id": "UxY44T",
-        "handle": "Y15QMh"
+        "id": "pzIuYQ",
+        "handle": "NVP6zo"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] Diodenbein, Ring an 86",
+      "stripeColor": "White"
     },
     {
-      "id": "xGm5fr",
-      "color": "Yellow",
+      "id": "VBqbU0",
+      "color": "Violet",
       "source": {
-        "id": "tFehhI",
-        "handle": "CmMCdN"
+        "id": "3br0wz",
+        "handle": "cScZYr"
       },
       "target": {
-        "id": "C5JkAk",
-        "handle": "RWhbQw"
+        "id": "pzIuYQ",
+        "handle": "yjBPda"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] Diodenbein an 85",
+      "stripeColor": "White"
     },
     {
-      "id": "KvHxBj",
-      "color": "Green",
+      "id": "O3krXX",
+      "color": "Violet",
       "source": {
-        "id": "tFehhI",
-        "handle": "674VPm"
+        "id": "pzIuYQ",
+        "handle": "yjBPda"
       },
       "target": {
-        "id": "C5JkAk",
-        "handle": "8KdzKY"
+        "id": "dVG4mY",
+        "handle": "s6DxYw"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[festgelegt] 0,5 mm2 Hilfsrelais 85 -> X7/1 Zuendschalter (geschaltete Masse)",
+      "stripeColor": "White"
     },
     {
-      "id": "3OIgKf",
-      "color": "Black",
+      "id": "il82v9",
+      "color": "Violet",
       "source": {
-        "id": "6sbSbl",
-        "handle": "Rz5S16"
+        "id": "dVG4mY",
+        "handle": "s6DxYw"
       },
       "target": {
-        "id": "U7xvOd",
-        "handle": "Terminal"
+        "id": "bNs6UP",
+        "handle": "3N52OW"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 0,5 mm2 X7/1 -> J6/5 Zuendschalter-Zustand (PA1, Diode sperrt 12 V)",
+      "stripeColor": "White"
     },
     {
-      "id": "dvGHna",
-      "color": "Black",
+      "id": "Ct64Gu",
+      "color": "Violet",
       "source": {
-        "id": "6sbSbl",
-        "handle": "SPCmDL"
-      },
-      "target": {
-        "id": "U7xvOd",
-        "handle": "Terminal"
-      },
-      "identLabel": "Farbe offen"
-    },
-    {
-      "id": "Zoxd38",
-      "color": "Brown",
-      "source": {
-        "id": "6sbSbl",
-        "handle": "IlLZuK"
+        "id": "pzIuYQ",
+        "handle": "-LiX8S"
       },
       "target": {
         "id": "6DuKOa",
-        "handle": "EFAV29"
+        "handle": "V5GIVj"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[festgelegt] 0,5 mm2 Zuend-Plus -> ZL180 Spule + (eigener Knoten, Parkmodus nur ueber Diode)",
+      "stripeColor": "White"
     },
     {
-      "id": "PqaMtn",
+      "id": "P7qG3o",
       "color": "Violet",
       "source": {
-        "id": "bNs6UP",
-        "handle": "26auCJ"
+        "id": "pzIuYQ",
+        "handle": "-LiX8S"
       },
       "target": {
-        "id": "GiFqud",
-        "handle": "JyGX1q"
+        "id": "oI9rF3",
+        "handle": "VUOe0k"
       },
-      "stripeColor": "White",
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 0,5 mm2 Zuend-Plus -> FZ",
+      "stripeColor": "White"
     },
     {
-      "id": "5C3Fxa",
-      "color": "Brown",
+      "id": "yqRw8N",
+      "color": "Violet",
       "source": {
-        "id": "WTNdd0",
-        "handle": "pw6ACE"
+        "id": "oI9rF3",
+        "handle": "onlHnI"
       },
       "target": {
-        "id": "GiFqud",
-        "handle": "wRKlpG"
+        "id": "dVG4mY",
+        "handle": "svcCfU"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[festgelegt] 0,5 mm2 FZ -> X7/2 Lenkrad + MCP2003 (Ader festgelegt 2026-12-14)",
+      "stripeColor": "White"
     },
     {
-      "id": "L7kZdw",
-      "color": "Gray",
+      "id": "-EH_w6",
+      "color": "Violet",
+      "source": {
+        "id": "pzIuYQ",
+        "handle": "-LiX8S"
+      },
+      "target": {
+        "id": "qwnsiL",
+        "handle": "a87XEn"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Zuend-Plus -> Dioden-ODER A",
+      "stripeColor": "White"
+    },
+    {
+      "id": "qmFwHl",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "jDiZpd"
+      },
+      "target": {
+        "id": "b2MTnM",
+        "handle": "Zy06Uj"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 FK5 -> Parkmodus-Relais 30"
+    },
+    {
+      "id": "5YDjrm",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "OHpe8K"
+      },
+      "target": {
+        "id": "b2MTnM",
+        "handle": "U_zaxK"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 +12V_STEUER -> Parkmodus-Relais 86"
+    },
+    {
+      "id": "D9_SU_",
+      "color": "Violet",
+      "source": {
+        "id": "b2MTnM",
+        "handle": "ZW0pWF"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "TNNsCb"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Parkmodus 85 -> ULN A OUT7 (Pin 10)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "EnBxET",
+      "color": "Violet",
+      "source": {
+        "id": "b2MTnM",
+        "handle": "QhZ5Qz"
+      },
+      "target": {
+        "id": "qwnsiL",
+        "handle": "3ewb5T"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Parkmodus 87 -> Dioden-ODER B",
+      "stripeColor": "White"
+    },
+    {
+      "id": "ja4As0",
+      "color": "Red",
+      "source": {
+        "id": "CymZUW",
+        "handle": "1Djw64"
+      },
+      "target": {
+        "id": "71uCPL",
+        "handle": "4eZxH8"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 FK6 -> Warnblinkschalter Kontakt B (weckt den Nucleo ohne Zuendung)"
+    },
+    {
+      "id": "zznjB2",
+      "color": "Violet",
+      "source": {
+        "id": "71uCPL",
+        "handle": "CvgwZr"
+      },
+      "target": {
+        "id": "qwnsiL",
+        "handle": "NupaBT"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Warnblinkschalter Kontakt B -> Dioden-ODER C",
+      "stripeColor": "White"
+    },
+    {
+      "id": "tVVW_x",
+      "color": "Violet",
       "source": {
         "id": "bNs6UP",
         "handle": "8NC1Wd"
@@ -702,25 +4393,52 @@
         "id": "71uCPL",
         "handle": "VROzLp"
       },
-      "stripeColor": "White",
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 0,5 mm2 J6/4 -> Warnblinkschalter Kontakt A",
+      "stripeColor": "White"
     },
     {
-      "id": "gKPvWO",
-      "color": "Brown",
+      "id": "9zvnVG",
+      "color": "Black",
       "source": {
         "id": "71uCPL",
         "handle": "F0CVYy"
       },
       "target": {
-        "id": "U7xvOd",
-        "handle": "Terminal"
+        "id": "RiqJ2x",
+        "handle": "xGE5QQ"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 0,5 mm2 Warnblinkschalter Kontakt A -> Massebolzen"
     },
     {
-      "id": "fHc6H_",
-      "color": "Red",
+      "id": "v0mTd-",
+      "color": "Violet",
+      "source": {
+        "id": "qwnsiL",
+        "handle": "NCNEBo"
+      },
+      "target": {
+        "id": "djaNtE",
+        "handle": "YV9nub"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Dioden-ODER -> 5-V-Wandler In + (Pufferelko hier, falls Startspannung < 9 V)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Mx6AqO",
+      "color": "Black",
+      "source": {
+        "id": "djaNtE",
+        "handle": "uDbh4I"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "Bw5YB3"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 5-V-Wandler In GND -> Massebolzen"
+    },
+    {
+      "id": "65i9Q2",
+      "color": "Violet",
       "source": {
         "id": "AAXepS",
         "handle": "e9uhXq"
@@ -729,10 +4447,11 @@
         "id": "djaNtE",
         "handle": "TjNqEV"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 0,5 mm2 K4 +5 V <- Wandler Out + (Anschluss festgelegt, Farbe Vorschlag)",
+      "stripeColor": "White"
     },
     {
-      "id": "wgG1Bn",
+      "id": "quNmb4",
       "color": "Black",
       "source": {
         "id": "AAXepS",
@@ -742,20 +4461,942 @@
         "id": "djaNtE",
         "handle": "Qs0fzG"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[Vorschlag] 0,5 mm2 K5 GND <- Wandler Out GND"
     },
     {
-      "id": "PvDkPp",
-      "color": "Black",
+      "id": "Rtd4np",
+      "color": "Violet",
       "source": {
         "id": "djaNtE",
-        "handle": "uDbh4I"
+        "handle": "TjNqEV"
       },
       "target": {
-        "id": "U7xvOd",
-        "handle": "Terminal"
+        "id": "dVG4mY",
+        "handle": "D_Ynzw"
       },
-      "identLabel": "Farbe offen"
+      "identLabel": "[festgelegt] 0,5 mm2 Wandler Out +5 V -> X7/3 Front-Nucleo E5V",
+      "stripeColor": "White"
+    },
+    {
+      "id": "gJRbqZ",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "GAxTAU"
+      },
+      "target": {
+        "id": "5oeoAn",
+        "handle": "uwGGEz"
+      },
+      "identLabel": "[Plan User] 16 mm2 kleine Klemme Schiene -> FZL (Sicherung Vorschlag, Wert offen)"
+    },
+    {
+      "id": "7Z_sqc",
+      "color": "Red",
+      "source": {
+        "id": "5oeoAn",
+        "handle": "yPrUxC"
+      },
+      "target": {
+        "id": "6DuKOa",
+        "handle": "MMJyJk"
+      },
+      "identLabel": "[Plan User] 16 mm2 FZL -> ZL180 Eingang (kurz, Schutzschlauch)"
+    },
+    {
+      "id": "1wTOAv",
+      "color": "Red",
+      "source": {
+        "id": "6DuKOa",
+        "handle": "lHXqVV"
+      },
+      "target": {
+        "id": "oBoU80",
+        "handle": "daxYNY"
+      },
+      "identLabel": "[Vorschlag] 16 mm2 ZL180 Ausgang -> Kl.-15-Verteiler (rot wie X2; Regel \"rot nur Dauerplus\" widerspricht, offen)"
+    },
+    {
+      "id": "J1gIFt",
+      "color": "Red",
+      "source": {
+        "id": "oBoU80",
+        "handle": "6Abvrs"
+      },
+      "target": {
+        "id": "VVg-2z",
+        "handle": "GHXpvY"
+      },
+      "identLabel": "[festgelegt] 16 mm2 rot F30 80 A -> X2 nach vorn (festgelegt 2026-10-19)"
+    },
+    {
+      "id": "F4lBFL",
+      "color": "Violet",
+      "source": {
+        "id": "oBoU80",
+        "handle": "WSdaHQ"
+      },
+      "target": {
+        "id": "lJlzaA",
+        "handle": "tu3_ek"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F15a -> Speeduino 12 V (Speeduino an Kl. 15 festgelegt 2026-11-01)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "tHB_a-",
+      "color": "Black",
+      "source": {
+        "id": "lJlzaA",
+        "handle": "QlgXue"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "ZyIEB9"
+      },
+      "identLabel": "[offen] >= 1,5 mm2 schwarz (nicht im Bestand): Speeduino-Lastmasse -> Massebolzen; Motorblock-Masse pruefen"
+    },
+    {
+      "id": "TkV_7V",
+      "color": "Violet",
+      "source": {
+        "id": "oBoU80",
+        "handle": "a8RgZN"
+      },
+      "target": {
+        "id": "bNs6UP",
+        "handle": "QEW_ht"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 F15b -> J6/3 Kl.-15-Messung",
+      "stripeColor": "White"
+    },
+    {
+      "id": "k9uqEM",
+      "color": "Violet",
+      "source": {
+        "id": "oBoU80",
+        "handle": "a8RgZN"
+      },
+      "target": {
+        "id": "hTCjoA",
+        "handle": "ubZWWu"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 F15b -> J1/1 PWM-Pull-up",
+      "stripeColor": "White"
+    },
+    {
+      "id": "kW_Gob",
+      "color": "Violet",
+      "source": {
+        "id": "hTCjoA",
+        "handle": "ONUCzD"
+      },
+      "target": {
+        "id": "UxY44T",
+        "handle": "Y15QMh"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J1/2 PWM -> J293 (PWM-Pin am J293: Hypothese)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "EyBkOW",
+      "color": "Blue",
+      "source": {
+        "id": "oBoU80",
+        "handle": "9gSiit"
+      },
+      "target": {
+        "id": "9o_16G",
+        "handle": "7ZZPgS"
+      },
+      "identLabel": "[offen] F15e -> Ventilbox 12 V Steuerung (festgelegt 2026-11-11: Kl. 15; Wert/Querschnitt offen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "ibEM_d",
+      "color": "Blue",
+      "source": {
+        "id": "oBoU80",
+        "handle": "1O6ZkH"
+      },
+      "target": {
+        "id": "9o_16G",
+        "handle": "wnu52g"
+      },
+      "identLabel": "[offen] F15f -> Ventilbox 12 V EPB (festgelegt 2026-11-11: Kl. 15; EPB-Strom messen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Na53nK",
+      "color": "Violet",
+      "source": {
+        "id": "6sbSbl",
+        "handle": "IlLZuK"
+      },
+      "target": {
+        "id": "6DuKOa",
+        "handle": "fofj-6"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J2/2 Drain -> ZL180 Spule -",
+      "stripeColor": "White"
+    },
+    {
+      "id": "mgS4UO",
+      "color": "Black",
+      "source": {
+        "id": "6sbSbl",
+        "handle": "Rz5S16"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "xmuqVg"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J2/1 Source -> Massebolzen (eigene Ader)"
+    },
+    {
+      "id": "0ByquQ",
+      "color": "Black",
+      "source": {
+        "id": "6sbSbl",
+        "handle": "SPCmDL"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "HxUwTH"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J2/3 GND -> Massebolzen"
+    },
+    {
+      "id": "6NM4lw",
+      "color": "Violet",
+      "source": {
+        "id": "E4Nt2e",
+        "handle": "1DUTG2"
+      },
+      "target": {
+        "id": "6DuKOa",
+        "handle": "V5GIVj"
+      },
+      "identLabel": "[Vorschlag] Diodenbein, Ring an Spule +",
+      "stripeColor": "White"
+    },
+    {
+      "id": "qa9gxz",
+      "color": "Violet",
+      "source": {
+        "id": "E4Nt2e",
+        "handle": "vv4PDh"
+      },
+      "target": {
+        "id": "6DuKOa",
+        "handle": "fofj-6"
+      },
+      "identLabel": "[Vorschlag] Diodenbein an Spule -",
+      "stripeColor": "White"
+    },
+    {
+      "id": "RNNoyD",
+      "color": "Red",
+      "source": {
+        "id": "qUx7Oo",
+        "handle": "vv5BDt"
+      },
+      "target": {
+        "id": "lIFNcA",
+        "handle": "VZx7C7"
+      },
+      "identLabel": "[Vorschlag] 2,5 mm2 Schiene -> FA (Klemmplatz offen; rot 2,5 nicht im Bestand)"
+    },
+    {
+      "id": "D_FAxs",
+      "color": "Red",
+      "source": {
+        "id": "lIFNcA",
+        "handle": "sAXpz6"
+      },
+      "target": {
+        "id": "97TM8O",
+        "handle": "cizzLB"
+      },
+      "identLabel": "[Vorschlag] 2,5 mm2 FA -> Anlasser-Relais 30"
+    },
+    {
+      "id": "L0YoKj",
+      "color": "Blue",
+      "source": {
+        "id": "97TM8O",
+        "handle": "LaQ3f9"
+      },
+      "target": {
+        "id": "JthYuS",
+        "handle": "aLw1u_"
+      },
+      "identLabel": "[festgelegt] 2,5 mm2 blau (Bestand) Kl. 50 -> Anlasser (Querschnitt nach Einrueckstrom: Hypothese)"
+    },
+    {
+      "id": "SSfv91",
+      "color": "Violet",
+      "source": {
+        "id": "dVG4mY",
+        "handle": "SLhWjj"
+      },
+      "target": {
+        "id": "97TM8O",
+        "handle": "aVjZxx"
+      },
+      "identLabel": "[festgelegt] 0,5 mm2 X7/6 Start -> Anlasser-Relais 86",
+      "stripeColor": "White"
+    },
+    {
+      "id": "dCj34U",
+      "color": "Violet",
+      "source": {
+        "id": "97TM8O",
+        "handle": "8ktKWx"
+      },
+      "target": {
+        "id": "sh0vFu",
+        "handle": "3hZ_YL"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 Anlasser-Relais 85 -> ULN C OUT7 (Freigabe nur bei BEREIT; ULN-COM = Freilauf)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "CgzmRe",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "UQsHfN"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "xjqvm8"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F1 aus -> X1B/5 Blinker links",
+      "stripeColor": "White"
+    },
+    {
+      "id": "nvnAze",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "UQsHfN"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "E6a-q3"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F1 aus -> X3/11 Blinker links",
+      "stripeColor": "White"
+    },
+    {
+      "id": "KCYYhI",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "7_UYhf"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "raljUN"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F2 aus -> X1B/4 Blinker rechts",
+      "stripeColor": "White"
+    },
+    {
+      "id": "hRJfzm",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "7_UYhf"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "AO3y3n"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F2 aus -> X3/4 Blinker rechts",
+      "stripeColor": "White"
+    },
+    {
+      "id": "fvcond",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "y-ktrQ"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "W21SiP"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X1B/3 Standlicht / Ruecklicht / Kennzeichen",
+      "stripeColor": "White"
+    },
+    {
+      "id": "BKw-W7",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "y-ktrQ"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "OMy2n8"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X3/3 Standlicht / Ruecklicht / Kennzeichen",
+      "stripeColor": "White"
+    },
+    {
+      "id": "GkZDXv",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "y-ktrQ"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "eLiqEH"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X3/10 Standlicht / Ruecklicht / Kennzeichen",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Sv2ICo",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "1rJImg"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "JQU4eB"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F5 aus -> X3/8 Zusatz-Rueckfahrlicht",
+      "stripeColor": "White"
+    },
+    {
+      "id": "09HlAr",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "wHBWjn"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "hoON0p"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F6 aus -> X1B/1 Abblendlicht",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Ep_NQV",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "3Jl4qM"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "d57hs7"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F7 aus -> X1B/2 Fernlicht",
+      "stripeColor": "White"
+    },
+    {
+      "id": "EKlh3n",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "CDZFkB"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "thrIel"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F8 aus -> X1B/6 Nebelscheinwerfer vorn",
+      "stripeColor": "White"
+    },
+    {
+      "id": "ro4Kdl",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "3D56bS"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "CwVu1F"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F9 aus -> X3/5 Nebelschlussleuchte",
+      "stripeColor": "White"
+    },
+    {
+      "id": "SQGPcg",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "3QTvQQ"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "qTFbFK"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F10 aus -> X3/2 Rueckfahrlicht",
+      "stripeColor": "White"
+    },
+    {
+      "id": "gLDDhd",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "aj2fkI"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "N1eOo0"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F12 aus -> X1B/11 Spiegelheizung",
+      "stripeColor": "White"
+    },
+    {
+      "id": "jRK_cN",
+      "color": "White",
+      "source": {
+        "id": "29nQb6",
+        "handle": "gF6nvv"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "6ddw_D"
+      },
+      "identLabel": "[Vorschlag] 1,5 mm2 F13 aus -> X1B/9 Zusatz-Fernlicht Mitte"
+    },
+    {
+      "id": "W5UZIX",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "7Dkshq"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "eu70qm"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F14 aus -> X1B/10 Offroad Mitte",
+      "stripeColor": "White"
+    },
+    {
+      "id": "0tVTsv",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "FWsbNS"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "boxG-q"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F15 aus -> X3/7 Offroad Heck L+R",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Wh7Qk_",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "A5WfZN"
+      },
+      "target": {
+        "id": "4slUt4",
+        "handle": "su_WoQ"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F20 aus -> X1B/7 Servolenkung Einschalten",
+      "stripeColor": "White"
+    },
+    {
+      "id": "M-kD1b",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "Onv8DO"
+      },
+      "target": {
+        "id": "5OkjJ0",
+        "handle": "TyXihf"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F11 aus -> Dioden-ODER A",
+      "stripeColor": "White"
+    },
+    {
+      "id": "PstZgH",
+      "color": "Violet",
+      "source": {
+        "id": "dVG4mY",
+        "handle": "VvoPHb"
+      },
+      "target": {
+        "id": "5OkjJ0",
+        "handle": "lKCUqH"
+      },
+      "identLabel": "[festgelegt] 0,5 mm2 X7/4 Not-Leitung -> Dioden-ODER B",
+      "stripeColor": "White"
+    },
+    {
+      "id": "4JjfUN",
+      "color": "Blue",
+      "source": {
+        "id": "5OkjJ0",
+        "handle": "XmhhUO"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "ASHz2l"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 Dioden-ODER -> X3/6 Bremslicht R",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Yic181",
+      "color": "Blue",
+      "source": {
+        "id": "5OkjJ0",
+        "handle": "XmhhUO"
+      },
+      "target": {
+        "id": "A5ZyJ-",
+        "handle": "xhj4s0"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 Dioden-ODER -> X3/9 Bremslicht L",
+      "stripeColor": "White"
+    },
+    {
+      "id": "KLsGcR",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "j_1iq1"
+      },
+      "target": {
+        "id": "wJVR3w",
+        "handle": "V-W9UK"
+      },
+      "identLabel": "[offen] F4 aus -> V51 (Stecker/Querschnitt offen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "HY_rwQ",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "BxCRKj"
+      },
+      "target": {
+        "id": "X2ZiB2",
+        "handle": "mwMitD"
+      },
+      "identLabel": "[offen] 2,5 mm2 F19 aus -> Motor-Gruppe",
+      "stripeColor": "White"
+    },
+    {
+      "id": "KNnPY-",
+      "color": "Blue",
+      "source": {
+        "id": "X2ZiB2",
+        "handle": "GHvhKV"
+      },
+      "target": {
+        "id": "Ewc4MO",
+        "handle": "cAl1hM"
+      },
+      "identLabel": "[offen] Sicherung/Querschnitt je Zweig offen",
+      "stripeColor": "White"
+    },
+    {
+      "id": "L-oGCG",
+      "color": "Blue",
+      "source": {
+        "id": "X2ZiB2",
+        "handle": "JtrKqJ"
+      },
+      "target": {
+        "id": "Ewc4MO",
+        "handle": "KrXVkA"
+      },
+      "identLabel": "[offen] Sicherung/Querschnitt je Zweig offen",
+      "stripeColor": "White"
+    },
+    {
+      "id": "g8rEFd",
+      "color": "Blue",
+      "source": {
+        "id": "X2ZiB2",
+        "handle": "SeiIhs"
+      },
+      "target": {
+        "id": "Ewc4MO",
+        "handle": "SVkzpV"
+      },
+      "identLabel": "[offen] Sicherung/Querschnitt je Zweig offen",
+      "stripeColor": "White"
+    },
+    {
+      "id": "ZE_RR2",
+      "color": "Blue",
+      "source": {
+        "id": "X2ZiB2",
+        "handle": "JnUAIE"
+      },
+      "target": {
+        "id": "Ewc4MO",
+        "handle": "Q_tnNb"
+      },
+      "identLabel": "[offen] Sicherung/Querschnitt je Zweig offen",
+      "stripeColor": "White"
+    },
+    {
+      "id": "NWXvbz",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "tzQ8wr"
+      },
+      "target": {
+        "id": "XNJ891",
+        "handle": "DIFOHf"
+      },
+      "identLabel": "[offen] F16 aus -> Rundumleuchte (spaeter)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "laoMmO",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "cRqdin"
+      },
+      "target": {
+        "id": "XNJ891",
+        "handle": "0Mkoj1"
+      },
+      "identLabel": "[offen] F17 aus -> Nahfeldlicht (spaeter)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "TJypjy",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "UCsShV"
+      },
+      "target": {
+        "id": "XNJ891",
+        "handle": "UeS52Y"
+      },
+      "identLabel": "[offen] F18 aus -> Suchscheinwerfer + Pan/Tilt (spaeter)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "2OaFrX",
+      "color": "Red",
+      "source": {
+        "id": "auDrUx",
+        "handle": "ZECGlJ"
+      },
+      "target": {
+        "id": "qUx7Oo",
+        "handle": "M8s9LZ"
+      },
+      "identLabel": "[festgelegt] Zuleitung 25-35 mm2 ueber Hauptsicherung (festgelegt 2026-10-24, Wert offen, Strombilanz C)"
+    },
+    {
+      "id": "DxQ7dG",
+      "color": "Black",
+      "source": {
+        "id": "RiqJ2x",
+        "handle": "boO8X9"
+      },
+      "target": {
+        "id": "_wm9Hg",
+        "handle": "wkUblR"
+      },
+      "identLabel": "[offen] Masseband Massebolzen -> Batterie Minus (Vorschlag >= 6 mm2)"
+    },
+    {
+      "id": "cLGQPN",
+      "color": "Violet",
+      "source": {
+        "id": "xSrWLY",
+        "handle": "KlNfpr"
+      },
+      "target": {
+        "id": "6Mppmd",
+        "handle": "WJ_hLO"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J3/1 <- D14 TX3 (Speeduino-Seite rot)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "1S9ah5",
+      "color": "Violet",
+      "source": {
+        "id": "xSrWLY",
+        "handle": "BQuXpx"
+      },
+      "target": {
+        "id": "6Mppmd",
+        "handle": "kXToEr"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J3/2 -> D15 RX3 (Speeduino-Seite weiss)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "JBXwz1",
+      "color": "Black",
+      "source": {
+        "id": "6Mppmd",
+        "handle": "LugaBQ"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "W_2Is8"
+      },
+      "identLabel": "[festgelegt] 0,5 mm2 Speeduino GND -> Massebolzen (festgelegt 2026-11-06)"
+    },
+    {
+      "id": "Q9Jh4c",
+      "color": "Violet",
+      "source": {
+        "id": "bNs6UP",
+        "handle": "t3O2Vc"
+      },
+      "target": {
+        "id": "_cY04P",
+        "handle": "uKdMcb"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J6/6 <- D47 Luefter-Anforderung",
+      "stripeColor": "White"
+    },
+    {
+      "id": "a3Gipf",
+      "color": "Violet",
+      "source": {
+        "id": "tFehhI",
+        "handle": "CmMCdN"
+      },
+      "target": {
+        "id": "C5JkAk",
+        "handle": "gxOp5F"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 verdrillt J5/1 -> CAN-H",
+      "stripeColor": "White"
+    },
+    {
+      "id": "W4PkcS",
+      "color": "Violet",
+      "source": {
+        "id": "tFehhI",
+        "handle": "674VPm"
+      },
+      "target": {
+        "id": "C5JkAk",
+        "handle": "7qnr2j"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 verdrillt J5/2 -> CAN-L",
+      "stripeColor": "White"
+    },
+    {
+      "id": "tO4Nwg",
+      "color": "Black",
+      "source": {
+        "id": "C5JkAk",
+        "handle": "0PWQFh"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "jx8IUV"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 CAN GND -> Massebolzen"
+    },
+    {
+      "id": "aw_nD1",
+      "color": "Violet",
+      "source": {
+        "id": "C5JkAk",
+        "handle": "gxOp5F"
+      },
+      "target": {
+        "id": "Or5ssq",
+        "handle": "LlP_Tx"
+      },
+      "identLabel": "[offen] CAN-Bus weiter zum Elektronik-Koffer Pin 1 (Abschluss 120 Ohm: Busenden offen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "Qnkuk_",
+      "color": "Violet",
+      "source": {
+        "id": "C5JkAk",
+        "handle": "7qnr2j"
+      },
+      "target": {
+        "id": "Or5ssq",
+        "handle": "Q6Tjqn"
+      },
+      "identLabel": "[offen] CAN-Bus weiter zum Elektronik-Koffer Pin 2 (Abschluss 120 Ohm: Busenden offen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "ZoGKtf",
+      "color": "Violet",
+      "source": {
+        "id": "C5JkAk",
+        "handle": "ePubv5"
+      },
+      "target": {
+        "id": "Or5ssq",
+        "handle": "V3lU6B"
+      },
+      "identLabel": "[offen] CAN-Bus weiter zum Elektronik-Koffer Pin 3 (Abschluss 120 Ohm: Busenden offen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "7l0V72",
+      "color": "Black",
+      "source": {
+        "id": "C5JkAk",
+        "handle": "0PWQFh"
+      },
+      "target": {
+        "id": "Or5ssq",
+        "handle": "1i2Hsr"
+      },
+      "identLabel": "[offen] CAN-Bus weiter zum Elektronik-Koffer Pin 4 (Abschluss 120 Ohm: Busenden offen)"
+    },
+    {
+      "id": "MzKG4N",
+      "color": "Violet",
+      "source": {
+        "id": "bNs6UP",
+        "handle": "26auCJ"
+      },
+      "target": {
+        "id": "GiFqud",
+        "handle": "JyGX1q"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 J6/1 -> Tankgeber Signal",
+      "stripeColor": "White"
+    },
+    {
+      "id": "tdI1W1",
+      "color": "Black",
+      "source": {
+        "id": "WTNdd0",
+        "handle": "pw6ACE"
+      },
+      "target": {
+        "id": "GiFqud",
+        "handle": "wRKlpG"
+      },
+      "identLabel": "[Vorschlag] 0,5 mm2 K10 (Nucleo-GND = ueber J2/3 am Massebolzen = Box-Masse) -> Tankgeber Masse; Geber-Gehaeuse an Rahmenmasse?: offen"
     }
   ]
 }

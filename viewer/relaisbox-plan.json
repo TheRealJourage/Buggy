@@ -1,0 +1,1460 @@
+{
+ "stand": "2026-12-18 (nach Review A/B, Nummern wie Entwurf 2026-11-01)",
+ "files": [
+  "Box",
+  "Strang",
+  "Front",
+  "Heck",
+  "Lenkbox"
+ ],
+ "box": {
+  "length": 500,
+  "width": 430,
+  "wall": 1.5,
+  "flange": 25,
+  "stegU": [
+   190,
+   240
+  ],
+  "notchesV": [
+   100,
+   250,
+   400
+  ],
+  "beamsV": [
+   [
+    105,
+    135
+   ],
+   [
+    390,
+    420
+   ]
+  ],
+  "note": "Draufsicht, Heck oben (wie Foto vom Relaisträger). Rechts im Bild = links in Fahrtrichtung = Lastseite. Maße aus dem Maßblatt v3 (Vorschlag Claude); die Box ist jetzt verzinkter Stahl (User 2026-12-18), Blechstärke nicht gemessen."
+ },
+ "components": [
+  {
+   "id": "schiene",
+   "name": "Kl.-30-Verteilerschiene",
+   "rect": [
+    295,
+    60,
+    375,
+    190
+   ],
+   "side": "last",
+   "status": "gebaut",
+   "harness": [
+    "^Kl\\.-30-Verteilerschiene"
+   ],
+   "note": "Heck-Ende (Festgelegt User 2026-12-18). Große Klemme: Batterie-Zuleitung; kleine Klemme: 16 mm² über FZL zum ZL180 (Plan User). 20 Abgänge zu den Relais 30 (gebaut). Plätze für FK-Block und FA offen."
+  },
+  {
+   "id": "zl180",
+   "name": "ZL180 Kl.-15-Relais + Freilaufdiode + FZL",
+   "rect": [
+    300,
+    6,
+    370,
+    52
+   ],
+   "side": "last",
+   "status": "Plan User",
+   "harness": [
+    "^ZL180",
+    "^Freilaufdiode ZL180",
+    "^Sicherung FZL"
+   ],
+   "note": "Plan User 2026-11-25: hinter der Schiene. Platz 47 mm, ZL180 ca. 45 mm, dazu die Muttern der Durchführungen hinten → nachmessen."
+  },
+  {
+   "id": "traeger",
+   "name": "Relaisträger: 20 Relais + 2 Sicherungskästen",
+   "rect": [
+    262,
+    195,
+    408,
+    497
+   ],
+   "side": "last",
+   "status": "gebaut",
+   "harness": [
+    "^Relais \\d\\d ",
+    "^Sicherungskasten",
+    "^Steuerstecker",
+    "^Freilaufdiode Motor-Relais"
+   ],
+   "detail": "carrier"
+  },
+  {
+   "id": "speeduino",
+   "name": "Speeduino",
+   "rect": [
+    30,
+    8,
+    160,
+    118
+   ],
+   "side": "steuer",
+   "status": "Plan User",
+   "harness": [
+    "^Speeduino"
+   ],
+   "note": "Plan User 2026-11-25: Richtung Heck (Wanne S)."
+  },
+  {
+   "id": "nucleo",
+   "name": "Heck-Controller (Nucleo-F446RE + Steckplatine)",
+   "rect": [
+    20,
+    140,
+    115,
+    255
+   ],
+   "side": "steuer",
+   "status": "gebaut",
+   "harness": [
+    "^Relaisbox-Nucleo",
+    "^Nucleo CN10"
+   ],
+   "link": "nucleo-heck.html",
+   "detail": "nucleo"
+  },
+  {
+   "id": "uln",
+   "name": "Treiberplatine 3 × ULN2003AN",
+   "rect": [
+    150,
+    215,
+    186,
+    285
+   ],
+   "side": "steuer",
+   "status": "gebaut",
+   "harness": [
+    "^Treiberplatine"
+   ],
+   "link": "relaistreiber.html"
+  },
+  {
+   "id": "klein",
+   "name": "Kleinrelais: Hilfsrelais Zündschalter (+ FZ) + Parkmodus + Dioden-ODER 5 V",
+   "rect": [
+    20,
+    268,
+    100,
+    330
+   ],
+   "side": "steuer",
+   "status": "Vorschlag",
+   "harness": [
+    "^Hilfsrelais",
+    "^Parkmodus",
+    "^Dioden-ODER 5-V",
+    "^Freilaufdiode Hilfsrelais",
+    "^Sicherung FZ "
+   ]
+  },
+  {
+   "id": "bremsoder",
+   "name": "Dioden-ODER Bremslicht",
+   "rect": [
+    115,
+    268,
+    150,
+    300
+   ],
+   "side": "steuer",
+   "status": "festgelegt",
+   "harness": [
+    "^Dioden-ODER Bremslicht"
+   ]
+  },
+  {
+   "id": "masse",
+   "name": "Massebolzen (an die Box geschweißt)",
+   "rect": [
+    155,
+    300,
+    186,
+    330
+   ],
+   "side": "steuer",
+   "status": "Plan User",
+   "harness": [
+    "^Massebolzen",
+    "^Masseband"
+   ]
+  },
+  {
+   "id": "wandler",
+   "name": "Kleiner 5-V-Wandler XW1224",
+   "rect": [
+    20,
+    340,
+    80,
+    400
+   ],
+   "side": "steuer",
+   "status": "Vorschlag",
+   "harness": [
+    "^Kleiner 5-V-Wandler"
+   ]
+  },
+  {
+   "id": "kl15",
+   "name": "Kl.-15-Verteiler (F30 80 A + F15a–f)",
+   "rect": [
+    90,
+    340,
+    180,
+    395
+   ],
+   "side": "steuer",
+   "status": "Vorschlag",
+   "harness": [
+    "^Kl\\.-15-Verteiler"
+   ],
+   "note": "Kein Platz auf der Lastseite. Liegt vorn → 16 mm² laufen ca. 35 cm durch die Box (Entscheidung E4)."
+  },
+  {
+   "id": "fk",
+   "name": "Kleinsicherungen Kl. 30 (FK1–FK6) + FA",
+   "rect": [
+    90,
+    405,
+    180,
+    450
+   ],
+   "side": "steuer",
+   "status": "Vorschlag",
+   "harness": [
+    "^Kleinsicherungen",
+    "^Anlasser-Sicherung"
+   ]
+  },
+  {
+   "id": "anlasser",
+   "name": "Anlasser-Relais",
+   "rect": [
+    20,
+    410,
+    80,
+    460
+   ],
+   "side": "steuer",
+   "status": "festgelegt",
+   "harness": [
+    "^Anlasser-Relais"
+   ],
+   "note": "In der Relaisbox (Festgelegt User 2026-12-14); Platz = Vorschlag."
+  },
+  {
+   "id": "luefter",
+   "name": "Umluftlüfter 40 mm (Platz frei, nicht gekauft)",
+   "rect": [
+    60,
+    470,
+    110,
+    497
+   ],
+   "side": "steuer",
+   "status": "Vorschlag",
+   "harness": []
+  },
+  {
+   "id": "d_x1b",
+   "name": "X1B → Front",
+   "rect": [
+    395,
+    -26,
+    425,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^X1B Pigtail"
+   ],
+   "gland": "M20 (nach Bündel messen)"
+  },
+  {
+   "id": "d_x3",
+   "name": "X3 → Heck",
+   "rect": [
+    362,
+    -26,
+    392,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^X3 Pigtail"
+   ],
+   "gland": "M20"
+  },
+  {
+   "id": "d_bat",
+   "name": "Batterie Kl. 30",
+   "rect": [
+    329,
+    -26,
+    359,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^Durchfuehrung Batterie"
+   ],
+   "gland": "M25 (35 mm²)"
+  },
+  {
+   "id": "d_x2",
+   "name": "X2 Kl. 15 16 mm²",
+   "rect": [
+    296,
+    -26,
+    326,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^Durchfuehrung X2"
+   ],
+   "gland": "M20"
+  },
+  {
+   "id": "d_kl50",
+   "name": "Kl. 50 Anlasser",
+   "rect": [
+    263,
+    -26,
+    293,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^Durchfuehrung Kl\\. 50"
+   ],
+   "gland": "M16"
+  },
+  {
+   "id": "d_mot",
+   "name": "Motor-Gruppe / V51 (Leistung)",
+   "rect": [
+    245,
+    -52,
+    285,
+    -28
+   ],
+   "side": "aus",
+   "status": "offen",
+   "harness": [
+    "^Durchfuehrung Motor",
+    "^Motor-Gruppe",
+    "^Nachlaufpumpe",
+    "^Spaeter",
+    "^Ventilbox"
+   ],
+   "gland": "M20"
+  },
+  {
+   "id": "d_gnd",
+   "name": "Masseband → Batterie −",
+   "rect": [
+    190,
+    -26,
+    230,
+    -2
+   ],
+   "side": "aus",
+   "status": "Plan User",
+   "harness": [],
+   "gland": "Bolzen außen (kein Loch)"
+  },
+  {
+   "id": "d_x5",
+   "name": "X5 Motorkabelbaum (Speeduino)",
+   "rect": [
+    60,
+    -26,
+    130,
+    -2
+   ],
+   "side": "aus",
+   "status": "Plan User",
+   "harness": [],
+   "gland": "M25 (Bündel)"
+  },
+  {
+   "id": "d_x7",
+   "name": "X7 → Front",
+   "rect": [
+    135,
+    -26,
+    160,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^X7 Pigtail"
+   ],
+   "gland": "M16"
+  },
+  {
+   "id": "d_can",
+   "name": "CAN → Front (+ Elektronik-Koffer offen)",
+   "rect": [
+    163,
+    -26,
+    186,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^CAN Pigtail"
+   ],
+   "gland": "M16"
+  },
+  {
+   "id": "d_sig",
+   "name": "Tankgeber / Lüfter-PWM / Warnblinker",
+   "rect": [
+    8,
+    -26,
+    55,
+    -2
+   ],
+   "side": "aus",
+   "status": "Vorschlag",
+   "harness": [
+    "^Tankgeber",
+    "^Luefter",
+    "^Warnblink"
+   ],
+   "gland": "M16 (Ort Warnblinkschalter offen)"
+  }
+ ],
+ "mates": [
+  {
+   "a": [
+    "Box",
+    "X1B Pigtail Box DT04-12P (-> Strang X1B)"
+   ],
+   "b": [
+    "Strang",
+    "X1B Box DT12 (DT06-12S)"
+   ],
+   "text": "Stecker X1B an der Box"
+  },
+  {
+   "a": [
+    "Box",
+    "X3 Pigtail Box DT04-12P (-> Strang X3)"
+   ],
+   "b": [
+    "Strang",
+    "X3 Box DT12 (Verlaengerung)"
+   ],
+   "text": "Stecker X3 an der Box"
+  },
+  {
+   "a": [
+    "Box",
+    "X7 Pigtail Box DT04-08P (-> Strang X7)"
+   ],
+   "b": [
+    "Strang",
+    "X7 Box DT8"
+   ],
+   "text": "Stecker X7 an der Box"
+  },
+  {
+   "a": [
+    "Box",
+    "CAN Pigtail Box DT04-04P (-> Strang CAN)"
+   ],
+   "b": [
+    "Strang",
+    "CAN Box DT4"
+   ],
+   "text": "Stecker CAN an der Box"
+  },
+  {
+   "a": [
+    "Strang",
+    "X1 Front DT12 (Front.harness)"
+   ],
+   "b": [
+    "Front",
+    "X1 Front DT12"
+   ],
+   "text": "Stecker X1 vorn (Spritzwand)"
+  },
+  {
+   "a": [
+    "Strang",
+    "X3 Heck RearHarnessCon (Heck.harness)"
+   ],
+   "b": [
+    "Heck",
+    "RearHarnessCon"
+   ],
+   "text": "Stecker X3 Heck (Motorhöhe)"
+  },
+  {
+   "a": [
+    "Strang",
+    "X7 Front DT8 (Lenkbox.harness)"
+   ],
+   "b": [
+    "Lenkbox",
+    "X7 Steuerung DT 8-pol (Box <-> Front)"
+   ],
+   "text": "Stecker X7 vorn"
+  },
+  {
+   "a": [
+    "Strang",
+    "CAN Front DT4 (Front.harness)"
+   ],
+   "b": [
+    "Front",
+    "CAN Front (eigener Stecker)"
+   ],
+   "text": "Stecker CAN vorn"
+  },
+  {
+   "a": [
+    "Box",
+    "Durchfuehrung X2 (16 mm2 Kl. 15 nach vorn)"
+   ],
+   "b": [
+    "Front",
+    "Ringöse X2 Box F30 80 A Kl. 15"
+   ],
+   "pins": [
+    [
+     1,
+     1
+    ]
+   ],
+   "text": "X2 16 mm² (Leitung Box → Front-Sicherungsblock)"
+  }
+ ],
+ "bridges": [
+  {
+   "file": "Box",
+   "match": "^Relais \\d\\d ",
+   "kind": "relais",
+   "pairs": [
+    [
+     1,
+     2,
+     "Relaiskontakt 30→87 ({label})"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^(Hilfsrelais|Parkmodus-Relais|Anlasser-Relais)",
+   "kind": "relais",
+   "pairs": [
+    [
+     1,
+     2,
+     "Relaiskontakt 30→87 ({label})"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^(Relais \\d\\d |Hilfsrelais|Parkmodus-Relais|Anlasser-Relais)",
+   "kind": "spule",
+   "pairs": [
+    [
+     4,
+     2,
+     "Spule 85 schaltet Kontakt 87 ({label})"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^ZL180",
+   "kind": "spule",
+   "pairs": [
+    [
+     4,
+     2,
+     "Spule schaltet Kl. 15 (ZL180)"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^ZL180",
+   "kind": "relais",
+   "pairs": [
+    [
+     1,
+     2,
+     "ZL180-Kontakt Kl. 30→Kl. 15"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^Sicherungskasten oben",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "F1"
+    ],
+    [
+     3,
+     4,
+     "F2"
+    ],
+    [
+     5,
+     6,
+     "F3"
+    ],
+    [
+     7,
+     8,
+     "F4"
+    ],
+    [
+     9,
+     10,
+     "F5"
+    ],
+    [
+     11,
+     12,
+     "F6"
+    ],
+    [
+     13,
+     14,
+     "F7"
+    ],
+    [
+     15,
+     16,
+     "F8"
+    ],
+    [
+     17,
+     18,
+     "F9"
+    ],
+    [
+     19,
+     20,
+     "F10"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Sicherungskasten unten",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "F11"
+    ],
+    [
+     3,
+     4,
+     "F12"
+    ],
+    [
+     5,
+     6,
+     "F13"
+    ],
+    [
+     7,
+     8,
+     "F14"
+    ],
+    [
+     9,
+     10,
+     "F15"
+    ],
+    [
+     11,
+     12,
+     "F16"
+    ],
+    [
+     13,
+     14,
+     "F17"
+    ],
+    [
+     15,
+     16,
+     "F18"
+    ],
+    [
+     17,
+     18,
+     "F19"
+    ],
+    [
+     19,
+     20,
+     "F20"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Kleinsicherungen",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "FK1 +12V_STEUER"
+    ],
+    [
+     1,
+     3,
+     "FK2 Kl. 30 vorn"
+    ],
+    [
+     1,
+     4,
+     "FK3 Hilfsrelais"
+    ],
+    [
+     1,
+     5,
+     "FK4 Batteriemessung"
+    ],
+    [
+     1,
+     6,
+     "FK5 Parkmodus"
+    ],
+    [
+     1,
+     7,
+     "FK6 Warnblink-Weckpfad"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Anlasser-Sicherung",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "FA Anlasser"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Sicherung FZL",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "FZL ZL180-Zuleitung"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Sicherung FZ ",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "FZ Zünd-Plus vorn"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Warnblinkschalter",
+   "kind": "schalter",
+   "pairs": [
+    [
+     3,
+     4,
+     "Warnblinkschalter Kontakt B (Weckpfad)"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Kl\\.-15-Verteiler",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "F30 80 A"
+    ],
+    [
+     1,
+     3,
+     "F15a Speeduino"
+    ],
+    [
+     1,
+     4,
+     "F15b Messung"
+    ],
+    [
+     1,
+     5,
+     "F15c Lüfter"
+    ],
+    [
+     1,
+     6,
+     "F15d 12-V-Dosen"
+    ],
+    [
+     1,
+     7,
+     "F15e Ventilbox Steuerung"
+    ],
+    [
+     1,
+     8,
+     "F15f Ventilbox EPB"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Motor-Gruppe",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "Zweig Pumpe (Sicherung offen)"
+    ],
+    [
+     1,
+     3,
+     "Zweig Spulen (offen)"
+    ],
+    [
+     1,
+     4,
+     "Zweig Düsen (offen)"
+    ],
+    [
+     1,
+     5,
+     "Zweig Lambda (offen)"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Dioden-ODER Bremslicht",
+   "kind": "diode",
+   "pairs": [
+    [
+     1,
+     3,
+     "Bremslicht-Diode A (Relais 11)"
+    ],
+    [
+     2,
+     3,
+     "Bremslicht-Diode B (Not-Leitung)"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^Dioden-ODER 5-V",
+   "kind": "diode",
+   "pairs": [
+    [
+     1,
+     4,
+     "Diode A Zünd-Plus"
+    ],
+    [
+     2,
+     4,
+     "Diode B Parkmodus"
+    ],
+    [
+     3,
+     4,
+     "Diode C Warnblinker"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^Freilaufdiode",
+   "kind": "diode",
+   "pairs": [
+    [
+     2,
+     1,
+     "{label} (leitet nur beim Abschalten)"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^Kleiner 5-V-Wandler",
+   "kind": "wandler",
+   "pairs": [
+    [
+     1,
+     3,
+     "Wandler 12 V → 5 V"
+    ]
+   ],
+   "dir": 1
+  },
+  {
+   "file": "Box",
+   "match": "^Kl\\.-30-Verteilerschiene",
+   "bus": true,
+   "text": "Kl.-30-Schiene"
+  },
+  {
+   "file": "Box",
+   "match": "^Massebolzen",
+   "bus": true,
+   "text": "Massebolzen"
+  },
+  {
+   "file": "Box",
+   "kind": "uln",
+   "dir": 1,
+   "text": "ULN2003 schaltet nach Masse",
+   "across": [
+    {
+     "a": "Treiberplatine ULN2003 Eingaenge (gebaut)",
+     "b": "Treiberplatine ULN2003 Ausgaenge (Pin 16..10)"
+    }
+   ]
+  }
+ ],
+ "rules": {
+  "fuseDerating": 0.75,
+  "fuseDeratingSource": "Littelfuse Fuseology Design Guide 2022: Dauerlast höchstens 75 % des Nennstroms bei 25 °C (UL 248-14). .research-fuse-ratings.md",
+  "maxFuseForMm2": {
+   "0.5": 5,
+   "1": 10,
+   "1.5": 10,
+   "2.5": 15,
+   "16": 80
+  },
+  "maxFuseSource": "Gerechnet (Claude): Einzelleiter frei in Luft 40 °C (Anixter-Katalog: 0,5 → 14,7 A · 1,0 → 22,3 · 1,5 → 28,1 · 2,5 → 38,8 · 16 → 100 A) × Bündelfaktor 0,5 (8 Leiter, Anixter), abgerundet auf die nächste Normsicherung; 16 mm² einzeln (Faktor 0,8). Keine Herstellertabelle für FLRY-B gebündelt gefunden → Hypothese, konservativ.",
+  "groundNet": "^(Massebolzen|Masseband|Treiberplatine COM/GND · 2|Relaisbox-Nucleo J2 ZL180 \\(JST XH 3\\) · [13]|Relaisbox-Nucleo K4/K5 \\(Loetpads 5 V\\) · 2|Relaisbox-Nucleo K10|Kleiner 5-V-Wandler XWST XW1224-5-10W · [24]|Speeduino Versorgung .* · 2|Warnblinkschalter .* · 2|CAN Pigtail .* · 4)",
+  "blackAllowed": [
+   "Schleife",
+   "Diodenbein"
+  ],
+  "groundOtherColour": [
+   "weisses Kabel ULN GND"
+  ],
+  "plusNet": "^(Kl\\.-30-Verteilerschiene|Kleinsicherungen Kl\\. 30 .* · [1-7]|Anlasser-Sicherung FA .* · [12]|Sicherung FZL .* · [12]|Durchfuehrung Batterie|Hilfsrelais Zuendschalter .* · (1|3)|Parkmodus-Relais .* · (1|3)|Warnblinkschalter .* · 3)",
+  "redAllowed": [
+   "rot wie X2",
+   "rot F30"
+  ],
+  "colourRule": "Innen (Festgelegt 2026-12-14, Kabelbaum-Übersicht): Last blau-weiß 1,0, Steuerung violett-weiß 0,5; rot nur Dauerplus (rot nur als 1,0 bestellt), schwarz nur Masse. Gebaute Adern behalten ihre Farbe."
+ },
+ "fuses": [
+  {
+   "id": "F1",
+   "what": "Blinker links",
+   "load": 0.47,
+   "loadSrc": "B: vorn 0,22 + hinten 0,25 A",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F2",
+   "what": "Blinker rechts",
+   "load": 0.47,
+   "loadSrc": "B",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F3",
+   "what": "Stand/Rücklicht/Kennzeichen",
+   "load": 0.7,
+   "loadSrc": "B + S (Kennzeichen)",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F4",
+   "what": "Nachlaufpumpe V51",
+   "load": 3,
+   "loadSrc": "S",
+   "minMm2": null,
+   "rating": null,
+   "why": "Leitung und Stecker zur Pumpe offen"
+  },
+  {
+   "id": "F5",
+   "what": "Zusatz-Rückfahrlicht X3/8",
+   "load": 3.4,
+   "loadSrc": "B (siehe F10)",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F6",
+   "what": "Abblendlicht",
+   "load": 1.5,
+   "loadSrc": "B (Messung 2026-03)",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F7",
+   "what": "Fernlicht",
+   "load": 1.9,
+   "loadSrc": "B",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F8",
+   "what": "Nebelscheinwerfer vorn",
+   "load": 5,
+   "loadSrc": "B",
+   "minMm2": 1,
+   "rating": 7.5
+  },
+  {
+   "id": "F9",
+   "what": "Nebelschlussleuchte",
+   "load": 1,
+   "loadSrc": "B",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F10",
+   "what": "Rückfahrlicht X3/2",
+   "load": 3.4,
+   "loadSrc": "B, 0,55 oder 3,4 A (Widerspruch Audit) → 3,4 angesetzt",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F11",
+   "what": "Bremslicht (über 1N5819, 1 A)",
+   "load": 0.45,
+   "loadSrc": "B; drittes Bremslicht nicht gemessen",
+   "minMm2": 1,
+   "rating": 2,
+   "note": "2 A schützt eher die 1-A-Diode als 5 A (Vorschlag)"
+  },
+  {
+   "id": "F12",
+   "what": "Spiegelheizung",
+   "load": 2,
+   "loadSrc": "S",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F13",
+   "what": "Zusatz-Fernlicht (X1B/9, weiß 1,5 mm²)",
+   "load": 8.3,
+   "loadSrc": "B gemessen 2026-10-25",
+   "minMm2": 1.5,
+   "rating": null,
+   "why": "Konflikt: 8,3 A brauchen ≥ 15 A Sicherung (75 %), 1,5 mm² gebündelt erlaubt nach Rechnung nur 10 A → E2"
+  },
+  {
+   "id": "F14",
+   "what": "Offroad Mitte",
+   "load": 2.85,
+   "loadSrc": "B",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F15",
+   "what": "Offroad Heck",
+   "load": 2.7,
+   "loadSrc": "B",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F16",
+   "what": "Rundumleuchte (später)",
+   "load": null,
+   "minMm2": null,
+   "rating": null,
+   "why": "später"
+  },
+  {
+   "id": "F17",
+   "what": "Nahfeldlicht (später)",
+   "load": null,
+   "minMm2": null,
+   "rating": null,
+   "why": "später"
+  },
+  {
+   "id": "F18",
+   "what": "Suchscheinwerfer (später)",
+   "load": null,
+   "minMm2": null,
+   "rating": null,
+   "why": "später"
+  },
+  {
+   "id": "F19",
+   "what": "Motor-Gruppe (Pumpe, Spulen, Düsen, Lambda), Motor-Relais 19",
+   "load": 17.5,
+   "loadSrc": "S (Pumpe nicht gemessen)",
+   "minMm2": 2.5,
+   "rating": null,
+   "why": "17,5 A brauchen ≥ 25 A (75 %), 2,5 mm² erlaubt nach Rechnung 15 A gebündelt → Pumpenstrom messen, E3"
+  },
+  {
+   "id": "F20",
+   "what": "Servolenkung Einschalten (Signal)",
+   "load": 0.2,
+   "loadSrc": "S (Kit-Eingang nicht gemessen)",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "FK1",
+   "what": "+12V_STEUER: 19 Relaisspulen + Parkmodus + ULN-COM",
+   "load": 2.9,
+   "loadSrc": "gerechnet: 20 × 0,146 A (82 Ω gemessen), alle an",
+   "minMm2": 0.5,
+   "rating": 5,
+   "note": "graues/schwarzes Schleifenkabel: Querschnitt messen, muss ≥ 0,5 mm² sein"
+  },
+  {
+   "id": "FK2",
+   "what": "Kl. 30 vorn (X1B/8): Front-Controller, Lenkrad, Diagnose",
+   "load": 1,
+   "loadSrc": "S",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "FK3",
+   "what": "Hilfsrelais → Zünd-Plus (ZL180-Spule, Wandler, Lenkrad über FZ)",
+   "load": 1.5,
+   "loadSrc": "S: ZL180-Spule ~0,4 A (Bordnetz-Konzept, messen E12), Wandler 10 W ≈ 1 A",
+   "minMm2": 0.5,
+   "rating": 5
+  },
+  {
+   "id": "FK4",
+   "what": "Batteriemessung J6/2",
+   "load": 0.01,
+   "loadSrc": "Teiler 12 kΩ",
+   "minMm2": 0.5,
+   "rating": 2
+  },
+  {
+   "id": "FA",
+   "what": "Anlasser-Relais → Kl. 50",
+   "load": null,
+   "minMm2": 2.5,
+   "rating": null,
+   "why": "Einrückstrom Magnetschalter unbekannt (Hypothese: einige 10 A) → messen oder Datenblatt"
+  },
+  {
+   "id": "F30",
+   "what": "X2 Kl. 15 nach vorn (Servo, ABS, Unterdruckpumpe, V9, V10)",
+   "load": 28,
+   "loadSrc": "S: Servo 15 + ABS 1 + Pumpe 5 + 5-V-Wandler vorn 7 A",
+   "minMm2": 16,
+   "rating": 80,
+   "note": "festgelegt 2026-10-19"
+  },
+  {
+   "id": "F15a",
+   "what": "Speeduino",
+   "load": 0.5,
+   "loadSrc": "S",
+   "minMm2": 1,
+   "rating": 5
+  },
+  {
+   "id": "F15b",
+   "what": "Kl.-15-Messung + PWM-Pull-up",
+   "load": 0.02,
+   "loadSrc": "gerechnet",
+   "minMm2": 0.5,
+   "rating": 2
+  },
+  {
+   "id": "F15c",
+   "what": "Lüfter-Leistung",
+   "load": 40,
+   "loadSrc": "B (500 W)",
+   "minMm2": null,
+   "rating": null,
+   "why": "Variante A/B in Strombilanz offen"
+  },
+  {
+   "id": "F15d",
+   "what": "12-V-Dosen",
+   "load": 10,
+   "loadSrc": "S",
+   "minMm2": null,
+   "rating": null,
+   "why": "Ort der Dosen offen"
+  },
+  {
+   "id": "FK5",
+   "what": "Parkmodus-Kontakt → Dioden-ODER → 5-V-Wandler",
+   "load": 1,
+   "loadSrc": "S: Wandler 10 W",
+   "minMm2": 0.5,
+   "rating": 3
+  },
+  {
+   "id": "FK6",
+   "what": "Warnblinkschalter Kontakt B → Dioden-ODER (Weckpfad)",
+   "load": 1,
+   "loadSrc": "S: Wandler 10 W",
+   "minMm2": 0.5,
+   "rating": 3
+  },
+  {
+   "id": "FZ",
+   "what": "Zünd-Plus vorn X7/2 (Lenkrad + 2 × MCP2003)",
+   "load": 0.3,
+   "loadSrc": "S",
+   "minMm2": 0.5,
+   "rating": 2
+  },
+  {
+   "id": "FZL",
+   "what": "ZL180-Zuleitung 16 mm² (Kl. 15 gesamt)",
+   "load": null,
+   "minMm2": 16,
+   "rating": null,
+   "why": "Summe Kl. 15 offen; ist die Hauptsicherung > 80 A, schützt sie die 16 mm² nicht (E14)"
+  },
+  {
+   "id": "F15e",
+   "what": "Ventilbox 12 V Steuerung",
+   "load": null,
+   "minMm2": null,
+   "rating": null,
+   "why": "Strom/Querschnitt offen (Zylinderbox.md)"
+  },
+  {
+   "id": "F15f",
+   "what": "Ventilbox 12 V EPB",
+   "load": null,
+   "minMm2": null,
+   "rating": null,
+   "why": "EPB-Strom messen"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "E1",
+   "level": "fehler",
+   "title": "Zusatz-Rückfahrlicht (X3/8) hatte kein Relais",
+   "text": "Es hat einen eigenen Schalter (Panel B AUS/R-AUTO/AN), stand aber nicht in der Relais-Belegung vom 2026-11-01. Jetzt Platz 5 (frei, weil das Motor-Relais ans Ende der inneren Leiste auf Platz 19 geht). Vorschlag."
+  },
+  {
+   "id": "E2",
+   "level": "entscheiden",
+   "title": "Zusatz-Fernlicht (Relais 13) 8,3 A auf 1,5 mm²",
+   "text": "Nach Rechnung (gebündelt, 75 %-Regel) passt keine Sicherung. Optionen: (a) 15 A und 1,5 mm² nur kurz gebündelt (Austritt in der Mitte) akzeptieren, (b) 2,5 mm² (passt nicht in DT Größe 16 bis 2,0 mm²), (c) Halogen durch LED ersetzen."
+  },
+  {
+   "id": "E3",
+   "level": "entscheiden",
+   "title": "Motor-Gruppe an einer Sicherung",
+   "text": "Pumpe + Spulen + Düsen + Lambda ≈ 17,5 A (geschätzt) über Relais 19 und eine Sicherung. Dahinter braucht jeder Zweig seine eigene kleine Sicherung (Unterverteilung offen). Pumpenstrom zuerst messen."
+  },
+  {
+   "id": "E4",
+   "level": "entscheiden",
+   "title": "Kl.-15-Verteiler und Anlasser liegen vorn auf der Steuerseite",
+   "text": "Auf der Lastseite ist neben dem Träger kein Platz. So läuft die 16-mm²-Leitung ZL180 → F30 → X2 ca. 35 cm durch die Box. Alternative: Speeduino nach vorn, Leistungsteile nach hinten (Plan User war Speeduino hinten, nicht festgelegt)."
+  },
+  {
+   "id": "E5",
+   "level": "fehler",
+   "title": "Motor-Relais darf nicht an der Spulenschleife hängen",
+   "text": "Sein Spulen-Plus kommt vom Motor-Schalter (festgelegt 2026-11-01). Deshalb sitzt es am Ende der inneren Leiste (Platz 19): die schwarze Schleife endet an Relais 17."
+  },
+  {
+   "id": "E6",
+   "level": "fehler",
+   "title": "Dünne Leitungen direkt an der Schiene ohne Sicherung",
+   "text": "Batteriemessung, Hilfsrelais, Parkmodus, Warnblink-Weckpfad, Spulen-Plus und Kl. 30 vorn hingen sonst nur an der Hauptsicherung. Deshalb FK1–FK6 (Vorschlag), dazu FZ für Zünd-Plus vorn."
+  },
+  {
+   "id": "E7",
+   "level": "warnung",
+   "title": "Parkmodus darf die ZL180-Spule nicht speisen",
+   "text": "Zünd-Plus, Parkmodus und Warnblinkschalter gehen über ein Dioden-ODER (3 × 1N5819) nur auf den 5-V-Wandler; die ZL180-Spule hängt allein am Hilfsrelais (Bordnetz-Konzept)."
+  },
+  {
+   "id": "E8",
+   "level": "warnung",
+   "title": "DT-Dichtung bei 0,5 und 1,0 mm²",
+   "text": "Standard-Dichtung erst ab 2,23 mm Isolierung (TE). FLRY 0,5 (1,6 mm) und 1,0 (2,1 mm) brauchen E-Seal-Gehäuse und Kontakt 1060-16-06 bzw. -12 (.research-fuse-ratings.md)."
+  },
+  {
+   "id": "E9",
+   "level": "warnung",
+   "title": "Dauerplus auf Stiften am Box-Stecker",
+   "text": "Der Strang hat an der Box DT06 (Buchsen), also hat der Box-Pigtail DT04 mit offenen Stiften. X1B/8 (Kl. 30) liegt bei abgezogenem Stecker immer an → Kappe drauf oder Seiten tauschen."
+  },
+  {
+   "id": "E10",
+   "level": "warnung",
+   "title": "Pin-Namen 85/86 vertauscht",
+   "text": "Bisher hieß beim Motor-, Hilfs- und Anlasser-Relais 85 = Spule +. Nach DIN 72552 ist 86 = Spule + und 85 = Spule − (Kenntnisstand Claude). Relevant, falls Relais mit Diode verbaut werden. Jetzt überall 86 = +."
+  },
+  {
+   "id": "E11",
+   "level": "warnung",
+   "title": "Rot für Kl. 15",
+   "text": "X2 (16 mm²) ist seit 2026-10-19 rot, die Regel sagt „rot nur Dauerplus“. ZL180-Ausgang und X2 sind Kl. 15."
+  },
+  {
+   "id": "E12",
+   "level": "offen",
+   "title": "ZL180: Spule messen",
+   "text": "Kein belastbares Datenblatt. Spulenwiderstand messen (Strom = 12 V / R) und Diodentest über die Spule in beiden Richtungen; die 1N4007 kommt in jedem Fall an die Spulenklemmen."
+  },
+  {
+   "id": "E13",
+   "level": "fehler",
+   "title": "Nummern zurück auf den Entwurf 2026-11-01",
+   "text": "Strang, Front, Kabelbaum-Übersicht und Funktionsliste nennen Relais 12 Spiegel, 13 Zusatz-Fern, 14 Offroad Mitte. Der erste Plan hatte neu nummeriert (Review A). Jetzt wieder Entwurf; geändert nur: Motor 5 → 19, Zusatz-Rückfahr → 5, Servo → 20."
+  },
+  {
+   "id": "E14",
+   "level": "entscheiden",
+   "title": "Sicherung vor dem ZL180 (FZL)",
+   "text": "Die 16-mm²-Leitung an der kleinen Klemme hängt sonst nur an der Hauptsicherung (Wert offen). Ist die Hauptsicherung > 80 A, braucht die 16er eine eigene Sicherung. Wert hängt an der Kl.-15-Summe (Strombilanz)."
+  },
+  {
+   "id": "E15",
+   "level": "entscheiden",
+   "title": "Warnblinker ohne Zündung braucht einen Weckpfad",
+   "text": "Ohne Zündung ist der Nucleo aus und kann J6/4 nicht lesen. Vorschlag: zweipoliger Schalter, Kontakt B legt über FK6 und Diode C 12 V auf den 5-V-Wandler (Review B). Festgelegt ist nur „Schalter an der Relaisbox“."
+  },
+  {
+   "id": "E16",
+   "level": "entscheiden",
+   "title": "Anlasser nur bei BEREIT",
+   "text": "Anlasser-Relais 85 an ULN C OUT7 (letzter freier Kanal): Startknopf wirkt nur, wenn der Nucleo freigibt. Folge: Kompressor-Freigabe hat keinen Kanal mehr → 4. ULN oder Port-Expander (offen)."
+  },
+  {
+   "id": "E17",
+   "level": "warnung",
+   "title": "Freilaufdioden an Motor-Relais und Hilfsrelais",
+   "text": "Beide schaltet nicht der ULN (der hat die Freilaufdiode über COM eingebaut). Motor-Relais: Speeduino Pin 31; Hilfsrelais: Zündschalter. 1N4007 an 86/85 (Vorschlag)."
+  },
+  {
+   "id": "E18",
+   "level": "offen",
+   "title": "Spannungseinbruch beim Anlassen",
+   "text": "Hypothese: beim Start fällt Kl. 30 unter die Eingangsgrenze des XW1224 (Datenblatt prüfen), der Nucleo startet neu. Beim nächsten Start messen; sonst Pufferelko hinter dem Dioden-ODER."
+  },
+  {
+   "id": "E19",
+   "level": "offen",
+   "title": "Schleife am Sockel 19 prüfen",
+   "text": "Das Motor-Relais darf nicht an der schwarzen Spulenschleife hängen. Am Träger nachsehen, ob die Schleife innen bei 17 endet; sonst Brücke 17 → 19 entfernen."
+  },
+  {
+   "id": "E20",
+   "level": "fehler",
+   "title": "Kettenbrüche vorn",
+   "text": "Front.harness führt Zusatz-Fern und Offroad Mitte noch über X1/9 und X1/10 (der Strang zweigt X1B/9+10 in der Mitte ab). X7/3, X7/4 und CAN 3/4 haben vorn noch keine Fortsetzung. In einer Front-Session klären."
+  },
+  {
+   "id": "E21",
+   "level": "warnung",
+   "title": "Brems-Diode 1 A, F11 2 A",
+   "text": "1N5819 hält 1 A Dauer. Bremslicht 0,45 A (B, drittes Bremslicht nicht gemessen) → F11 2 A schützt die Diode. Bei mehr Lampen: Schottky 3 A (1N5822)."
+  },
+  {
+   "id": "E22",
+   "level": "warnung",
+   "title": "ULN-COM fest verlöten",
+   "text": "Reißt die COM-Ader ab, fehlt allen 21 Kanälen die Freilaufdiode → ULN-Ausgänge gehen beim Abschalten kaputt. Ader verlöten, nicht stecken."
+  },
+  {
+   "id": "E23",
+   "level": "warnung",
+   "title": "Rückspeisung über die Batteriemessung",
+   "text": "J6/2 hängt über FK4 an Kl. 30. Ist der Teiler defekt, liegen 12 V am Nucleo-Pin. Teiler + Klemmdiode auf der Platine prüfen (Lötplan)."
+  },
+  {
+   "id": "E24",
+   "level": "warnung",
+   "title": "Querschnittsregel ist eine Rechnung",
+   "text": "Grenzwerte je Querschnitt sind gerechnet (Anixter × Bündelfaktor 0,5, Hypothese). Im Bündel Box → Front laufen mehr als 8 Adern; dort gilt eher ein kleinerer Faktor."
+  },
+  {
+   "id": "E25",
+   "level": "offen",
+   "title": "Speeduino-Lastmasse",
+   "text": "Düsen- und Spulen-Rückstrom fließt über die Speeduino-Masse. ≥ 1,5 mm² schwarz (nicht im Bestand) zum Massebolzen oder direkt Motorblock (offen)."
+  },
+  {
+   "id": "E26",
+   "level": "offen",
+   "title": "Lüfter-Notlauf",
+   "text": "Fällt der Nucleo aus, kommt kein PWM. Was der J293 ohne PWM macht (Volllast oder aus), ist offen: am Teil prüfen."
+  }
+ ]
+}

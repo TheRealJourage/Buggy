@@ -190,7 +190,7 @@
       "cavities": [
         {
           "id": "czKcET",
-          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 86)"
+          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 85)"
         },
         {
           "id": "WsFy7h",
@@ -206,11 +206,11 @@
         },
         {
           "id": "Eifz-j",
-          "signal": "5 Motor-Schalter -> Motor-Relais 85"
+          "signal": "5 Motor-Schalter -> Motor-Relais 86"
         },
         {
           "id": "6PVuaF",
-          "signal": "6 Start -> Anlasser-Relais 85"
+          "signal": "6 Start -> Anlasser-Relais 86"
         },
         {
           "id": "k7jYOp",
@@ -234,7 +234,7 @@
       "cavities": [
         {
           "id": "6Laoq6",
-          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 86)"
+          "signal": "1 Zuendschalter geschaltete Masse (Hilfsrelais 85)"
         },
         {
           "id": "W-xyRu",
@@ -250,11 +250,11 @@
         },
         {
           "id": "VX5sU5",
-          "signal": "5 Motor-Schalter -> Motor-Relais 85"
+          "signal": "5 Motor-Schalter -> Motor-Relais 86"
         },
         {
           "id": "Ttx0Vb",
-          "signal": "6 Start -> Anlasser-Relais 85"
+          "signal": "6 Start -> Anlasser-Relais 86"
         },
         {
           "id": "WIRsro",
