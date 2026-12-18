@@ -69,7 +69,7 @@ Pinbelegung wird in Bauabschnitt 2 in `Box.harness`, `relaisbox-plan.json` und V
 ### Weg und Länge
 - Jede Ader der Box (`file === "Box"`) wird von Anker-Knoten ihres Quell-Bauteils zum Anker-Knoten des Ziel-Bauteils
   auf dem kürzesten Weg (Dijkstra, Gewicht = Segmentlänge inkl. `via`) geführt.
-- Strang-Inhalt = alle Adern, deren Weg das Segment nutzt. Länge = Weglänge + 2 × Zugabe, gerundet auf 10 mm, Kennzeichnung „Hypothese“.
+- Strang-Inhalt = alle Adern, deren Weg das Segment nutzt. Länge = Weglänge + Strecke (Manhattan) vom Anschlusspunkt bis zur entferntesten Ecke beider Bauteile + 2 × Zugabe, gerundet auf 10 mm, Kennzeichnung „Hypothese“ (geändert User 2026-12-18 nach Review: schlechtester Fall). Intern (beide Enden im selben Bauteil): Breite + Höhe + 2 × Zugabe; liegt das Bauteil außerhalb der Box (`side: aus`), keine Länge („außerhalb der Box“).
 - Adern zu anderen Dateien (Strang/Front/Heck) enden an der Durchführung; dort Verweis auf den Strang-Viewer.
 
 ### Code

@@ -53,6 +53,12 @@ export function shortestPath(graph, from, to) {
 
 const round10 = (x) => Math.round(x / 10) * 10;
 
+// Worst case: Manhattan distance from the anchor to the farthest corner of the component rect.
+function farMm(graph, c) {
+  const a = graph.nodes.get(c.anchor), [x0, y0, x1, y1] = c.rect;
+  return Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.abs(x - a.x) + Math.abs(y - a.y)));
+}
+
 export function routeWires(model, side, graph = buildGraph(side)) {
   const allow = side.rules?.wireAllowanceMm ?? 100;
   const routes = new Map(), bundles = new Map([...graph.segs.keys()].map((k) => [k, []]));
@@ -61,10 +67,15 @@ export function routeWires(model, side, graph = buildGraph(side)) {
     if (w.file !== 'Box') continue;
     const la = layoutOf(side, model.pins.get(w.a).comp), lb = layoutOf(side, model.pins.get(w.b).comp);
     if (!la || !lb) { problems.push(`Ader ohne Bauteil in der Zeichnung: ${w.label}`); continue; }
-    if (la === lb) { routes.set(w.id, { from: la.id, to: lb.id, segs: [], nodes: [], pathMm: 0, lengthMm: round10(2 * allow), intern: true }); continue; }
+    if (la === lb) {
+      const outside = la.side === 'aus';
+      const lengthMm = outside ? null : round10((la.rect[2] - la.rect[0]) + (la.rect[3] - la.rect[1]) + 2 * allow);
+      routes.set(w.id, { from: la.id, to: lb.id, segs: [], nodes: [], pathMm: 0, lengthMm, intern: true, outside });
+      continue;
+    }
     const p = shortestPath(graph, la.anchor, lb.anchor);
     if (!p) { problems.push(`Ader ohne Weg (${la.id} → ${lb.id}): ${w.label}`); continue; }
-    routes.set(w.id, { from: la.id, to: lb.id, segs: p.segs, nodes: p.nodes, pathMm: p.len, lengthMm: round10(p.len + 2 * allow), intern: false });
+    routes.set(w.id, { from: la.id, to: lb.id, segs: p.segs, nodes: p.nodes, pathMm: p.len, lengthMm: round10(p.len + farMm(graph, la) + farMm(graph, lb) + 2 * allow), intern: false, outside: false });
     for (const s of p.segs) bundles.get(s).push(w);
   }
   return { routes, bundles, problems, graph };

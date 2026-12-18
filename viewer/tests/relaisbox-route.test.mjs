@@ -51,15 +51,43 @@ test('real data: every Box wire is routed, no problems', () => {
   }
 });
 
-test('real data: lengths are multiples of 10 and at least the anchor distance plus allowance', () => {
+test('real data: worst-case lengths (path + far corners + allowance), intern = w+h+allowance, outside = null', () => {
   const r = routeWires(model, side);
   const allow = side.rules.wireAllowanceMm;
+  const comp = (id) => side.components.find((c) => c.id === id);
+  const far = (c) => {
+    const a = r.graph.nodes.get(c.anchor), [x0, y0, x1, y1] = c.rect;
+    return Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.abs(x - a.x) + Math.abs(y - a.y)));
+  };
+  let outside = 0, routed = 0, inside = 0;
   for (const [id, rt] of r.routes) {
+    assert.equal(typeof rt.outside, 'boolean', id);
+    const c = comp(rt.from);
+    if (rt.intern) {
+      if (c.side === 'aus') { outside++; assert.equal(rt.outside, true, id); assert.equal(rt.lengthMm, null, id); continue; }
+      inside++;
+      assert.equal(rt.outside, false, id);
+      assert.equal(rt.lengthMm, Math.round((c.rect[2] - c.rect[0] + c.rect[3] - c.rect[1] + 2 * allow) / 10) * 10, id);
+      continue;
+    }
+    routed++;
+    assert.equal(rt.outside, false, id);
     assert.equal(rt.lengthMm % 10, 0, id);
-    if (rt.intern) { assert.equal(rt.lengthMm, 2 * allow); continue; }
-    const a = r.graph.nodes.get(side.components.find((c) => c.id === rt.from).anchor);
-    const b = r.graph.nodes.get(side.components.find((c) => c.id === rt.to).anchor);
-    assert.ok(rt.lengthMm + 5 >= Math.hypot(a.x - b.x, a.y - b.y) + 2 * allow, id);
+    assert.ok(Math.abs(rt.lengthMm - (rt.pathMm + far(c) + far(comp(rt.to)) + 2 * allow)) <= 5, id);
+  }
+  assert.ok(outside > 0 && routed > 0 && inside > 0, `${outside}/${routed}/${inside}`);
+});
+
+test('real data: Masseband and CAN onward wires are outside the box', () => {
+  const r = routeWires(model, side);
+  const outs = [...r.routes].filter(([, rt]) => rt.outside);
+  assert.ok(outs.length >= 1);
+  assert.ok(outs.some(([, rt]) => rt.from === 'd_can'), 'd_can');
+  const mass = model.wires.filter((w) => w.file === 'Box' && /Masseband/.test(model.pins.get(w.a).comp.label + model.pins.get(w.b).comp.label));
+  assert.ok(mass.length);
+  for (const w of mass) {
+    const rt = r.routes.get(w.id);
+    assert.equal(rt.outside, rt.intern && side.components.find((c) => c.id === rt.from).side === 'aus', w.label);
   }
 });
 

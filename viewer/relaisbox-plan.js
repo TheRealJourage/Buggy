@@ -266,3 +266,13 @@ export function checks(model, side) {
   }
   return out;
 }
+
+// Outputs of relay k (after its fuse) that leave through a Box exit; Strang mates are excluded.
+export function relayExits(model, k) {
+  const r = [...model.comps.values()].find((c) => c.file === 'Box' && c.label.startsWith(`Relais ${String(k).padStart(2, '0')} `));
+  const out = trace(model, r.pins[1].key, { maxNets: 6 }).find((st) => st.via?.link.kind === 'sicherung');
+  if (!out) return [];
+  const names = out.pins.map((q) => model.pins.get(q)).filter((p) => p.file === 'Box' && /Pigtail|Durchfuehrung|Dioden-ODER Brems|Nachlauf|Motor-Gruppe|Spaeter/.test(p.comp.label))
+    .map((p) => (/Pigtail/.test(p.comp.label) ? `${p.comp.label.split(' ')[0]}/${p.idx}` : p.comp.label.replace(/\s*\(.*$/, '')));
+  return [...new Set(names)];
+}

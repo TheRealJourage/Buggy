@@ -83,7 +83,7 @@
   <section><h2>Prüfungen und Entscheidungen</h2><div id="checks"></div></section>
 </div>
 <script type="module">
-import { buildModel, trace, checks, pinName, STATUS, genderOf, isPlug, iecCode } from './relaisbox-plan.js';
+import { buildModel, trace, checks, pinName, STATUS, genderOf, isPlug, iecCode, relayExits } from './relaisbox-plan.js';
 import { routeWires, layoutOf } from './relaisbox-route.js';
 import { createDrawing, ST_CSS } from './relaisbox-draw.js';
 import { COLOR_CSS } from './strang.js';
@@ -113,6 +113,7 @@ function setDetail(title, html, selection, hash, segs) {
 
 function showComp(id) {
   const c = side.components.find((x) => x.id === id);
+  if (!c) return;
   const parts = [...model.comps.values()].filter((h) => layoutOf(side, h) === c).sort((a, b) => Number(isPlug(side, b)) - Number(isPlug(side, a)));
   let h = `<p><b>${esc(c.name)}</b> ${tag(c.status)}</p>`;
   if (c.note) h += `<p class="hint">${esc(c.note)}</p>`;
@@ -141,27 +142,31 @@ function showPlug(key) {
   h += `<table><tr><th class="nw">Pin</th><th>Signal</th><th>Ader</th><th class="nw">mm²</th><th>Gegenseite</th><th>Status</th></tr>`;
   for (const p of c.pins) {
     const P = model.pins.get(p.key), ws = P.wires;
-    const other = [...ws.map((w) => (w.a === p.key ? w.b : w.a)), ...P.links.filter((l) => l.kind === 'mate').map((l) => (l.a === p.key ? l.b : l.a))];
+    const other = ws.map((w) => (w.a === p.key ? w.b : w.a));
+    const mates = P.links.filter((l) => l.kind === 'mate').map((l) => (l.a === p.key ? l.b : l.a));
     h += `<tr><td class="nw"><span class="pinlink" data-pin="${esc(p.key)}">${p.idx}</span></td><td>${esc(p.signal)}</td>`
       + `<td>${ws.map(wireCell).join('<br>') || '<span class="hint">frei</span>'}</td>`
       + `<td class="nw">${ws.map((w) => fmt(w.mm2)).join('<br>')}</td>`
-      + `<td>${other.map(pinLink).join('<br>') || '—'}</td>`
+      + `<td>${[...other.map(pinLink), ...mates.map((m) => `steckt in: ${pinLink(m)}`)].join('<br>') || '—'}</td>`
       + `<td>${ws.map((w) => tag(w.status)).join('<br>')}</td></tr>`;
   }
   setDetail('Crimpliste', h + '</table>', { kind: 'plug', id: key }, `k=${encodeURIComponent(key)}`);
 }
 
+const lenCell = (r) => (r.outside ? '—, außerhalb der Box' : `${r.lengthMm} mm${r.intern ? ' <span class="hint">intern</span>' : ''}`);
+
 function wireTable(ws) {
   let h = `<table><tr><th>#</th><th>Ader</th><th class="nw">mm²</th><th>von</th><th>bis</th><th>Länge</th><th>Status</th></tr>`;
   ws.forEach((w, i) => {
     const r = routing.routes.get(w.id);
-    h += `<tr><td class="nw">${i + 1}</td><td>${wireCell(w)}</td><td class="nw">${fmt(w.mm2)}</td><td>${pinLink(w.a)}</td><td>${pinLink(w.b)}</td><td class="nw">${r ? `${r.lengthMm} mm${r.intern ? ' <span class="hint">intern</span>' : ''}` : '—'}</td><td>${tag(w.status)}</td></tr>`;
+    h += `<tr><td class="nw">${i + 1}</td><td>${wireCell(w)}</td><td class="nw">${fmt(w.mm2)}</td><td>${pinLink(w.a)}</td><td>${pinLink(w.b)}</td><td class="nw">${r ? lenCell(r) : '—'}</td><td>${tag(w.status)}</td></tr>`;
   });
-  return h + `</table><p class="hint">Länge = Weg durch die Stränge + 2 × ${side.rules.wireAllowanceMm} mm Zugabe, auf 10 mm gerundet; „intern“ = beide Enden im selben Bauteil, nur Zugabe. ${esc(side.rules.wireAllowanceNote)}</p>`;
+  return h + `</table><p class="hint">Länge = Weg durch die Stränge + Strecke vom Anschlusspunkt bis zur entferntesten Ecke beider Bauteile + 2 × ${side.rules.wireAllowanceMm} mm Zugabe (schlechtester Fall, eher zu lang), auf 10 mm gerundet; „intern“ = beide Enden im selben Bauteil: Breite + Höhe des Bauteils + Zugabe. ${esc(side.rules.wireAllowanceNote)}</p>`;
 }
 const byFrom = (a, b) => pinName(model, a.a).localeCompare(pinName(model, b.a), 'de');
 
 function showSeg(id) {
+  if (!routing.graph.segs.has(id)) return;
   const ws = [...(routing.bundles.get(id) ?? [])].sort(byFrom);
   const h = `<p><b>Strang ${esc(id)}</b> · ${ws.length} Adern · Abschnitt ${Math.round(routing.graph.segs.get(id).len)} mm</p>` + wireTable(ws);
   setDetail('Aderliste', h, { kind: 'seg', id }, `s=${encodeURIComponent(id)}`, new Set([id]));
@@ -192,7 +197,7 @@ function showTrace(key) {
     }).join('');
     const wires = st.wires.map((w) => {
       const r = routing.routes.get(w.id);
-      return `<li>${wireCell(w)}${w.mm2 ? ` ${fmt(w.mm2)} mm²` : ''}${r ? ` · ${r.lengthMm} mm` : w.lengthM ? ` · ${fmt(w.lengthM)} m` : ''} ${tag(w.status)} <span class="hint">${esc(w.text || w.label)}${w.file !== 'Box' ? ` [${w.file}]` : ''}</span></li>`;
+      return `<li>${wireCell(w)}${w.mm2 ? ` ${fmt(w.mm2)} mm²` : ''}${r ? ` · ${r.outside ? '—, außerhalb der Box' : r.lengthMm + ' mm'}` : w.lengthM ? ` · ${fmt(w.lengthM)} m` : ''} ${tag(w.status)} <span class="hint">${esc(w.text || w.label)}${w.file !== 'Box' ? ` [${w.file}]` : ''}</span></li>`;
     }).join('');
     h += `<div class="step${st.hub ? ' hub' : ''}">${via}`;
     if (st.hub) h += `<b>Sammelpunkt</b> (${st.pins.length} Pins, nicht weiter verfolgt): ${esc(pinName(model, st.pins[0]))} <span class="pinlink" data-pin="${esc(st.pins[0])}">hier weiter</span>`;
@@ -212,8 +217,7 @@ function relayTable() {
     const name = r.label.replace(/^Relais \d\d \(([^)]*)\)\s*/, '');
     const leiste = r.label.match(/\(([^,]*),/)[1];
     const ch = trace(model, r.pins[3].key, { maxNets: 3 })[0]?.pins.map((q) => model.pins.get(q)).find((p) => p.comp.label.startsWith('Treiberplatine ULN2003 Ausgaenge'));
-    const out = trace(model, r.pins[1].key, { maxNets: 6 }).find((st) => st.via?.link.kind === 'sicherung');
-    const exits = out ? out.pins.map((q) => model.pins.get(q)).filter((p) => /Pigtail|Durchfuehrung|Dioden-ODER Brems|Nachlauf|Motor-Gruppe|Spaeter/.test(p.comp.label)).map((p) => (/Pigtail/.test(p.comp.label) ? `${p.comp.label.split(' ')[0]}/${p.idx}` : p.comp.label.replace(/\s*\(.*$/, ''))) : [];
+    const exits = relayExits(model, k);
     const fz = fuseById('F' + k);
     rows.push(`<tr><td><span class="plink" data-plug="${esc(`${r.file}:${r.id}`)}" data-zoom="traeger">${k}</span></td><td>${esc(leiste)}</td><td>${esc(name)}</td><td>${ch ? esc(ch.signal.replace(/ \(Pin.*/, '')) : k === 19 ? 'Speeduino Pin 31' : '—'}</td><td>F${k} ${fz?.rating ? fmt(fz.rating) + ' A' : '<span class="lvl-offen">offen</span>'}</td><td>${esc(exits.join(', '))}</td></tr>`);
   }
@@ -242,7 +246,10 @@ function select(s) {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-plug],[data-pin],[data-comp],[data-seg]');
   if (!t || t.closest('svg')) return;
-  if (t.dataset.zoom) drawing.zoomTo(side.components.find((c) => c.id === t.dataset.zoom).rect);
+  if (t.dataset.zoom) {
+    drawing.zoomTo(side.components.find((c) => c.id === t.dataset.zoom).rect);
+    $('drawsec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   if (t.dataset.plug) showPlug(t.dataset.plug);
   else if (t.dataset.pin) showTrace(t.dataset.pin);
   else if (t.dataset.comp) showComp(t.dataset.comp);

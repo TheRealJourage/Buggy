@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildModel, trace, checks, nets, pinName, genderOf, isPlug, iecCode } from '../relaisbox-plan.js';
+import { buildModel, trace, checks, nets, pinName, genderOf, isPlug, iecCode, relayExits } from '../relaisbox-plan.js';
 
 
 const dir = new URL('..', import.meta.url);
@@ -246,4 +246,9 @@ test('rule 1: a coil wire from the driver board straight to a relay (no plug) is
 test('plugs without gender are listed as offen', () => {
   const open = checks(model, side).filter((c) => c.level === 'offen' && c.text.startsWith('Stecker ohne Stift/Buchse'));
   assert.ok(open.some((c) => c.text.includes('Steuerstecker Leiste innen')));
+});
+
+test('relayExits: Box exits only, deduplicated', () => {
+  assert.deepEqual([...relayExits(model, 1)].sort(), ['X1B/5', 'X3/11']);
+  assert.deepEqual([...relayExits(model, 3)].sort(), ['X1B/3', 'X3/10', 'X3/3']);
 });
