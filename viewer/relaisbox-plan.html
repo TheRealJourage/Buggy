@@ -5,249 +5,178 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buggy – Relaisbox: Verkabelungsplan</title>
 <style>
-  :root { --bg: #111; --card: #1a1a1c; --line: #2c2c30; --fg: #eee; --dim: #999; --acc: #8cf;
-    --gebaut: #4caf50; --festgelegt: #2f8fe0; --planuser: #b48ce8; --vorschlag: #e8a33d; --offen: #e05555; }
+  :root { --bg: #111; --card: #1a1a1c; --line: #2c2c30; --fg: #eee; --dim: #999; --acc: #8cf; }
   body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--fg); font-size: 15px; line-height: 1.4; }
-  header { padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #111e; z-index: 5; backdrop-filter: blur(4px); }
+  header { padding: 8px 14px; border-bottom: 1px solid var(--line); }
   h1 { font-size: 19px; margin: 0 0 4px; }
-  h2 { font-size: 17px; margin: 0 0 8px; color: var(--acc); }
+  h2 { font-size: 17px; margin: 0; color: var(--acc); }
   a { color: var(--acc); }
-  main { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 14px; padding: 12px 14px; align-items: start; }
-  @media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 700px) { header { position: static; } main { padding: 8px 6px; } section { padding: 8px; } table { font-size: 13px; } }
-  code { overflow-wrap: anywhere; } td { overflow-wrap: anywhere; }
-  .tablewrap { overflow-x: auto; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(340px, 3fr); gap: 12px; padding: 10px 14px; align-items: start; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  #draw { width: 100%; height: calc(100vh - 150px); display: block; background: #15181b; border-radius: 6px; cursor: grab; touch-action: none; user-select: none; }
+  #draw text { font-family: system-ui, sans-serif; pointer-events: none; }
+  #draw .hit { cursor: pointer; }
+  #sidecol { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+  #rest { padding: 0 14px 14px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .hint { color: var(--dim); font-size: 13px; }
+  .must { color: #fc6; }
   .legend span { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; font-size: 13px; }
   .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
-  .st-gebaut { background: var(--gebaut); } .st-festgelegt { background: var(--festgelegt); } .st-Plan-User { background: var(--planuser); }
-  .st-Vorschlag { background: var(--vorschlag); } .st-offen { background: var(--offen); }
   .tag { font-size: 11px; padding: 1px 6px; border-radius: 8px; color: #111; font-weight: 600; white-space: nowrap; }
-  svg { width: 100%; height: auto; display: block; }
-  svg text { font-family: system-ui, sans-serif; pointer-events: none; }
-  .comp { cursor: pointer; }
-  .comp:hover rect.body, .comp.sel rect.body { stroke: #fff; stroke-width: 2.5; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 3px 5px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
   th { color: var(--acc); font-weight: 600; }
-  .sw { display: inline-block; width: 24px; height: 11px; border-radius: 3px; border: 1px solid #555; vertical-align: middle; margin-right: 5px; }
-  .pinlink, .complink { color: var(--acc); cursor: pointer; text-decoration: underline dotted; }
-  .step { border-left: 3px solid var(--acc); padding: 6px 10px; margin: 8px 0; background: #151517; border-radius: 0 6px 6px 0; }
+  .sw { display: inline-block; width: 22px; height: 10px; border-radius: 3px; border: 1px solid #555; vertical-align: middle; margin-right: 4px; }
+  .pinlink, .complink, .plink, .seglink { color: var(--acc); cursor: pointer; text-decoration: underline dotted; }
+  .step { border-left: 3px solid var(--acc); padding: 5px 9px; margin: 7px 0; background: #151517; border-radius: 0 6px 6px 0; }
   .step.hub { border-left-color: #666; opacity: .8; }
   .via { font-size: 13px; color: #fc6; margin-bottom: 3px; }
   .step ul { margin: 4px 0 0 18px; padding: 0; }
   .lvl-festgelegt { color: #7fd17f; } .lvl-fehler { color: #ff7b7b; } .lvl-warnung, .lvl-entscheiden { color: #fc6; } .lvl-offen { color: #aaa; }
-  .crumb { font-size: 13px; margin-bottom: 6px; }
-  button { font-size: 14px; background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
-  .pinrow.sel td { background: #24323f; }
+  button { font-size: 14px; background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
   details summary { cursor: pointer; color: var(--acc); }
+  @media print {
+    header, #drawsec, #tracesec, #rest, .noprint { display: none !important; }
+    body { background: #fff; color: #000; font-size: 11px; }
+    main { display: block; padding: 0; }
+    #sidecol { position: static; max-height: none; overflow: visible; }
+    section { border: none; background: #fff; padding: 0; }
+    th, h2 { color: #000; } th, td { border-bottom: 1px solid #999; }
+    .sw, .tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; border-color: #000; }
+    .hint { color: #333; } .pinlink, .complink, .plink, .seglink { color: #000; text-decoration: none; }
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>Relaisbox – Verkabelungsplan</h1>
   <div class="legend" id="legend"></div>
-  <div class="hint">Box anklicken → Bauteil → Pin → Kette bis zum Verbraucher. Quelle: <code>WiringDiagram/harness.design/Box.harness</code> + Strang/Front/Heck/Lenkbox, Lage und Brücken in <code>relaisbox-plan.json</code>.
+  <div class="hint">Zeichnung anklicken: Bauteil → Stecker (Crimpliste) · Strang (Aderliste) · Pin (Kette bis zum Verbraucher). Quelle: <code>WiringDiagram/harness.design/Box.harness</code> + Strang/Front/Heck/Lenkbox; Lage, Stränge und Brücken in <code>relaisbox-plan.json</code>.
   Weitere Ansichten: <a href="nucleo-heck.html">Lötplan Heck-Controller</a> · <a href="relaistreiber.html">Treiberplatine</a> · <a href="strang.html">Strang Box ↔ Front/Heck</a> · <a href="relaisbox.html">Box 3D</a></div>
 </header>
 <main>
-  <div>
-    <section>
-      <h2>1 · Box von oben</h2>
-      <div id="top"></div>
-      <p class="hint" id="boxnote"></p>
-    </section>
-    <section>
-      <h2>Relais, Kanäle, Sicherungen</h2>
-      <div id="relaytable"></div>
-    </section>
-  </div>
-  <div>
-    <section id="compsec">
-      <h2>2 · Bauteil</h2>
-      <div id="comp"><p class="hint">Ein Teil in der Draufsicht anklicken.</p></div>
+  <section id="drawsec">
+    <div class="toolbar noprint">
+      <button id="fit">Alles</button><button id="zin">+</button><button id="zout">−</button><button id="allwires">Aderliste gesamt</button>
+      <span id="zinfo" class="hint"></span>
+      <span class="hint">Mausrad = Zoom · Ziehen = Verschieben · ▶ Stift · ◀ Buchse · ? offen</span>
+    </div>
+    <svg id="draw" role="img" aria-label="Relaisbox von oben"></svg>
+    <p class="hint" id="boxnote"></p>
+  </section>
+  <div id="sidecol">
+    <section id="detailsec">
+      <div class="row"><h2 id="dtitle">Details</h2><button id="print" class="noprint">Drucken</button></div>
+      <div id="detail"><p class="hint">In der Zeichnung ein Bauteil, einen Stecker, einen Strang oder einen Pin anklicken.</p></div>
     </section>
     <section id="tracesec">
-      <h2>3 · Kette verfolgen</h2>
+      <h2>Kette verfolgen</h2>
       <div id="trace"><p class="hint">Einen Pin anklicken.</p></div>
-    </section>
-    <section>
-      <h2>Prüfungen und Entscheidungen</h2>
-      <div id="checks"></div>
     </section>
   </div>
 </main>
+<div id="rest">
+  <section><h2>Relais, Kanäle, Sicherungen</h2><div id="relaytable"></div></section>
+  <section><h2>Prüfungen und Entscheidungen</h2><div id="checks"></div></section>
+</div>
 <script type="module">
-import { buildModel, trace, checks, pinName, STATUS } from './relaisbox-plan.js';
+import { buildModel, trace, checks, pinName, STATUS, genderOf, isPlug, iecCode } from './relaisbox-plan.js';
+import { routeWires, layoutOf } from './relaisbox-route.js';
+import { createDrawing, ST_CSS } from './relaisbox-draw.js';
 import { COLOR_CSS } from './strang.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const stCls = (s) => 'st-' + String(s).replace(' ', '-');
-const ST_CSS = { gebaut: '#4caf50', festgelegt: '#2f8fe0', 'Plan User': '#b48ce8', Vorschlag: '#e8a33d', offen: '#e05555' };
-const fmt = (x) => x == null ? '—' : String(x).replace('.', ',');
-let side, model, sel = { comp: null, pin: null };
+const fmt = (x) => (x == null ? '—' : String(x).replace('.', ','));
+const tag = (s) => `<span class="tag" style="background:${ST_CSS[s] ?? '#777'}">${esc(s)}</span>`;
+let side, model, routing, drawing;
 
 function swatch(w) {
   const c = COLOR_CSS[w.color] ?? '#666';
   const bg = w.stripeColor ? `linear-gradient(90deg, ${c} 0 60%, ${COLOR_CSS[w.stripeColor] ?? '#666'} 60% 100%)` : c;
   return `<span class="sw" style="background:${bg}"></span>`;
 }
-const tag = (s) => `<span class="tag" style="background:${ST_CSS[s] ?? '#777'}">${esc(s)}</span>`;
+const wireCell = (w) => `${swatch(w)}${esc(w.colorName)} <span class="hint">${esc(iecCode(w))}</span>`;
+const pinLink = (k) => `<span class="pinlink" data-pin="${esc(k)}">${esc(pinName(model, k))}</span>`;
+const relayComp = (k) => [...model.comps.values()].find((c) => c.file === 'Box' && c.label.startsWith(`Relais ${String(k).padStart(2, '0')} `));
+const fuseById = (id) => side.fuses.find((f) => f.id === id);
 
-function compsOfLayout(c) {
-  const res = (c.harness ?? []).map((r) => new RegExp(r));
-  return [...model.comps.values()].filter((h) => h.file === 'Box' && res.some((r) => r.test(h.label)));
-}
-function layoutOfComp(h) {
-  return side.components.find((c) => (c.harness ?? []).some((r) => new RegExp(r).test(h.label)) && h.file === 'Box');
-}
-
-// ---------- 1: top view
-function drawTop() {
-  const B = side.box, S = 1, pad = 60;
-  const W = B.width + 20, H = B.length + pad + 20;
-  let s = `<svg viewBox="-10 ${-pad} ${W} ${H}" role="img">`;
-  s += `<text x="${B.width / 2}" y="${-pad + 14}" fill="#aaa" font-size="12" text-anchor="middle">▲ Heck (Batterie, Motor) – Durchführungen in der hinteren Wand (Vorschlag)</text>`;
-  s += `<rect x="0" y="0" width="${B.width}" height="${B.length}" fill="#1e2226" stroke="#889" stroke-width="2"/>`;
-  s += `<rect x="${B.flange}" y="${B.flange}" width="${B.width - 2 * B.flange}" height="${B.length - 2 * B.flange}" fill="none" stroke="#556" stroke-dasharray="5 4"/>`;
-  s += `<rect x="${B.stegU[0]}" y="0" width="${B.stegU[1] - B.stegU[0]}" height="${B.length}" fill="#2a2f35" stroke="#556"/>`;
-  for (const v of B.notchesV) s += `<rect x="${B.stegU[0] - 3}" y="${v - 40}" width="6" height="80" fill="#0bf3" stroke="#0bf" stroke-width=".8"/>`;
-  for (const [a, b] of B.beamsV) s += `<rect x="-8" y="${a}" width="${B.width + 16}" height="${b - a}" fill="#ffffff10" stroke="#ffffff30" stroke-dasharray="3 3"/>`;
-  s += `<text x="${B.width + 2}" y="${(B.beamsV[0][0] + B.beamsV[0][1]) / 2 + 3}" fill="#777" font-size="9">Balken</text>`;
-  s += `<text x="95" y="${B.length + 16}" fill="#aaa" font-size="12" text-anchor="middle">Steuerseite (rechts i. F.)</text>`;
-  s += `<text x="335" y="${B.length + 16}" fill="#aaa" font-size="12" text-anchor="middle">Lastseite (links i. F.)</text>`;
-  s += `<text x="${B.width / 2}" y="${B.length + 32}" fill="#aaa" font-size="12" text-anchor="middle">▼ vorn (Fahrer)</text>`;
-  // bundles between layout components (Box wires)
-  const center = (c) => [(c.rect[0] + c.rect[2]) / 2, (c.rect[1] + c.rect[3]) / 2];
-  const pairs = new Map();
-  for (const w of model.wires.filter((x) => x.file === 'Box')) {
-    const la = layoutOfComp(model.pins.get(w.a).comp), lb = layoutOfComp(model.pins.get(w.b).comp);
-    if (!la || !lb || la === lb) continue;
-    const k = [la.id, lb.id].sort().join('|');
-    pairs.set(k, (pairs.get(k) ?? 0) + 1);
-  }
-  for (const [k, n] of pairs) {
-    const [a, b] = k.split('|').map((id) => side.components.find((c) => c.id === id));
-    const [x1, y1] = center(a), [x2, y2] = center(b);
-    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8cf" stroke-opacity=".28" stroke-width="${Math.min(1 + n * 0.5, 9)}"><title>${n} Adern ${esc(a.name)} ↔ ${esc(b.name)}</title></line>`;
-  }
-  for (const c of side.components) {
-    const [x0, y0, x1, y1] = c.rect;
-    const col = ST_CSS[c.status] ?? '#777';
-    s += `<g class="comp${sel.comp === c.id ? ' sel' : ''}" data-comp="${c.id}"><title>${esc(c.name)}${c.note ? ' – ' + esc(c.note) : ''}</title>`;
-    s += `<rect class="body" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="3" fill="${col}33" stroke="${col}" stroke-width="1.5"/>`;
-    if (c.id === 'traeger') s += carrierMini(c.rect);
-    const fs = c.side === 'aus' ? 7.5 : 9.5;
-    const words = c.name.split(' '); const lines = []; let cur = '';
-    const maxw = Math.max(4, Math.floor((x1 - x0) / (fs * 0.55)));
-    for (const wd of words) { if ((cur + ' ' + wd).trim().length > maxw) { lines.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); }
-    lines.push(cur);
-    if (c.id !== 'traeger') lines.slice(0, 4).forEach((t, i) => s += `<text x="${(x0 + x1) / 2}" y="${y0 + fs + 2 + i * (fs + 1)}" fill="#fff" font-size="${fs}" text-anchor="middle">${esc(t)}</text>`);
-    s += `</g>`;
-  }
-  $('top').innerHTML = s + '</svg>';
-  $('boxnote').textContent = side.box.note;
-}
-function carrierMini([x0, y0, x1, y1]) {
-  let s = '';
-  const rails = [[x0 + 2, x0 + 26], [x1 - 26, x1 - 2]];
-  for (let k = 1; k <= 20; k++) {
-    const r = Math.ceil(k / 2), [a, b] = rails[k % 2 ? 0 : 1], yy = y0 + 2 + (r - 1) * 30;
-    s += `<rect x="${a}" y="${yy}" width="${b - a}" height="27" fill="#222" stroke="#666"/><text x="${(a + b) / 2}" y="${yy + 17}" fill="#ddd" font-size="10" text-anchor="middle">${k}</text>`;
-  }
-  const mx = (x0 + x1) / 2;
-  s += `<rect x="${mx - 14}" y="${y0 + 8}" width="28" height="122" fill="#333" stroke="#888"/><text x="${mx}" y="${y0 + 72}" fill="#ccc" font-size="9" text-anchor="middle">F1–10</text>`;
-  s += `<rect x="${mx - 14}" y="${y0 + 165}" width="28" height="122" fill="#333" stroke="#888"/><text x="${mx}" y="${y0 + 230}" fill="#ccc" font-size="9" text-anchor="middle">F11–20</text>`;
-  return s;
-}
-
-// ---------- 2: component
-function relayInfo(k) {
-  const r = model.comps && [...model.comps.values()].find((c) => c.file === 'Box' && c.label.startsWith(`Relais ${String(k).padStart(2, '0')} `));
-  return r;
-}
-function fuseById(id) { return side.fuses.find((f) => f.id === id); }
-
-function carrierDetail() {
-  const W = 420, H = 470;
-  let s = `<svg viewBox="0 0 ${W} ${H}">`;
-  s += `<rect x="150" y="4" width="120" height="44" rx="4" fill="#5a5a40" stroke="#cc9"/><text x="210" y="24" fill="#fff" font-size="12" text-anchor="middle">Kl.-30-Schiene</text><text x="210" y="39" fill="#ddd" font-size="10" text-anchor="middle">(Heck-Ende)</text>`;
-  s += `<text x="40" y="20" fill="#aaa" font-size="11" text-anchor="middle">innen</text><text x="380" y="20" fill="#aaa" font-size="11" text-anchor="middle">außen</text>`;
-  for (let k = 1; k <= 20; k++) {
-    const r = Math.ceil(k / 2), left = k % 2 === 1, y = 60 + (r - 1) * 40, x = left ? 4 : 290;
-    const comp = relayInfo(k);
-    const name = comp ? comp.label.replace(/^Relais \d\d \([^)]*\)\s*/, '') : '';
-    s += `<g class="comp" data-relay="${k}"><rect class="body" x="${x}" y="${y}" width="126" height="34" rx="3" fill="#263040" stroke="#5a7"/>`;
-    s += `<text x="${x + 6}" y="${y + 14}" fill="#fff" font-size="12" font-weight="700">${k}</text><text x="${x + 24}" y="${y + 14}" fill="#ddd" font-size="10">${esc(name.slice(0, 22))}</text>`;
-    s += `<text x="${x + 24}" y="${y + 27}" fill="#9ab" font-size="9.5">${esc(name.slice(22, 46))}</text></g>`;
-    const fy = y + (left ? 8 : 26), fx = 185, fz = fuseById('F' + k);
-    s += `<line x1="${left ? x + 126 : x}" y1="${fy}" x2="${left ? fx : fx + 50}" y2="${fy}" stroke="#2f6fe0" stroke-width="3"/>`;
-    s += `<g class="comp" data-fuse="${k}"><rect class="body" x="${fx}" y="${fy - 8}" width="50" height="16" rx="2" fill="${fz?.rating ? '#3a3a3a' : '#5a2a2a'}" stroke="#999"/><text x="${fx + 25}" y="${fy + 4}" fill="#fff" font-size="10" text-anchor="middle">F${k} ${fz?.rating ? fmt(fz.rating) + ' A' : '?'}</text></g>`;
-    s += `<text x="${left ? fx + 54 : fx - 4}" y="${fy + 4}" fill="#8cf" font-size="9" text-anchor="${left ? 'start' : 'end'}">→</text>`;
-  }
-  s += `<text x="210" y="${H - 6}" fill="#aaa" font-size="10" text-anchor="middle">▼ vorn · Zickzack-Nummern wie Foto (User 2026-12-18)</text>`;
-  return s + '</svg>';
-}
-
-function pinTable(comps) {
-  let h = '';
-  for (const c of comps) {
-    h += `<h3 style="font-size:15px;margin:12px 0 4px">${esc(c.label)}</h3><div style="overflow-x:auto"><table><tr><th>Pin</th><th>Signal</th><th>Ader</th><th>Gegenseite</th></tr>`;
-    for (const p of c.pins) {
-      const P = model.pins.get(p.key);
-      const ws = P.wires.map((w) => {
-        const other = w.a === p.key ? w.b : w.a;
-        return `<div>${swatch(w)}${esc(w.colorName)}${w.mm2 ? ` · ${fmt(w.mm2)} mm²` : ''} ${tag(w.status)}<div class="hint">${esc(w.text)}</div></div>`;
-      }).join('');
-      const others = [...P.wires.map((w) => w.a === p.key ? w.b : w.a), ...P.links.filter((l) => l.kind === 'mate').map((l) => l.a === p.key ? l.b : l.a)]
-        .map((k) => `<span class="pinlink" data-pin="${esc(k)}">${esc(pinName(model, k))}</span>`).join('<br>');
-      h += `<tr class="pinrow${sel.pin === p.key ? ' sel' : ''}"><td><span class="pinlink" data-pin="${esc(p.key)}">${p.idx}</span></td><td>${esc(p.signal)}</td><td>${ws || '<span class="hint">frei</span>'}</td><td>${others || '—'}</td></tr>`;
-    }
-    h += '</table></div>';
-  }
-  return h;
+function setDetail(title, html, selection, hash, segs) {
+  $('dtitle').textContent = title;
+  $('detail').innerHTML = html;
+  drawing.setSelection(selection, segs);
+  history.replaceState(null, '', `#${hash}`);
 }
 
 function showComp(id) {
-  sel.comp = id;
   const c = side.components.find((x) => x.id === id);
-  let h = `<div class="crumb"><span class="complink" data-comp="">Box</span> › <b>${esc(c.name)}</b> ${tag(c.status)}</div>`;
+  const parts = [...model.comps.values()].filter((h) => layoutOf(side, h) === c).sort((a, b) => Number(isPlug(side, b)) - Number(isPlug(side, a)));
+  let h = `<p><b>${esc(c.name)}</b> ${tag(c.status)}</p>`;
   if (c.note) h += `<p class="hint">${esc(c.note)}</p>`;
-  if (c.gland) h += `<p>Durchführung: ${esc(c.gland)} <span class="hint">(Vorschlag, Lage in der hinteren Wand)</span></p>`;
-  if (c.link) h += `<p><a href="${c.link}">Lötplan / Detailansicht öffnen →</a></p>`;
-  const hcomps = compsOfLayout(c);
-  if (c.detail === 'carrier') {
-    h += carrierDetail() + `<p class="hint">Relais oder Sicherung anklicken = Pins und Kette.</p><div id="carrierpins"></div>`;
-    const plugs = hcomps.filter((x) => x.label.startsWith('Steuerstecker') || x.label.startsWith('Sicherungskasten'));
-    h += `<details><summary>Steuerstecker und Sicherungskästen (alle Pins)</summary>${pinTable(plugs)}</details>`;
-  } else {
-    h += pinTable(hcomps);
-  }
-  $('comp').innerHTML = h;
-  drawTop();
-  location.hash = `c=${id}`;
+  if (c.buildNote) h += `<p class="must">⚠ ${esc(c.buildNote)}</p>`;
+  if (c.removable) h += `<p class="hint">Modul: herausnehmbar, jede dünne Ader über einen Stecker (Regel 1).</p>`;
+  if (c.gland) h += `<p>Durchführung: ${esc(c.gland)} <span class="hint">(Vorschlag)</span></p>`;
+  if (c.link) h += `<p><a href="${esc(c.link)}">Lötplan / Detailansicht öffnen →</a></p>`;
+  if (c.side === 'aus') h += `<p><a href="strang.html">Weiter außerhalb der Box: Strang-Viewer →</a></p>`;
+  h += `<ul>${parts.map((x) => `<li><span class="plink" data-plug="${esc(`${x.file}:${x.id}`)}">${esc(x.label)}</span>${isPlug(side, x) ? ` <span class="hint">Stecker · ${esc(genderOf(x.label))}</span>` : ''}</li>`).join('')}</ul>`;
+  setDetail('Bauteil', h, { kind: 'comp', id }, `c=${id}`);
 }
 
-function showRelay(k) {
-  const r = relayInfo(k);
-  const fb = k <= 10 ? 'Sicherungskasten oben (F1-F10)' : 'Sicherungskasten unten (F11-F20)';
-  const box = model.byLabel.get(`Box|${fb}`);
+function fuseLine(k) {
   const fz = fuseById('F' + k);
-  let h = `<h3 style="margin:10px 0 4px">Platz ${k}: ${esc(r.label)}</h3>`;
-  h += `<p>Sicherung <b>F${k}</b>: ${fz?.rating ? fmt(fz.rating) + ' A' : '<span class="lvl-offen">offen</span>'} · Last ${fmt(fz?.load)} A ${fz?.loadSrc ? `<span class="hint">(${esc(fz.loadSrc)})</span>` : ''}${fz?.why ? `<br><span class="lvl-entscheiden">${esc(fz.why)}</span>` : ''}${fz?.note ? `<br><span class="hint">${esc(fz.note)}</span>` : ''}</p>`;
-  const fuseComp = { ...box, label: `${box.label}: F${k}`, pins: box.pins.slice(2 * ((k - 1) % 10), 2 * ((k - 1) % 10) + 2) };
-  h += pinTable([r, fuseComp]);
-  $('carrierpins').innerHTML = h;
+  return `<p>Sicherung <b>F${k}</b>: ${fz?.rating ? fmt(fz.rating) + ' A' : '<span class="lvl-offen">offen</span>'} · Last ${fmt(fz?.load)} A ${fz?.loadSrc ? `<span class="hint">(${esc(fz.loadSrc)})</span>` : ''}${fz?.why ? `<br><span class="lvl-entscheiden">${esc(fz.why)}</span>` : ''}${fz?.note ? `<br><span class="hint">${esc(fz.note)}</span>` : ''}</p>`;
 }
 
-// ---------- 3: trace
+function showPlug(key) {
+  const c = model.comps.get(key);
+  if (!c) return;
+  const plug = isPlug(side, c), g = plug ? genderOf(c.label) : null;
+  let h = `<p><b>${esc(c.label)}</b>${c.file !== 'Box' ? ` [${esc(c.file)}]` : ''}</p>`;
+  if (plug) h += `<p>Kontakte in diesem Teil: <b>${esc(g)}</b>${g === 'offen' ? ' <span class="lvl-offen">(Stift/Buchse noch nicht festgelegt)</span>' : ''}</p>`;
+  const rm = c.label.match(/^Relais (\d\d) /);
+  if (rm) h += fuseLine(+rm[1]);
+  h += `<table><tr><th>Pin</th><th>Signal</th><th>Ader</th><th>mm²</th><th>Gegenseite</th><th>Status</th></tr>`;
+  for (const p of c.pins) {
+    const P = model.pins.get(p.key), ws = P.wires;
+    const other = [...ws.map((w) => (w.a === p.key ? w.b : w.a)), ...P.links.filter((l) => l.kind === 'mate').map((l) => (l.a === p.key ? l.b : l.a))];
+    h += `<tr><td><span class="pinlink" data-pin="${esc(p.key)}">${p.idx}</span></td><td>${esc(p.signal)}</td>`
+      + `<td>${ws.map(wireCell).join('<br>') || '<span class="hint">frei</span>'}</td>`
+      + `<td>${ws.map((w) => fmt(w.mm2)).join('<br>')}</td>`
+      + `<td>${other.map(pinLink).join('<br>') || '—'}</td>`
+      + `<td>${ws.map((w) => tag(w.status)).join('<br>')}</td></tr>`;
+  }
+  setDetail('Crimpliste', h + '</table>', { kind: 'plug', id: key }, `k=${encodeURIComponent(key)}`);
+}
+
+function wireTable(ws) {
+  let h = `<table><tr><th>#</th><th>Ader</th><th>mm²</th><th>von</th><th>bis</th><th>Länge</th><th>Status</th></tr>`;
+  ws.forEach((w, i) => {
+    const r = routing.routes.get(w.id);
+    h += `<tr><td>${i + 1}</td><td>${wireCell(w)}</td><td>${fmt(w.mm2)}</td><td>${pinLink(w.a)}</td><td>${pinLink(w.b)}</td><td>${r ? `${r.lengthMm} mm${r.intern ? ' <span class="hint">intern</span>' : ''}` : '—'}</td><td>${tag(w.status)}</td></tr>`;
+  });
+  return h + `</table><p class="hint">Länge = Weg durch die Stränge + 2 × ${side.rules.wireAllowanceMm} mm Zugabe, auf 10 mm gerundet; „intern“ = beide Enden im selben Bauteil, nur Zugabe. ${esc(side.rules.wireAllowanceNote)}</p>`;
+}
+const byFrom = (a, b) => pinName(model, a.a).localeCompare(pinName(model, b.a), 'de');
+
+function showSeg(id) {
+  const ws = [...(routing.bundles.get(id) ?? [])].sort(byFrom);
+  const h = `<p><b>Strang ${esc(id)}</b> · ${ws.length} Adern · Abschnitt ${Math.round(routing.graph.segs.get(id).len)} mm</p>` + wireTable(ws);
+  setDetail('Aderliste', h, { kind: 'seg', id }, `s=${encodeURIComponent(id)}`, new Set([id]));
+}
+
+function showAllWires() {
+  const ws = model.wires.filter((w) => w.file === 'Box').sort(byFrom);
+  setDetail('Aderliste gesamt', `<p><b>Alle Adern der Box</b> · ${ws.length}</p>` + wireTable(ws), null, 'all');
+}
+
 function showTrace(key) {
-  sel.pin = key;
   const steps = trace(model, key);
+  const segs = new Set();
   let h = `<p>Start: <b>${esc(pinName(model, key))}</b></p>`;
   for (const st of steps) {
+    for (const w of st.wires) for (const s of routing.routes.get(w.id)?.segs ?? []) segs.add(s);
     const via = st.via ? `<div class="via">↓ ${esc(st.via.link.text)}</div>` : '';
     const byComp = new Map();
     for (const k of st.pins) {
@@ -257,34 +186,34 @@ function showTrace(key) {
       byComp.get(name).push(p);
     }
     const list = [...byComp.entries()].map(([n, ps]) => {
-      const lay = layoutOfComp(ps[0].comp);
-      const nm = lay ? `<span class="complink" data-comp="${lay.id}">${esc(n)}</span>` : esc(n);
-      return `<li>${nm}: ${ps.map((p) => `<span class="pinlink" data-pin="${esc(p.key)}">${p.idx}</span>${p.signal ? ` <span class="hint">${esc(p.signal)}</span>` : ''}`).join(', ')}</li>`;
+      const c = ps[0].comp;
+      return `<li><span class="plink" data-plug="${esc(`${c.file}:${c.id}`)}">${esc(n)}</span>: ${ps.map((p) => `<span class="pinlink" data-pin="${esc(p.key)}">${p.idx}</span>${p.signal ? ` <span class="hint">${esc(p.signal)}</span>` : ''}`).join(', ')}</li>`;
     }).join('');
-    const wires = st.wires.map((w) => `<li>${swatch(w)}${esc(w.colorName)}${w.mm2 ? ` ${fmt(w.mm2)} mm²` : ''}${w.lengthM ? ` · ${fmt(w.lengthM)} m` : ''} ${tag(w.status)} <span class="hint">${esc(w.text || w.label)}${w.file !== 'Box' ? ` [${w.file}]` : ''}</span></li>`).join('');
+    const wires = st.wires.map((w) => {
+      const r = routing.routes.get(w.id);
+      return `<li>${wireCell(w)}${w.mm2 ? ` ${fmt(w.mm2)} mm²` : ''}${r ? ` · ${r.lengthMm} mm` : w.lengthM ? ` · ${fmt(w.lengthM)} m` : ''} ${tag(w.status)} <span class="hint">${esc(w.text || w.label)}${w.file !== 'Box' ? ` [${w.file}]` : ''}</span></li>`;
+    }).join('');
     h += `<div class="step${st.hub ? ' hub' : ''}">${via}`;
     if (st.hub) h += `<b>Sammelpunkt</b> (${st.pins.length} Pins, nicht weiter verfolgt): ${esc(pinName(model, st.pins[0]))} <span class="pinlink" data-pin="${esc(st.pins[0])}">hier weiter</span>`;
     else h += `<ul>${list}</ul>${st.blocked.map((b) => `<div class="hint">⛔ gesperrt: ${esc(b.link.text)} (Diode leitet nur in die andere Richtung)</div>`).join('')}${wires ? `<details${st.depth === 0 ? ' open' : ''}><summary>${st.wires.length} Adern in diesem Abschnitt</summary><ul>${wires}</ul></details>` : ''}`;
     h += '</div>';
   }
   $('trace').innerHTML = h;
-  location.hash = `p=${encodeURIComponent(key)}`;
-  if (window.innerWidth < 980) $('tracesec').scrollIntoView({ behavior: 'smooth' });
+  drawing.setSelection({ kind: 'pin', id: key }, segs);
+  history.replaceState(null, '', `#p=${encodeURIComponent(key)}`);
 }
 
-// ---------- tables
 function relayTable() {
   const rows = [];
   for (let k = 1; k <= 20; k++) {
-    const r = relayInfo(k);
+    const r = relayComp(k);
     const name = r.label.replace(/^Relais \d\d \(([^)]*)\)\s*/, '');
-    const side_ = r.label.match(/\(([^,]*),/)[1];
-    const coil = model.pins.get(r.pins[3].key);
+    const leiste = r.label.match(/\(([^,]*),/)[1];
     const ch = trace(model, r.pins[3].key, { maxNets: 3 })[0]?.pins.map((q) => model.pins.get(q)).find((p) => p.comp.label.startsWith('Treiberplatine ULN2003 Ausgaenge'));
     const out = trace(model, r.pins[1].key, { maxNets: 6 }).find((st) => st.via?.link.kind === 'sicherung');
-    const exits = out ? out.pins.map((q) => model.pins.get(q)).filter((p) => /Pigtail|Durchfuehrung|Dioden-ODER Brems|Nachlauf|Motor-Gruppe|Spaeter/.test(p.comp.label)).map((p) => /Pigtail/.test(p.comp.label) ? `${p.comp.label.split(' ')[0]}/${p.idx}` : p.comp.label.replace(/\s*\(.*$/, '')) : [];
+    const exits = out ? out.pins.map((q) => model.pins.get(q)).filter((p) => /Pigtail|Durchfuehrung|Dioden-ODER Brems|Nachlauf|Motor-Gruppe|Spaeter/.test(p.comp.label)).map((p) => (/Pigtail/.test(p.comp.label) ? `${p.comp.label.split(' ')[0]}/${p.idx}` : p.comp.label.replace(/\s*\(.*$/, ''))) : [];
     const fz = fuseById('F' + k);
-    rows.push(`<tr><td><span class="pinlink" data-relay-open="${k}">${k}</span></td><td>${esc(side_)}</td><td>${esc(name)}</td><td>${ch ? esc(ch.signal.replace(/ \(Pin.*/, '')) : (k === 19 ? 'Speeduino Pin 31' : '—')}</td><td>F${k} ${fz?.rating ? fmt(fz.rating) + ' A' : '<span class="lvl-offen">offen</span>'}</td><td>${esc(exits.join(', '))}</td></tr>`);
+    rows.push(`<tr><td><span class="plink" data-plug="${esc(`${r.file}:${r.id}`)}" data-zoom="traeger">${k}</span></td><td>${esc(leiste)}</td><td>${esc(name)}</td><td>${ch ? esc(ch.signal.replace(/ \(Pin.*/, '')) : k === 19 ? 'Speeduino Pin 31' : '—'}</td><td>F${k} ${fz?.rating ? fmt(fz.rating) + ' A' : '<span class="lvl-offen">offen</span>'}</td><td>${esc(exits.join(', '))}</td></tr>`);
   }
   $('relaytable').innerHTML = `<div style="overflow-x:auto"><table><tr><th>Platz</th><th>Leiste</th><th>Verbraucher</th><th>Treiber</th><th>Sich.</th><th>Ausgang</th></tr>${rows.join('')}</table></div>
   <p class="hint">Belegung, Kanäle und Sicherungswerte: Vorschlag Claude 2026-12-18. Sicherungswert = Last ≤ ${Math.round(side.rules.fuseDerating * 100)} % und ≤ Grenze der dünnsten Ader. ${esc(side.rules.maxFuseSource)}</p>`;
@@ -301,15 +230,21 @@ function checksView() {
     <p class="hint">${esc(side.rules.fuseDeratingSource)}</p></details>`;
 }
 
-// ---------- events
+function select(s) {
+  if (s.kind === 'comp') showComp(s.id);
+  else if (s.kind === 'plug') showPlug(s.id);
+  else if (s.kind === 'seg') showSeg(s.id);
+  else if (s.kind === 'pin') showTrace(s.id);
+}
+
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-comp],[data-pin],[data-relay],[data-fuse],[data-relay-open]');
-  if (!t) return;
-  if (t.dataset.comp !== undefined) { if (t.dataset.comp) showComp(t.dataset.comp); else { sel.comp = null; drawTop(); $('comp').innerHTML = '<p class="hint">Ein Teil in der Draufsicht anklicken.</p>'; } }
+  const t = e.target.closest('[data-plug],[data-pin],[data-comp],[data-seg]');
+  if (!t || t.closest('svg')) return;
+  if (t.dataset.zoom) drawing.zoomTo(side.components.find((c) => c.id === t.dataset.zoom).rect);
+  if (t.dataset.plug) showPlug(t.dataset.plug);
   else if (t.dataset.pin) showTrace(t.dataset.pin);
-  else if (t.dataset.relay) { showRelay(+t.dataset.relay); showTrace(relayInfo(+t.dataset.relay).pins[1].key); }
-  else if (t.dataset.fuse) { showRelay(+t.dataset.fuse); const fb = model.byLabel.get(`Box|${+t.dataset.fuse <= 10 ? 'Sicherungskasten oben (F1-F10)' : 'Sicherungskasten unten (F11-F20)'}`); showTrace(fb.pins[2 * ((+t.dataset.fuse - 1) % 10) + 1].key); }
-  else if (t.dataset.relayOpen) { showComp('traeger'); showRelay(+t.dataset.relayOpen); showTrace(relayInfo(+t.dataset.relayOpen).pins[1].key); }
+  else if (t.dataset.comp) showComp(t.dataset.comp);
+  else if (t.dataset.seg) showSeg(t.dataset.seg);
 });
 
 async function load() {
@@ -317,10 +252,26 @@ async function load() {
   const files = {};
   await Promise.all(side.files.map(async (f) => { files[f] = await (await fetch(`downloads/${f}.harness`, { cache: 'no-store' })).json(); }));
   model = buildModel(files, side);
-  $('legend').innerHTML = STATUS.map((s) => `<span><i class="dot ${stCls(s)}"></i>${esc(s)}</span>`).join('') + `<span class="hint">Stand ${esc(side.stand)}</span>`;
-  drawTop(); relayTable(); checksView();
+  routing = routeWires(model, side);
+  drawing = createDrawing($('draw'), {
+    side, model, routing, onSelect: select,
+    onView: ({ zoom, level }) => { $('zinfo').textContent = `Stufe ${level}/3 · ${zoom.toFixed(1).replace('.', ',')}×`; },
+  });
+  window.relaisboxDrawing = drawing;
+  $('fit').onclick = () => drawing.fit();
+  $('zin').onclick = () => drawing.zoomBy(1 / 1.5);
+  $('zout').onclick = () => drawing.zoomBy(1.5);
+  $('allwires').onclick = showAllWires;
+  $('print').onclick = () => window.print();
+  $('legend').innerHTML = STATUS.map((s) => `<span><i class="dot" style="background:${ST_CSS[s]}"></i>${esc(s)}</span>`).join('') + `<span class="hint">Stand ${esc(side.stand)}</span>`;
+  $('boxnote').textContent = side.box.note;
+  relayTable();
+  checksView();
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('c')) showComp(h.get('c'));
+  if (h.get('k')) showPlug(h.get('k'));
+  if (h.get('s')) showSeg(h.get('s'));
+  if (h.has('all')) showAllWires();
   if (h.get('p') && model.pins.has(h.get('p'))) showTrace(h.get('p'));
 }
 load().catch((e) => { document.body.insertAdjacentHTML('afterbegin', `<p style="color:#f77;padding:10px">Laden fehlgeschlagen: ${esc(e.message)}</p>`); });
