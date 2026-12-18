@@ -1106,8 +1106,8 @@
    "load": 8.3,
    "loadSrc": "B gemessen 2026-10-25",
    "minMm2": 1.5,
-   "rating": null,
-   "why": "Konflikt: 8,3 A brauchen ≥ 15 A Sicherung (75 %), 1,5 mm² gebündelt erlaubt nach Rechnung nur 10 A → E2"
+   "rating": 15,
+   "accepted": "Festgelegt User 2026-12-18: 15 A auf 1,5 mm² (Ader nur 0,4 m im Bündel, Lampe dauerhaft 8,3 A); fliegt sie nicht, bleibt es so, sonst Test mit 10 A. Später LED."
   },
   {
    "id": "F14",
@@ -1280,7 +1280,7 @@
    "load": null,
    "minMm2": 16,
    "rating": null,
-   "why": "Summe Kl. 15 offen; ist die Hauptsicherung > 80 A, schützt sie die 16 mm² nicht (E14)"
+   "why": "Eigene Sicherung festgelegt (User 2026-12-18), Wert hängt an der Kl.-15-Summe (Strombilanz)"
   },
   {
    "id": "F15e",
@@ -1308,9 +1308,9 @@
   },
   {
    "id": "E2",
-   "level": "entscheiden",
+   "level": "festgelegt",
    "title": "Zusatz-Fernlicht (Relais 13) 8,3 A auf 1,5 mm²",
-   "text": "Nach Rechnung (gebündelt, 75 %-Regel) passt keine Sicherung. Optionen: (a) 15 A und 1,5 mm² nur kurz gebündelt (Austritt in der Mitte) akzeptieren, (b) 2,5 mm² (passt nicht in DT Größe 16 bis 2,0 mm²), (c) Halogen durch LED ersetzen."
+   "text": "Festgelegt (User 2026-12-18): 15 A auf 1,5 mm². Lampe zieht dauerhaft 8,3 A, Ader nur ca. 0,4 m im Bündel. Rechnung gebündelt 14 A (Hypothese) wird bewusst um 1 A überschritten. Halogen nur für den Grundaufbau, später LED."
   },
   {
    "id": "E3",
@@ -1380,9 +1380,9 @@
   },
   {
    "id": "E14",
-   "level": "entscheiden",
+   "level": "festgelegt",
    "title": "Sicherung vor dem ZL180 (FZL)",
-   "text": "Die 16-mm²-Leitung an der kleinen Klemme hängt sonst nur an der Hauptsicherung (Wert offen). Ist die Hauptsicherung > 80 A, braucht die 16er eine eigene Sicherung. Wert hängt an der Kl.-15-Summe (Strombilanz)."
+   "text": "Festgelegt (User 2026-12-18): ZL180 bekommt eine eigene Sicherung (FZL) hinter der Schiene. Die Hauptsicherung schützt nur das dicke Hauptkabel, jeder Abgang dahinter wird einzeln abgesichert. Wert offen (Kl.-15-Summe, Strombilanz)."
   },
   {
    "id": "E15",
@@ -1418,7 +1418,7 @@
    "id": "E20",
    "level": "fehler",
    "title": "Kettenbrüche vorn",
-   "text": "Front.harness führt Zusatz-Fern und Offroad Mitte noch über X1/9 und X1/10 (der Strang zweigt X1B/9+10 in der Mitte ab). X7/3, X7/4 und CAN 3/4 haben vorn noch keine Fortsetzung. In einer Front-Session klären."
+   "text": "Strang endet seit 2026-12-18 an den Superseal-Abzweigen (X1B/9 bei 0,4 m, X1B/10 bei 1,0 m). Front.harness führt Zusatz-Fern und Offroad Mitte noch über X1/9 und X1/10; die Lampenseite der Superseals ist nicht gezeichnet. X7/3, X7/4 und CAN 3/4 haben vorn noch keine Fortsetzung. In einer Front-Session klären."
   },
   {
    "id": "E21",
@@ -1455,6 +1455,12 @@
    "level": "offen",
    "title": "Lüfter-Notlauf",
    "text": "Fällt der Nucleo aus, kommt kein PWM. Was der J293 ohne PWM macht (Volllast oder aus), ist offen: am Teil prüfen."
+  },
+  {
+   "id": "E27",
+   "level": "festgelegt",
+   "title": "Masse an den Superseal-Abzweigen",
+   "text": "Plan User 2026-12-18: Masse nicht an jedem Abzweig, sondern an wenigen gruppierten Massepunkten (z. B. Box hinten, Beifahrersitz vorn unten, Fahrersitz vorn unten). Orte offen; schwarzes Kabel zählt der User selbst. Keine Masse-Ader aus der Box zu den Lampen."
   }
  ]
 }

@@ -200,7 +200,7 @@ export function checks(model, side) {
       push('fehler', `${fz.id}: Last ${fz.load} A > ${Math.round(side.rules.fuseDerating * 100)} % von ${fz.rating} A`);
     const lim = side.rules.maxFuseForMm2[String(fz.minMm2)];
     if (lim == null) push('offen', `${fz.id}: kein Grenzwert für ${fz.minMm2} mm² hinterlegt`);
-    else if (fz.rating > lim) push('fehler', `${fz.id}: ${fz.rating} A > ${lim} A für ${fz.minMm2} mm²`);
+    else if (fz.rating > lim) push(fz.accepted ? 'warnung' : 'fehler', `${fz.id}: ${fz.rating} A > ${lim} A für ${fz.minMm2} mm²${fz.accepted ? ` (${fz.accepted})` : ''}`);
   }
   // ULN channels: each output used at most once
   const uln = [...model.comps.values()].find((c) => c.file === 'Box' && c.label.startsWith('Treiberplatine ULN2003 Ausgaenge'));

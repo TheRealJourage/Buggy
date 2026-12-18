@@ -1704,7 +1704,7 @@
     },
     {
       "id": "5oeoAn",
-      "label": "Sicherung FZL ZL180-Zuleitung (Vorschlag)",
+      "label": "Sicherung FZL ZL180-Zuleitung (festgelegt 2026-12-18, Wert offen)",
       "schematicPosition": {
         "x": 2700,
         "y": 2500
@@ -4488,7 +4488,7 @@
         "id": "5oeoAn",
         "handle": "uwGGEz"
       },
-      "identLabel": "[Plan User] 16 mm2 kleine Klemme Schiene -> FZL (Sicherung Vorschlag, Wert offen)"
+      "identLabel": "[Plan User] 16 mm2 kleine Klemme Schiene -> FZL (eigene Sicherung festgelegt User 2026-12-18, Wert offen)"
     },
     {
       "id": "7Z_sqc",
@@ -4968,7 +4968,7 @@
         "id": "4slUt4",
         "handle": "6ddw_D"
       },
-      "identLabel": "[Vorschlag] 1,5 mm2 F13 aus -> X1B/9 Zusatz-Fernlicht Mitte"
+      "identLabel": "[festgelegt] 1,5 mm2 F13 15 A aus -> X1B/9 Zusatz-Fernlicht Mitte"
     },
     {
       "id": "W5UZIX",
