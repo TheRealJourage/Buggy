@@ -1511,9 +1511,9 @@
   },
   {
    "id": "E28",
-   "level": "offen",
-   "title": "Anhänger-Bremslicht über die 1-A-Diode",
-   "text": "X8/6 hängt an der Kathode des Bremslicht-Dioden-ODER (1N5819, 1 A, F11 2 A). Mit Anhänger kommt dessen Bremslicht dazu; Last unbekannt (LED oder Glühlampe). Hypothese: 2 × 21 W Glühlampe ≈ 3,5 A (P/U) → Diode und F11 zu klein. Klären: Anhänger-Lampen, dann größere Schottky-Diode + F11 neu oder eigener Pfad. Ebenso F10 Rückfahr (3,4 A + Anhänger, 5 A) prüfen. Stand 2026-12-20: Anhänger „tendenziell LED“ (User), Last damit klein; ein Glühlampen-Anhänger bleibt anschließbar → Absicherung gegen diesen Fall offen."
+   "level": "festgelegt",
+   "title": "Anhänger-Bremslicht: stärkere Diode im Bremslicht-Dioden-ODER",
+   "text": "X8/6 hängt an der Kathode des Bremslicht-Dioden-ODER (1N5819, 1 A, F11 2 A). Mit Anhänger kommt dessen Bremslicht dazu; Last unbekannt (LED oder Glühlampe). Hypothese: 2 × 21 W Glühlampe ≈ 3,5 A (P/U) → Diode und F11 zu klein. Klären: Anhänger-Lampen, dann größere Schottky-Diode + F11 neu oder eigener Pfad. Ebenso F10 Rückfahr (3,4 A + Anhänger, 5 A) prüfen. Stand 2026-12-20: Anhänger „tendenziell LED“ (User), Last damit klein; ein Glühlampen-Anhänger bleibt anschließbar → Absicherung gegen diesen Fall offen. Festgelegt (User, 2026-12-20): Variante 1 – 1N5819 durch Schottky ≥ 5 A ersetzen, F11 danach neu. Typ offen; Vorschlag Claude: Doppel-Schottky mit gemeinsamer Kathode im TO-220 (z. B. MBR2045CT, Datenblatt vor Festlegung prüfen), nicht im Lager."
   }
  ],
  "nodes": [
