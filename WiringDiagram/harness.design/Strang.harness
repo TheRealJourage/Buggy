@@ -380,7 +380,7 @@
     },
     {
       "id": "5IcJzo",
-      "label": "X3 Heck (Stecker offen) ↔ Heckkabelbaum RearHarnessCon offen [am Fahrzeug ablesen]",
+      "label": "X3 Heck DT12 (DT04-12P Stift) ↔ Heckkabelbaum RearHarnessCon DT06-12S Buchse [Foto User 2026-12-19]",
       "schematicPosition": {
         "x": 900,
         "y": 1650
@@ -749,7 +749,7 @@
     {
       "id": "2AZso-",
       "color": "White",
-      "identLabel": "X3/2, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/2, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "7J1RTe"
@@ -762,7 +762,7 @@
     {
       "id": "6RUwPK",
       "color": "White",
-      "identLabel": "X3/3, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/3, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "cBWVmo"
@@ -775,7 +775,7 @@
     {
       "id": "j3jXMA",
       "color": "Yellow",
-      "identLabel": "X3/4, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/4, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "XomdYY"
@@ -788,7 +788,7 @@
     {
       "id": "MbrtNx",
       "color": "Green",
-      "identLabel": "X3/5, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/5, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "5vOjlx"
@@ -801,7 +801,7 @@
     {
       "id": "5hFMaH",
       "color": "Green",
-      "identLabel": "X3/6, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/6, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "JYZr5R"
@@ -814,7 +814,7 @@
     {
       "id": "hGoCXo",
       "color": "Green",
-      "identLabel": "X3/7, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/7, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "Fe2H9y"
@@ -827,7 +827,7 @@
     {
       "id": "ijsFnG",
       "color": "White",
-      "identLabel": "X3/8, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/8, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "p8QjDL"
@@ -840,7 +840,7 @@
     {
       "id": "WRtFDT",
       "color": "Green",
-      "identLabel": "X3/9, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/9, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "q5E-Id"
@@ -853,7 +853,7 @@
     {
       "id": "yLUy5i",
       "color": "White",
-      "identLabel": "X3/10, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/10, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "OUZn0L"
@@ -866,7 +866,7 @@
     {
       "id": "WQMszI",
       "color": "Yellow",
-      "identLabel": "X3/11, 1,0 mm2, ca. 1,5 m",
+      "identLabel": "X3/11, 1,0 mm2, ca. 1,4 m",
       "source": {
         "id": "7vnB0w",
         "handle": "V9CJ8E"
