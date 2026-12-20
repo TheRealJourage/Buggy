@@ -2047,6 +2047,10 @@
         {
           "id": "G5ESm9",
           "signal": "10 Anlasser-Relais 85"
+        },
+        {
+          "id": "kE9v1O",
+          "signal": "11 X8/3 Anhaenger Masse"
         }
       ]
     },
@@ -2411,6 +2415,48 @@
         {
           "id": "dwN6Fx",
           "signal": "2 Kathode (Ring) -> Warnblinkschalter"
+        }
+      ]
+    },
+    {
+      "id": "X8ahk",
+      "label": "X8 Pigtail Box DT04-08P Stift (-> Anhaenger-Kabelbaum DT06-08S Buchse)",
+      "schematicPosition": {
+        "x": 5400,
+        "y": -1500
+      },
+      "cavities": [
+        {
+          "id": "ENPLIl",
+          "signal": "1 Anhaenger Blinker links"
+        },
+        {
+          "id": "LBXcHU",
+          "signal": "2 Anhaenger Nebelschluss"
+        },
+        {
+          "id": "ATwUpz",
+          "signal": "3 Anhaenger Masse (Steckdose Pin 3)"
+        },
+        {
+          "id": "tfAYbu",
+          "signal": "4 Anhaenger Blinker rechts"
+        },
+        {
+          "id": "HOktAR",
+          "signal": "5 Anhaenger Ruecklicht R + Kennzeichen"
+        },
+        {
+          "id": "mMuI3A",
+          "signal": "6 Anhaenger Bremslicht"
+        },
+        {
+          "id": "hEFpqU",
+          "signal": "7 Anhaenger Ruecklicht L + Kennzeichen"
+        },
+        {
+          "id": "ia919W",
+          "signal": "8 Anhaenger Rueckfahrlicht"
         }
       ]
     }
@@ -5399,6 +5445,117 @@
         "handle": "G5ESm9"
       },
       "identLabel": "[festgelegt] 0,5 mm2 schwarz Anlasser-Relais 85 -> Massebolzen (festgelegt User 2026-12-18)"
+    },
+    {
+      "id": "ALGi4O",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "UQsHfN"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "ENPLIl"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F1 aus -> X8/1 Anhaenger Blinker links",
+      "stripeColor": "White"
+    },
+    {
+      "id": "l9Y6V1",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "3D56bS"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "LBXcHU"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F9 aus -> X8/2 Anhaenger Nebelschluss",
+      "stripeColor": "White"
+    },
+    {
+      "id": "sfTUgA",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "7_UYhf"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "tfAYbu"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F2 aus -> X8/4 Anhaenger Blinker rechts",
+      "stripeColor": "White"
+    },
+    {
+      "id": "sjXeoT",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "y-ktrQ"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "HOktAR"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X8/5 Anhaenger Ruecklicht R",
+      "stripeColor": "White"
+    },
+    {
+      "id": "pl6FYK",
+      "color": "Blue",
+      "source": {
+        "id": "5OkjJ0",
+        "handle": "XmhhUO"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "mMuI3A"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 Dioden-ODER -> X8/6 Anhaenger Bremslicht (Diode 1 A, siehe E28)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "rfCWw3",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "y-ktrQ"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "hEFpqU"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X8/7 Anhaenger Ruecklicht L",
+      "stripeColor": "White"
+    },
+    {
+      "id": "8rlnRc",
+      "color": "Blue",
+      "source": {
+        "id": "s45PRB",
+        "handle": "3QTvQQ"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "ia919W"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F10 aus -> X8/8 Anhaenger Rueckfahrlicht",
+      "stripeColor": "White"
+    },
+    {
+      "id": "W6BVyf",
+      "color": "Black",
+      "source": {
+        "id": "X8ahk",
+        "handle": "ATwUpz"
+      },
+      "target": {
+        "id": "RiqJ2x",
+        "handle": "kE9v1O"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 X8/3 Anhaenger Masse -> Massebolzen (Festgelegt User 2026-12-20: Masse in der Box)"
     }
   ]
 }

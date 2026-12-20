@@ -249,6 +249,6 @@ test('plugs without gender are listed as offen', () => {
 });
 
 test('relayExits: Box exits only, deduplicated', () => {
-  assert.deepEqual([...relayExits(model, 1)].sort(), ['X1B/5', 'X3/11']);
-  assert.deepEqual([...relayExits(model, 3)].sort(), ['X1B/3', 'X3/10', 'X3/3']);
+  assert.deepEqual([...relayExits(model, 1)].sort(), ['X1B/5', 'X3/11', 'X8/1']);
+  assert.deepEqual([...relayExits(model, 3)].sort(), ['X1B/3', 'X3/10', 'X3/3', 'X8/5', 'X8/7']);
 });

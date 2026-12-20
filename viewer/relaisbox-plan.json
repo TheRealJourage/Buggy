@@ -301,6 +301,24 @@
    "anchor": "a_d_x1b"
   },
   {
+   "id": "d_x8",
+   "name": "X8 → Anhängersteckdose",
+   "rect": [
+    398,
+    -52,
+    430,
+    -28
+   ],
+   "side": "aus",
+   "status": "festgelegt",
+   "harness": [
+    "^X8 Pigtail"
+   ],
+   "gland": "M16",
+   "anchor": "a_d_x8",
+   "note": "Festgelegt User 2026-12-20: Anhänger-Kabelbaum (2 m ab Steckdose) als eigener Strang in die Box, DT 8-pol, Pin 1–8 = Steckdosen-Pin 1–8, Masse Pin 3 an den Massebolzen. Pin 9–13 der Steckdose vorerst nicht angeschlossen. Lage in der Wand: Vorschlag Claude."
+  },
+  {
    "id": "d_x3",
    "name": "X3 → Heck",
    "rect": [
@@ -1018,7 +1036,7 @@
    "2.5": 15
   },
   "maxFuseSource": "Gerechnet (Claude): Einzelleiter frei in Luft 40 °C (Anixter-Katalog: 0,5 → 14,7 A · 1,0 → 22,3 · 1,5 → 28,1 · 2,5 → 38,8 · 16 → 100 A) × Bündelfaktor 0,5 (8 Leiter, Anixter), abgerundet auf die nächste Normsicherung; 16 mm² einzeln (Faktor 0,8). Keine Herstellertabelle für FLRY-B gebündelt gefunden → Hypothese, konservativ.",
-  "groundNet": "^(Massebolzen|Masseband|Treiberplatine COM/GND · 2|Relaisbox-Nucleo J2 ZL180 \\(JST XH 3\\) · [13]|Relaisbox-Nucleo K4/K5 \\(Loetpads 5 V\\) · 2|Relaisbox-Nucleo K10|Kleiner 5-V-Wandler XWST XW1224-5-10W · [24]|Speeduino Versorgung .* · 2|Warnblinkschalter .* · 2|CAN Pigtail .* · 4)",
+  "groundNet": "^(Massebolzen|Masseband|Treiberplatine COM/GND · 2|Relaisbox-Nucleo J2 ZL180 \\(JST XH 3\\) · [13]|Relaisbox-Nucleo K4/K5 \\(Loetpads 5 V\\) · 2|Relaisbox-Nucleo K10|Kleiner 5-V-Wandler XWST XW1224-5-10W · [24]|Speeduino Versorgung .* · 2|Warnblinkschalter .* · 2|CAN Pigtail .* · 4|X8 Pigtail .* · 3)",
   "blackAllowed": [
    "Schleife",
    "Diodenbein"
@@ -1034,7 +1052,7 @@
   "colourRule": "Innen (Festgelegt 2026-12-14, Kabelbaum-Übersicht): Last blau-weiß 1,0, Steuerung violett-weiß 0,5; rot nur Dauerplus (rot nur als 1,0 bestellt), schwarz nur Masse. Gebaute Adern behalten ihre Farbe.",
   "wireAllowanceMm": 100,
   "wireAllowanceNote": "Zugabe je Aderende für Abisolieren, Bogen und Reserve: Hypothese Claude 2026-12-18, am ersten Strang nachmessen.",
-  "plugPattern": "^((X1B|X3|X7|CAN) Pigtail|Steuerstecker|Relaisbox-Nucleo J\\d)",
+  "plugPattern": "^((X1B|X3|X7|X8|CAN) Pigtail|Steuerstecker|Relaisbox-Nucleo J\\d)",
   "railPattern": "^Kl\\.-30-Verteilerschiene"
  },
  "fuses": [
@@ -1490,6 +1508,12 @@
    "level": "festgelegt",
    "title": "Masse an den Superseal-Abzweigen",
    "text": "Plan User 2026-12-18: Masse nicht an jedem Abzweig, sondern an wenigen gruppierten Massepunkten (z. B. Box hinten, Beifahrersitz vorn unten, Fahrersitz vorn unten). Orte offen; schwarzes Kabel zählt der User selbst. Keine Masse-Ader aus der Box zu den Lampen."
+  },
+  {
+   "id": "E28",
+   "level": "offen",
+   "title": "Anhänger-Bremslicht über die 1-A-Diode",
+   "text": "X8/6 hängt an der Kathode des Bremslicht-Dioden-ODER (1N5819, 1 A, F11 2 A). Mit Anhänger kommt dessen Bremslicht dazu; Last unbekannt (LED oder Glühlampe). Hypothese: 2 × 21 W Glühlampe ≈ 3,5 A (P/U) → Diode und F11 zu klein. Klären: Anhänger-Lampen, dann größere Schottky-Diode + F11 neu oder eigener Pfad. Ebenso F10 Rückfahr (3,4 A + Anhänger, 5 A) prüfen."
   }
  ],
  "nodes": [
@@ -1840,6 +1864,18 @@
    "x": 410,
    "y": -2,
    "kind": "durchfuehrung"
+  },
+  {
+   "id": "t_x8",
+   "x": 427,
+   "y": 3,
+   "kind": "abzweig"
+  },
+  {
+   "id": "a_d_x8",
+   "x": 427,
+   "y": -28,
+   "kind": "durchfuehrung"
   }
  ],
  "segments": [
@@ -2147,6 +2183,16 @@
    "id": "S61",
    "a": "a_d_x1b",
    "b": "t_x1b"
+  },
+  {
+   "id": "S62",
+   "a": "t_r",
+   "b": "t_x8"
+  },
+  {
+   "id": "S63",
+   "a": "a_d_x8",
+   "b": "t_x8"
   }
  ]
 }
