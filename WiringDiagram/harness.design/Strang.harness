@@ -328,7 +328,7 @@
       "cavities": [
         {
           "id": "6BxvCZ",
-          "signal": "1 frei (Blindstopfen)",
+          "signal": "1 Reserve (blau-weiss, beide Enden beschriftet)",
           "notConnected": true
         },
         {
@@ -373,7 +373,7 @@
         },
         {
           "id": "TWZ2Dp",
-          "signal": "12 frei (Blindstopfen)",
+          "signal": "12 Reserve (blau-weiss, beide Enden beschriftet)",
           "notConnected": true
         }
       ]
@@ -388,7 +388,7 @@
       "cavities": [
         {
           "id": "a1JjDA",
-          "signal": "1 frei (Blindstopfen)",
+          "signal": "1 Reserve (blau-weiss, beide Enden beschriftet)",
           "notConnected": true
         },
         {
@@ -433,7 +433,7 @@
         },
         {
           "id": "fBKNIu",
-          "signal": "12 frei (Blindstopfen)",
+          "signal": "12 Reserve (blau-weiss, beide Enden beschriftet)",
           "notConnected": true
         }
       ]
@@ -874,6 +874,34 @@
       "target": {
         "id": "5IcJzo",
         "handle": "IloMUi"
+      }
+    },
+    {
+      "id": "X3r001",
+      "color": "Blue",
+      "stripeColor": "White",
+      "identLabel": "X3/1 Reserve, 1,0 mm2, ca. 1,4 m (an beiden Enden gecrimpt und beschriftet; Gegenseite Box-Pigtail und Heckkabelbaum Pin 1 ohne Ader bis Nutzung; festgelegt User 2026-12-20)",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "6BxvCZ"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "a1JjDA"
+      }
+    },
+    {
+      "id": "X3r012",
+      "color": "Blue",
+      "stripeColor": "White",
+      "identLabel": "X3/12 Reserve, 1,0 mm2, ca. 1,4 m (an beiden Enden gecrimpt und beschriftet; Gegenseite Box-Pigtail und Heckkabelbaum Pin 12 ohne Ader bis Nutzung; festgelegt User 2026-12-20)",
+      "source": {
+        "id": "7vnB0w",
+        "handle": "TWZ2Dp"
+      },
+      "target": {
+        "id": "5IcJzo",
+        "handle": "fBKNIu"
       }
     },
     {

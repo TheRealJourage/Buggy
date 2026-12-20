@@ -11,9 +11,12 @@ test('parseLabel reads cross-section and length', () => {
   assert.deepEqual(parseLabel(''), { mm2: null, lengthM: null, colorOpen: false });
 });
 
-test('Strang: 32 wires (incl. reserve X1B/12), pins resolved', () => {
+test('Strang: 34 wires (incl. reserves X1B/12, X3/1, X3/12), pins resolved', () => {
   const d = parseHarness(load('Strang'));
-  assert.equal(d.wires.length, 32);
+  assert.equal(d.wires.length, 34);
+  const blueWhite = d.cutList.find((e) => e.colorName === 'blau-weiß' && e.mm2 === 1);
+  assert.equal(blueWhite.count, 3);
+  assert.equal(blueWhite.totalM, 5.2);
   assert.ok(d.wires.every((w) => w.from.pin && w.to.pin));
   assert.ok(d.wires.every((w) => w.mm2 != null));
 });
