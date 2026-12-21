@@ -257,7 +257,8 @@ async function main() {
   $('zin').onclick = () => view.zoomBy(0.7);
   $('zout').onclick = () => view.zoomBy(1 / 0.7);
   $('clear').onclick = () => select(null);
-  $('reset').onclick = () => { if (confirm('Alle Häkchen der Adern dieser Seite löschen? (gilt auch für die 20 Spulen-Adern auf der Relaisträger-Seite)')) { cs.wires.forEach((i) => localStorage.removeItem(KEY(i.w.id))); renderList(); draw(); } };
+  const shared = cs.wires.filter((i) => cs.car.wires.some((c) => c.w.id === i.w.id)).length;
+  $('reset').onclick = () => { if (confirm(`Alle Häkchen der Adern dieser Seite löschen? (gilt auch für die ${shared} Adern, die auf der Relaisträger-Seite ebenfalls stehen)`)) { cs.wires.forEach((i) => localStorage.removeItem(KEY(i.w.id))); renderList(); draw(); } };
   $('stand').textContent = `Quelle: downloads/Box.harness + relaisbox-plan.json (Stand ${side.stand ?? '?'}). ${cs.wires.length} Adern an ${cs.modules.length} Modulen. Logik: steuerseite.js, Tests: tests/steuerseite.test.mjs.`;
 }
 main().catch((e) => { $('info').innerHTML = `<p class="open">Fehler beim Laden: ${esc(e.message)}</p>`; console.error(e); });
