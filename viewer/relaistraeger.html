@@ -173,7 +173,7 @@ function renderInfo() {
     const f = wireFacts(model, car, sel.wire, routes);
     const w = car.wireById.get(sel.wire);
     const len = !f.lengthMm ? '<span class="hint">nicht berechnet (innerhalb des Trägers)</span>'
-      : f.lengthSource === 'label' ? `<b>${f.lengthMm} mm</b> Zuschnitt <span class="hint">(mit 2 × 100 mm Zugabe, Hypothese, Relaisbox.md)</span>`
+      : f.lengthSource === 'label' ? `<b>${f.lengthMm} mm</b> Zuschnitt <span class="hint">(mit 2 × 100 mm Zugabe, äußere Leiste +150 mm für die Querung über den Träger; Hypothese, Relaisbox.md)</span>`
       : `ca. ${f.lengthMm} mm <span class="hint">(Hypothese: Strangweg laut Verkabelungsplan + Zugabe, schlechtester Fall)</span>`;
     let h = `<div class="big">${sw(w)} ${colorText(w)}</div>
       <dl><dt>Querschnitt</dt><dd>${f.mm2 ? String(f.mm2).replace('.', ',') + ' mm²' : '<b class="open">offen</b>'}</dd>
@@ -259,7 +259,7 @@ function showSel() {
 
 function renderJst() {
   const len = (id) => { const w = id && car.wireById.get(id); return w?.lengthM ? `${Math.round(w.lengthM * 1000)} mm` : ''; };
-  $('jst').innerHTML = `<h2 style="margin-top:4px">Kabelsätze an der Treiberplatine (JST XH)</h2><p class="hint">Zuschnittlängen mit Zugabe (Hypothese). Abhaken in der Relais-Liste darunter.</p><table><thead><tr><th>Stecker</th><th>Pins → Ziel · Länge</th></tr></thead><tbody>` +
+  $('jst').innerHTML = `<h2 style="margin-top:4px">Kabelsätze an der Treiberplatine (JST XH)</h2><p class="hint">Zuschnittlängen mit Zugabe, äußere Leiste (gerade Relais) +150 mm für die Querung über den Träger (Hypothese). Abhaken in der Relais-Liste darunter.</p><table><thead><tr><th>Stecker</th><th>Pins → Ziel · Länge</th></tr></thead><tbody>` +
     car.jst.map((j) => `<tr><td class="n">${esc(j.name)}<div class="hint">${j.pins.length}-pol</div></td><td>${j.pins.map((p) => `<div class="wl"><b>${p.idx}</b>&nbsp;${p.wire ? sw(car.wireById.get(p.wire)) : ''}<span class="t"${p.wire ? ` data-wire="${esc(p.wire)}"` : ''}>${esc(p.signal.replace(/^\d+\s+/, '').replace(/\s*\(.*$/, ''))} → ${esc(p.target ?? 'frei')} ${len(p.wire)}</span></div>`).join('')}</td></tr>`).join('') + '</tbody></table>';
   $('jst').querySelectorAll('.t[data-wire]').forEach((el) => el.addEventListener('click', () => { const w = el.dataset.wire; if (car.wires.some((i) => i.w.id === w)) { pickWire(w); showSel(); } }));
 }

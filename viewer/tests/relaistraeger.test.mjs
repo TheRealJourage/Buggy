@@ -115,10 +115,10 @@ test('JST plugs on the driver board (Plan User 2026-12-21): A, B, C with 6 pins,
   assert.equal(car.jst.find((j) => j.name === 'C').pins[5].target, 'Relais 18 · 85');
 });
 
-test('cut lengths from the wire labels (Relaisbox.md 2026-12-21): row 1 = 710 mm, +30 mm per row', () => {
+test('cut lengths from the wire labels (Relaisbox.md 2026-12-21): row 1 = 710 mm, +30 mm per row, outer row (even) +150 mm', () => {
   for (const s of car.sockets) {
     const w = car.wires.find((i) => i.kind === 'spuleMinus' && i.owner === s.n).w;
-    const want = s.n === 19 ? 1070 : 680 + 30 * s.row;
+    const want = s.n === 19 ? 1070 : 680 + 30 * s.row + (s.n % 2 ? 0 : 150);
     assert.equal(Math.round(w.lengthM * 1000), want, `Relais ${s.n}`);
   }
 });

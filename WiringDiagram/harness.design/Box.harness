@@ -3277,7 +3277,7 @@
         "id": "_eiENz",
         "handle": "_RoWNe"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 02/85 -> JST B/1 (ULN B OUT1), ca. 0,71 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 02/85 -> JST B/1 (ULN B OUT1), ca. 0,86 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3305,7 +3305,7 @@
         "id": "_eiENz",
         "handle": "K0dShP"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 04/85 -> JST B/2 (ULN B OUT2), ca. 0,74 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 04/85 -> JST B/2 (ULN B OUT2), ca. 0,89 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3333,7 +3333,7 @@
         "id": "_eiENz",
         "handle": "60vGqz"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 06/85 -> JST B/3 (ULN B OUT3), ca. 0,77 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 06/85 -> JST B/3 (ULN B OUT3), ca. 0,92 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3361,7 +3361,7 @@
         "id": "_eiENz",
         "handle": "p34n1L"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 08/85 -> JST B/4 (ULN B OUT4), ca. 0,80 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 08/85 -> JST B/4 (ULN B OUT4), ca. 0,95 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3389,7 +3389,7 @@
         "id": "_eiENz",
         "handle": "BugPGJ"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 10/85 -> JST B/5 (ULN B OUT5), ca. 0,83 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 10/85 -> JST B/5 (ULN B OUT5), ca. 0,98 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3417,7 +3417,7 @@
         "id": "_eiENz",
         "handle": "amx_f-"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 12/85 -> JST B/6 (ULN B OUT6), ca. 0,86 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 12/85 -> JST B/6 (ULN B OUT6), ca. 1,01 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3445,7 +3445,7 @@
         "id": "asG811",
         "handle": "Sg7b9S"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 14/85 -> JST C/2 (ULN C OUT2), ca. 0,89 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 14/85 -> JST C/2 (ULN C OUT2), ca. 1,04 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3473,7 +3473,7 @@
         "id": "asG811",
         "handle": "qaC_lw"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 16/85 -> JST C/4 (ULN C OUT4), ca. 0,92 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 16/85 -> JST C/4 (ULN C OUT4), ca. 1,07 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3501,7 +3501,7 @@
         "id": "asG811",
         "handle": "ToiG-m"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 18/85 -> JST C/6 (ULN C OUT6), ca. 0,95 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 18/85 -> JST C/6 (ULN C OUT6), ca. 1,10 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
@@ -3515,7 +3515,7 @@
         "id": "HTZZzW",
         "handle": "dCPjVv"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 20/85 -> JST OUT7/2 (ULN B OUT7), ca. 0,98 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 20/85 -> JST OUT7/2 (ULN B OUT7), ca. 1,13 m Zuschnitt (Hypothese, außen +150 mm Querung)",
       "stripeColor": "White"
     },
     {
