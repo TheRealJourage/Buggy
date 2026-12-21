@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildModel } from '../relaisbox-plan.js';
+import { buildCarrier, relayPath, wirePath, wireFacts } from '../relaistraeger.js';
+import { layoutCarrier } from '../relaistraeger-draw.js';
+
+const dir = new URL('..', import.meta.url);
+const side = JSON.parse(readFileSync(new URL('relaisbox-plan.json', dir)));
+const files = Object.fromEntries(side.files.map((f) => [f, JSON.parse(readFileSync(new URL(`downloads/${f}.harness`, dir)))]));
+const model = buildModel(files, side);
+const car = buildCarrier(model, side);
+const exitsOf = (n) => car.paths.get(n).exits.map((e) => e.name);
+
+test('carrier builds without problems', () => {
+  assert.deepEqual(car.problems, []);
+});
+
+test('all 20 sockets: odd = Leiste innen, even = aussen, zigzag rows (Relaisbox.md)', () => {
+  assert.deepEqual(car.sockets.map((s) => s.n), Array.from({ length: 20 }, (_, i) => i + 1));
+  for (const s of car.sockets) {
+    assert.equal(s.leiste, s.n % 2 ? 'innen' : 'aussen', `Relais ${s.n}`);
+    assert.equal(s.row, Math.ceil(s.n / 2), `Relais ${s.n}`);
+    for (const p of ['30', '87', '86', '85', '87a']) assert.ok(s.pins[p], `Relais ${s.n} Pin ${p}`);
+  }
+});
+
+test('relay n feeds fuse Fn; F1-F10 in the upper box, F11-F20 in the lower', () => {
+  for (const s of car.sockets) {
+    assert.equal(s.fuse.id, `F${s.n}`);
+    assert.equal(s.fuse.box, s.n <= 10 ? 'oben' : 'unten');
+    assert.equal(s.fuse.pos, ((s.n - 1) % 10) + 1);
+  }
+});
+
+test('every Box wire on a relay pin appears exactly once in the carrier', () => {
+  const relayKeys = new Set(car.sockets.flatMap((s) => Object.values(s.pins)));
+  const want = model.wires.filter((w) => w.file === 'Box' && (relayKeys.has(w.a) || relayKeys.has(w.b))).map((w) => w.id);
+  const got = car.wires.map((i) => i.w.id);
+  assert.equal(new Set(got).size, got.length, 'no duplicates');
+  for (const id of want) assert.equal(got.filter((g) => g === id).length, 1, id);
+  assert.equal(want.length, 20 + 20 + 19 + 20 + 1 + 2, "red + blue + loops with grey + 85 + Motor 86 + diode legs");
+});
+
+test('every wire is owned by one relay or one coil loop and has a colour or is marked open', () => {
+  for (const i of car.wires) {
+    assert.ok(typeof i.owner === 'number' || /^schleife-(innen|aussen)$/.test(i.owner), i.w.label);
+    assert.ok(i.w.color || i.w.colorOpen, `Farbe fehlt ohne „offen“: ${i.w.label}`);
+  }
+});
+
+test('Stichproben gegen Relaisbox.md (Tabelle Verkabelungsplan komplett)', () => {
+  assert.deepEqual(exitsOf(12), ['X1B/11']);
+  assert.deepEqual(exitsOf(15), ['X3/7']);
+  assert.deepEqual(exitsOf(13), ['X1B/9']);
+  assert.deepEqual(exitsOf(1).sort(), ['X1B/5', 'X3/11', 'X8/1']);
+  assert.deepEqual(exitsOf(5), ['X3/8']);
+  assert.deepEqual(car.paths.get(11).further.map((e) => e.name).sort(), ['X3/6', 'X3/9', 'X8/6']);
+  assert.equal(car.paths.get(12).ctrl.find((c) => c.role === '85').name, 'ULN B OUT7');
+  assert.equal(car.paths.get(19).ctrl.find((c) => c.role === '85').name, 'Speeduino Pin 31');
+  assert.equal(car.paths.get(19).ctrl.find((c) => c.role === '86').name, 'X7/5');
+  assert.equal(car.sockets[12].fuse.rating, 10);
+});
+
+test('Motor-Relais 19 is not on the black loop (E19), relay 17 ends the inner loop', () => {
+  const inner = car.loops.find((l) => l.leiste === 'innen');
+  assert.deepEqual(inner.relays, [1, 3, 5, 7, 9, 11, 13, 15, 17]);
+  assert.equal(car.paths.get(19).coilPlus.loop, false);
+  assert.equal(car.loops.find((l) => l.leiste === 'aussen').relays.length, 10);
+});
+
+test('path of relay 17 includes the whole loop chain from the grey wire down to 17', () => {
+  const p = relayPath(car, 17);
+  const loopWires = car.paths.get(17).shared;
+  assert.equal(loopWires.size, 10, 'grey + 8 black + FK1 feed');
+  for (const id of loopWires) assert.ok(p.wires.has(id));
+});
+
+test('tapping a loop wire highlights the loop of its Leiste, a blue wire its relay', () => {
+  const blk = car.wires.find((i) => i.kind === 'spulePlus' && i.owner === 'schleife-aussen');
+  assert.equal(wirePath(car, blk.w.id).loop, 'schleife-aussen');
+  const blue = car.wires.find((i) => i.kind === 'zuSicherung' && i.owner === 7);
+  assert.equal(wirePath(car, blue.w.id).relay, 7);
+  const f = wireFacts(model, car, blue.w.id, null);
+  assert.equal(f.color, 'blau');
+  assert.equal(f.mm2, 2.5);
+  assert.equal(f.fuse.id, 'F7');
+});
+
+test('layout: every carrier wire gets a polyline, every relay and fuse a box', () => {
+  const lay = layoutCarrier(car, model);
+  for (const i of car.wires) assert.ok(lay.wires.get(i.w.id)?.length >= 2, i.w.label);
+  assert.equal(lay.sockets.size, 20);
+  assert.equal(lay.fuses.size, 20);
+  for (const pt of [...lay.wires.values()].flat()) assert.ok(Number.isFinite(pt[0]) && Number.isFinite(pt[1]));
+});
