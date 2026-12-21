@@ -36,7 +36,7 @@
 <h1>Relaistreiber ULN2003AN – Schaltplan</h1>
 <p class="hint">Stand 2026-11-07 (Treiberplatine gebaut, Vorschlag Pinbelegung Nucleo-F446RE → <a href="#nucleo">Abschnitt 7</a>), davor 2026-11-06 (Controller STM32 statt Teensy). Quelle der Festlegungen: <code>Relaisbox.md</code> (Relais-Belegung, „Festgelegt 2026-11-01“) und <code>Bordnetz-Konzept.md</code>. <span class="hyp">Gelb = Vorschlag Claude / Hypothese, nicht festgelegt.</span> Controller-Pins sind bewusst nicht belegt (Firmware-Thema, <code>OUTnn</code> = logischer Signalname).</p>
 
-<div class="warn"><b>Nachtrag 2026-11-04:</b> Spulenwiderstand Hella 4RD 003 520-08 gemessen <b>82 Ω</b> (≈ 146–176 mA bei 12–14,4 V); die 90-Ω-Annahme unten ist damit ersetzt. Chip-Namen U1–U3 in Abschnitt 2/4 entsprechen A–C der gebauten Platine nur, wenn die Kanalzuordnung so übernommen wird (Kabelbaum-Session).</div>
+<div class="warn"><b>Nachtrag 2026-11-04:</b> Spulenwiderstand Hella 4RD 003 520-08 gemessen <b>82 Ω</b> (≈ 146–176 mA bei 12–14,4 V); die 90-Ω-Annahme unten ist damit ersetzt. Abschnitt 2/4 seit 2026-12-21 mit den Chips A–C der gebauten Platine und der festgelegten Zuordnung je Leiste.</div>
 
 <h2>1. Das Prinzip (pro Kanal)</h2>
 <ol>
@@ -46,7 +46,7 @@
   <li><b>COM (Pin 9)</b> an <b>+12V_STEUER</b>: die internen Freilaufdioden des ULN2003 fangen die Abschaltspitze der Spule. Keine externen Dioden nötig.</li>
   <li><b>Pin 8</b> an Masse, gemeinsam mit dem STM32.</li>
 </ol>
-<p>20 Sockel im Relaisträger, davon <b>Sockel 5 (Motor-Relais) nicht am ULN</b> (festgelegt: Spulen-Plus über Motor-Schalter, Spulen-Masse Speeduino Pin 31). Bleiben <b>19 Kanäle → 3 × ULN2003AN</b> (7 + 7 + 5, zwei Kanäle frei).</p>
+<p>20 Sockel im Relaisträger, davon <b>Platz 19 (Motor-Relais) nicht am ULN</b> (festgelegt: Spulen-Plus über Motor-Schalter, Spulen-Masse Speeduino Pin 31). Bleiben <b>19 Relais + Parkmodus-Relais = 20 Kanäle → 3 × ULN2003AN</b> (7 + 7 + 6, C OUT7 frei).</p>
 
 <h2>2. Schaltplan der drei Treiber</h2>
 <div id="chips"></div>
@@ -57,7 +57,7 @@
 </div>
 
 <h2>4. Kanalzuordnung</h2>
-<p class="hint">Sockelnummern und Verbraucher aus <code>Relaisbox.md</code> (Entwurf 2026-11-01, Sockelnummern noch frei – <span class="hyp">Chip-Zuordnung ist Vorschlag Claude</span>). Sockel 5 und die „Nicht im Träger“-Verbraucher (Lüfter, Anlasser, Kompressor, ZL180) sind nicht dabei.</p>
+<p class="hint">Platznummern, Verbraucher und Chip-Zuordnung aus <code>Relaisbox.md</code> (<b>Festgelegt User 2026-12-21:</b> A = innere Leiste 1–11 ungerade, B = äußere Leiste 2–12 gerade + 20, C = 13–18; OUTnn-Signalnamen hier nur fortlaufend, Nucleo-Pins siehe Abschnitt 7). Platz 19 und die „Nicht im Träger“-Verbraucher (Lüfter, Anlasser, Kompressor, ZL180) sind nicht dabei.</p>
 <table id="map"><thead><tr><th>Signal</th><th>Chip</th><th>IN-Pin</th><th>OUT-Pin</th><th>Sockel</th><th>Verbraucher</th></tr></thead><tbody></tbody></table>
 
 <h2>5. Bauteile</h2>
@@ -139,12 +139,13 @@
   };
   table('cn7', CN7); table('cn10', CN10);
 })();
-// Sockel / Verbraucher je Chip-Kanal (Relaisbox.md, Entwurf 2026-11-01); null = Kanal frei
+// Platz / Verbraucher je Chip-Kanal (Relaisbox.md, Festgelegt User 2026-12-21: je Leiste gruppiert); null = Kanal frei
 const CHIPS = [
-  { name: 'U1', rows: [[1,'Blinker links'],[2,'Blinker rechts'],[3,'Stand-/Rücklicht'],[4,'Nachlaufpumpe V51'],[6,'Abblendlicht'],[7,'Fernlicht'],[8,'Nebelscheinwerfer vorn']] },
-  { name: 'U2', rows: [[9,'Nebelschlussleuchte'],[10,'Rückfahrlicht'],[11,'Bremslicht'],[12,'Spiegelheizung'],[13,'Zusatz-Fernlicht Mitte'],[14,'Offroad Mitte'],[15,'Offroad Heck L+R']] },
-  { name: 'U3', rows: [[16,'Rundumleuchte (später)'],[17,'Nahfeldlicht (später)'],[18,'Suchscheinwerfer (später)'],[19,'Reserve'],[20,'Reserve'],null,null] }
+  { name: 'A', rows: [[1,'Blinker links'],[3,'Stand/Rück/Kennzeichen'],[5,'Zusatz-Rückfahrlicht'],[7,'Fernlicht'],[9,'Nebelschlussleuchte'],[11,'Bremslicht'],['P','Parkmodus-Relais']] },
+  { name: 'B', rows: [[2,'Blinker rechts'],[4,'Nachlaufpumpe V51'],[6,'Abblendlicht'],[8,'Nebelscheinwerfer vorn'],[10,'Rückfahrlicht'],[12,'Spiegelheizung'],[20,'Servolenkung Einschalten']] },
+  { name: 'C', rows: [[13,'Zusatz-Fernlicht Mitte'],[14,'Offroad Mitte'],[15,'Offroad Heck L+R'],[16,'Rundumleuchte (später)'],[17,'Nahfeldlicht (später)'],[18,'Suchscheinwerfer (später)'],null] }
 ];
+const slot = n => typeof n === 'number' ? 'S' + n : n;
 
 const Y0 = 110, DY = 50;
 const pad = n => String(n).padStart(2, '0');
@@ -180,7 +181,7 @@ function chipSVG(chip) {
       s += `<line class="sig" x1="540" y1="${y}" x2="600" y2="${y}"/>`;
       s += `<text class="small" x="572" y="${y - 5}" text-anchor="middle">85</text>`;
       s += `<rect class="part" x="600" y="${y - 11}" width="60" height="22"/>`;
-      s += `<text x="630" y="${y + 5}" text-anchor="middle">S${r[0]}</text>`;
+      s += `<text x="630" y="${y + 5}" text-anchor="middle">${slot(r[0])}</text>`;
       s += `<text class="small" x="672" y="${y - 5}">86</text>`;
       s += `<line class="pwr" x1="660" y1="${y}" x2="740" y2="${y}"/><circle class="dotp" cx="740" cy="${y}" r="3"/>`;
       s += `<text x="752" y="${y + 4}">${r[1]}</text>`;
@@ -205,8 +206,8 @@ function chipSVG(chip) {
 document.getElementById('chips').innerHTML = CHIPS.map(c => `<div class="svgwrap">${chipSVG(c)}</div>`).join('');
 
 document.querySelector('#map tbody').innerHTML = mapRows.map(r =>
-  `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>S${r[4]}</td><td>${r[5]}</td></tr>`).join('') +
-  `<tr><td colspan="6" class="hint">Sockel 5 Motor-Relais: nicht am ULN. Spulen-Plus über Motor-Schalter, Spulen-Masse Speeduino Pin 31 (festgelegt User 2026-11-01).</td></tr>`;
+  `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${slot(r[4])}</td><td>${r[5]}</td></tr>`).join('') +
+  `<tr><td colspan="6" class="hint">Platz 19 Motor-Relais: nicht am ULN. Spulen-Plus von X7/5, Spulen-Masse Speeduino Pin 31 (festgelegt User 2026-11-01). P = Parkmodus-Relais (Steuerseite). Nummern = Zickzack-Plätze laut Relaisbox.md.</td></tr>`;
 
 // Versorgung
 (function () {
@@ -233,10 +234,10 @@ document.querySelector('#map tbody').innerHTML = mapRows.map(r =>
     }
     s += `<text class="small y" x="${x + 14}" y="${y + 30}">${lab}</text>`;
   });
-  s += `<text class="small" x="650" y="${y - 12}">→ Pin 9 (COM) von U1, U2, U3</text>`;
+  s += `<text class="small" x="650" y="${y - 12}">→ Pin 9 (COM) von A, B, C</text>`;
   s += `<text class="small" x="650" y="${y + 4}">→ Pin 86 aller ULN-Relaisspulen</text>`;
   s += `<text class="small" x="650" y="${y + 20}">(100 nF je Chip nahe Pin 8/9 zusätzlich)</text>`;
-  s += `<text class="small y" x="20" y="205">Elko, TVS und Sicherung: Vorschlag Claude, Werte nicht gerechnet. Sockel 5 (Motor-Relais) hängt nicht an +12V_STEUER, sondern am Motor-Schalter.</text>`;
+  s += `<text class="small y" x="20" y="205">Elko, TVS und Sicherung: Vorschlag Claude, Werte nicht gerechnet. Platz 19 (Motor-Relais) hängt nicht an +12V_STEUER, sondern am Motor-Schalter.</text>`;
   document.getElementById('pwr').innerHTML = s;
 })();
 </script>

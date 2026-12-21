@@ -56,7 +56,7 @@ test('Stichproben gegen Relaisbox.md (Tabelle Verkabelungsplan komplett)', () =>
   assert.deepEqual(exitsOf(1).sort(), ['X1B/5', 'X3/11', 'X8/1']);
   assert.deepEqual(exitsOf(5), ['X3/8']);
   assert.deepEqual(car.paths.get(11).further.map((e) => e.name).sort(), ['X3/6', 'X3/9', 'X8/6']);
-  assert.equal(car.paths.get(12).ctrl.find((c) => c.role === '85').name, 'JST OUT7/2 (ULN B OUT7)');
+  assert.equal(car.paths.get(12).ctrl.find((c) => c.role === '85').name, 'JST B/6 (ULN B OUT6)');
   assert.equal(car.paths.get(1).ctrl.find((c) => c.role === '85').name, 'JST A/1 (ULN A OUT1)');
   assert.equal(car.paths.get(1).ctrl.find((c) => c.role === '86').name, 'FK1');
   assert.equal(car.paths.get(19).ctrl.find((c) => c.role === '85').name, 'Speeduino Pin 31');
@@ -110,7 +110,7 @@ test('JST plugs on the driver board (Plan User 2026-12-21): A, B, C with 6 pins,
   assert.equal(used.length, 20, '19 relays + Parkmodus');
   const out7 = car.jst.find((j) => j.name === 'OUT7').pins;
   assert.equal(out7[0].target, 'Parkmodus-Relais');
-  assert.equal(out7[1].target, 'Relais 12 · 85');
+  assert.equal(out7[1].target, 'Relais 20 · 85');
   assert.equal(out7[2].wire, null, 'C OUT7 frei');
   assert.equal(car.jst.find((j) => j.name === 'C').pins[5].target, 'Relais 18 · 85');
 });

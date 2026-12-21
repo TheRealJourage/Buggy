@@ -3302,10 +3302,10 @@
         "handle": "gi79Nt"
       },
       "target": {
-        "id": "hk3sJe",
-        "handle": "gBXdwD"
+        "id": "_eiENz",
+        "handle": "K0dShP"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 04/85 -> JST A/6 (ULN A OUT6), ca. 0,74 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 04/85 -> JST B/2 (ULN B OUT2), ca. 0,74 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3316,10 +3316,10 @@
         "handle": "yO4A9T"
       },
       "target": {
-        "id": "_eiENz",
-        "handle": "amx_f-"
+        "id": "hk3sJe",
+        "handle": "u_JO5u"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 05/85 -> JST B/6 (ULN B OUT6), ca. 0,77 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 05/85 -> JST A/3 (ULN A OUT3), ca. 0,77 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3330,10 +3330,10 @@
         "handle": "8sg1Of"
       },
       "target": {
-        "id": "hk3sJe",
-        "handle": "u_JO5u"
+        "id": "_eiENz",
+        "handle": "60vGqz"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 06/85 -> JST A/3 (ULN A OUT3), ca. 0,77 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 06/85 -> JST B/3 (ULN B OUT3), ca. 0,77 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3344,10 +3344,10 @@
         "handle": "dJLAKy"
       },
       "target": {
-        "id": "_eiENz",
-        "handle": "K0dShP"
+        "id": "hk3sJe",
+        "handle": "a3PFys"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 07/85 -> JST B/2 (ULN B OUT2), ca. 0,80 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 07/85 -> JST A/4 (ULN A OUT4), ca. 0,80 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3372,10 +3372,10 @@
         "handle": "TOfMTy"
       },
       "target": {
-        "id": "_eiENz",
-        "handle": "BugPGJ"
+        "id": "hk3sJe",
+        "handle": "mkZ-7f"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 09/85 -> JST B/5 (ULN B OUT5), ca. 0,83 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 09/85 -> JST A/5 (ULN A OUT5), ca. 0,83 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3387,9 +3387,9 @@
       },
       "target": {
         "id": "_eiENz",
-        "handle": "60vGqz"
+        "handle": "BugPGJ"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 10/85 -> JST B/3 (ULN B OUT3), ca. 0,83 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 10/85 -> JST B/5 (ULN B OUT5), ca. 0,83 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3401,9 +3401,9 @@
       },
       "target": {
         "id": "hk3sJe",
-        "handle": "a3PFys"
+        "handle": "gBXdwD"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 11/85 -> JST A/4 (ULN A OUT4), ca. 0,86 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 11/85 -> JST A/6 (ULN A OUT6), ca. 0,86 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3414,10 +3414,10 @@
         "handle": "_0rmXT"
       },
       "target": {
-        "id": "HTZZzW",
-        "handle": "dCPjVv"
+        "id": "_eiENz",
+        "handle": "amx_f-"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 12/85 -> JST OUT7/2 (ULN B OUT7), ca. 0,86 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 12/85 -> JST B/6 (ULN B OUT6), ca. 0,86 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3512,10 +3512,10 @@
         "handle": "G_aFKo"
       },
       "target": {
-        "id": "hk3sJe",
-        "handle": "mkZ-7f"
+        "id": "HTZZzW",
+        "handle": "dCPjVv"
       },
-      "identLabel": "[Plan User] 0,5 mm2 Relais 20/85 -> JST A/5 (ULN A OUT5), ca. 0,98 m Zuschnitt (Hypothese)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 20/85 -> JST OUT7/2 (ULN B OUT7), ca. 0,98 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
