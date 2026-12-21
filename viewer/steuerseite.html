@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy – Relaisbox Steuerseite: Verdrahtung</title>
+<style>
+  :root { --bg: #111; --card: #1a1a1c; --line: #2c2c30; --fg: #eee; --dim: #9a9a9a; --acc: #8cf; --open: #f2d13d; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--fg); font-size: 16px; line-height: 1.45; }
+  header { padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 6px; color: var(--acc); }
+  a { color: var(--acc); }
+  .hint { color: var(--dim); font-size: 14px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; padding: 10px 14px; align-items: start; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  #draw { width: 100%; height: calc(100vh - 170px); min-height: 420px; display: block; background: #15181b; border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #draw text { font-family: system-ui, sans-serif; pointer-events: none; fill: #e8e8e8; }
+  #draw .t-big { font-size: 15px; font-weight: 600; }
+  #draw .t-mid { font-size: 13px; font-weight: 600; }
+  #draw .t-sm { font-size: 11.5px; fill: #c8c8c8; }
+  #draw .t-xs { font-size: 10px; fill: #c8c8c8; }
+  #draw .t-num { font-size: 22px; font-weight: 700; }
+  #draw .t-pin { font-size: 11px; font-weight: 700; fill: #111; }
+  #draw .t-pinl { font-size: 10.5px; font-weight: 700; fill: #fff; }
+  #draw .t-pinl.free, #draw .t-sm.free { fill: #777; }
+  #draw .done polyline:nth-child(2) { opacity: .45; }
+  .modh td { background: #20262e; font-weight: 600; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 6px; vertical-align: middle; flex: none; }
+  #draw .t-split { font-size: 12px; font-weight: 800; fill: #111; }
+  .split { background: #3a2a14; border-left: 4px solid #f08a24; padding: 4px 8px; margin: 4px 0; border-radius: 0 6px 6px 0; }
+  #draw .dim { opacity: .13; }
+  #draw .wire.sel polyline:nth-child(1) { stroke: #8cf; stroke-width: 8; }
+  #draw [data-kind] { cursor: pointer; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  button { font-size: 16px; background: #222; color: #eee; border: 1px solid #444; border-radius: 8px; padding: 6px 14px; cursor: pointer; min-height: 40px; }
+  .sw { display: inline-block; width: 30px; height: 12px; border-radius: 3px; border: 1px solid #555; vertical-align: middle; margin-right: 6px; }
+  .open { color: var(--open); }
+  .tag { font-size: 12px; padding: 1px 7px; border-radius: 8px; color: #111; font-weight: 600; white-space: nowrap; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 6px 0; }
+  dt { color: var(--dim); } dd { margin: 0; overflow-wrap: anywhere; }
+  #info .big { font-size: 18px; font-weight: 600; }
+  #info ul { margin: 4px 0 0 18px; padding: 0; }
+  #rest { padding: 0 14px 30px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--acc); font-weight: 600; }
+  td.n { font-size: 20px; font-weight: 700; white-space: nowrap; }
+  tr.sel td { background: #1d2a38; }
+  .wl { display: flex; align-items: flex-start; gap: 6px; margin: 3px 0; }
+  .wl input { width: 22px; height: 22px; flex: none; margin: 0; }
+  .wl.done { opacity: .5; text-decoration: line-through; }
+  .wl .t { cursor: pointer; }
+  .legend span { display: inline-flex; align-items: center; margin: 0 12px 4px 0; font-size: 14px; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; padding: 6px; }
+    #draw { height: 62vh; min-height: 300px; }
+    #infosec { position: sticky; bottom: 0; z-index: 5; max-height: 42vh; overflow: auto; box-shadow: 0 -4px 14px #000; margin: 0; }
+    #rest { padding: 0 6px 30px; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: auto; }
+    tr { border-bottom: 2px solid #333; padding: 6px 0; }
+    td { border: 0; padding: 2px 4px; }
+    td.n { display: inline-block; margin-right: 8px; }
+    td.n + td { display: inline-block; vertical-align: top; max-width: calc(100% - 80px); }
+    .wl { font-size: 16px; }
+    .wl .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Relaisbox Steuerseite – Verdrahtung</h1>
+  <div class="hint">Schematische Draufsicht: Heck oben (Durchführungen in der hinteren Wand), Module in der Reihenfolge des Verkabelungsplans von hinten nach vorn, rechts die Winkelwand zur Lastseite. Nicht maßstäblich; Lage der Module = Vorschlag Claude.
+    Gegenstück: <a href="relaistraeger.html">Relaisträger-Verdrahtung</a> (Häkchen gemeinsam) · <a href="relaisbox-plan.html">Verkabelungsplan Relaisbox</a> · <a href="nucleo-heck.html">Lötplan Nucleo</a></div>
+</header>
+<main>
+  <div>
+    <section>
+      <div class="toolbar">
+        <button id="fit">Ganz</button><button id="zin">＋</button><button id="zout">－</button><button id="clear">Auswahl aufheben</button>
+        <span class="hint">Ader, Pin oder Modul antippen · ziehen = verschieben · zwei Finger / Mausrad = Zoom</span>
+      </div>
+      <svg id="draw" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="legend hint" id="legend"></div>
+    </section>
+  </div>
+  <section id="infosec"><h2>Auswahl</h2><div id="info"><p class="hint">Eine Ader, einen Pin oder einen Modulnamen antippen.</p></div></section>
+</main>
+<div id="rest">
+  <section>
+    <h2>Modul für Modul abhaken</h2>
+    <p class="hint">Jede Ader steht einmal, beim ersten Modul von hinten. Häkchen bleiben in diesem Browser gespeichert und gelten auch auf der Relaisträger-Seite. Zeile antippen = in der Zeichnung zeigen.
+      <button id="reset" style="font-size:13px;min-height:30px;padding:2px 10px">Häkchen dieser Seite löschen</button> <span id="progress"></span></p>
+    <table><thead><tr><th>Modul</th><th>Adern (Farbe · Querschnitt · von → nach · Status)</th></tr></thead><tbody id="list"></tbody></table>
+  </section>
+  <p class="hint" id="stand"></p>
+</div>
+<script type="module">
+import { buildModel, iecCode } from './relaisbox-plan.js';
+import { routeWires } from './relaisbox-route.js';
+import { COLOR_CSS } from './strang.js';
+import { buildControlSide, wireSel, pinSel, moduleSel, controlWireFacts, pinShortName, partShort } from './steuerseite.js';
+import { layoutControl, renderControl } from './steuerseite-draw.js';
+import { createCarrierView } from './relaistraeger-draw.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KEY = (id) => `relaistraeger_${id}`; // same key as relaistraeger.html: one tick counts on both pages (User 2026-12-21)
+const isDone = (id) => localStorage.getItem(KEY(id)) === '1';
+const ST_CSS = { gebaut: '#4caf50', festgelegt: '#2f8fe0', 'Plan User': '#b48ce8', Vorschlag: '#e8a33d', offen: '#e05555' };
+
+let side, model, cs, lay, routes, view, sel = null;
+
+function sw(w) {
+  if (!w.color) return '<span class="sw" style="background:repeating-linear-gradient(45deg,#f2d13d 0 4px,#333 4px 8px)"></span>';
+  const b = COLOR_CSS[w.color] ?? '#888', s = w.stripeColor ? COLOR_CSS[w.stripeColor] ?? '#666' : null;
+  return `<span class="sw" style="background:${s ? `linear-gradient(180deg,${b} 0 35%,${s} 35% 65%,${b} 65%)` : b}"></span>`;
+}
+const colorText = (w) => (w.color ? `${esc(w.colorName)} <span class="hint">(${iecCode(w)})</span>` : '<b class="open">Farbe offen</b>');
+const tag = (st) => `<span class="tag" style="background:${ST_CSS[st] ?? '#888'}">${esc(st)}</span>`;
+const dot = (st) => `<span class="dot" title="${esc(st)}" style="background:${ST_CSS[st] ?? '#888'}"></span>`;
+const mm2 = (w) => (w.mm2 ? String(w.mm2).replace('.', ',') + ' mm²' : '');
+const nm = (key) => pinShortName(model, key, cs.car);
+const wireWay = (w) => `${esc(nm(w.a))} → ${esc(nm(w.b))}`;
+const modName = (id) => cs.modules.find((m) => m.id === id)?.name ?? id;
+
+function draw() {
+  $('draw').innerHTML = renderControl(lay, cs, model, { selected: sel, checked: isDone });
+}
+
+function select(s) {
+  sel = s;
+  draw();
+  renderInfo();
+  document.querySelectorAll('#list tr[data-wire]').forEach((tr) => tr.classList.toggle('sel', !!sel?.wires?.has(tr.dataset.wire)));
+}
+
+function wireList(ids) {
+  return `<ul>${[...ids].map((id) => cs.wireById.get(id).w).map((w) => `<li>${sw(w)} <span class="t" data-wire="${esc(w.id)}">${colorText(w)} ${mm2(w)} · ${wireWay(w)}</span>${dot(w.status)}</li>`).join('')}</ul>`;
+}
+
+function renderInfo() {
+  const box = $('info');
+  if (!sel) { box.innerHTML = '<p class="hint">Eine Ader, einen Pin oder einen Modulnamen antippen.</p>'; return; }
+  if (sel.wire) {
+    const f = controlWireFacts(model, cs, sel.wire, routes), w = cs.wireById.get(sel.wire).w;
+    const len = !f.lengthMm ? '<span class="hint">nicht berechnet</span>'
+      : f.lengthSource === 'label' ? `<b>${f.lengthMm} mm</b> Zuschnitt <span class="hint">(mit Zugabe, Hypothese, Relaisbox.md)</span>`
+      : f.lengthSource === 'intern' ? `ca. ${f.lengthMm} mm <span class="hint">(Hypothese: innerhalb des Moduls, Umfang + 2 × 100 mm Zugabe)</span>`
+      : `ca. ${f.lengthMm} mm <span class="hint">(Hypothese: Strangweg laut Verkabelungsplan + Zugabe, schlechtester Fall)</span>`;
+    box.innerHTML = `<div class="big">${sw(w)} ${colorText(w)}</div>
+      <dl><dt>Querschnitt</dt><dd>${f.mm2 ? mm2(w) : w.status === 'gebaut' ? '<span class="hint">nicht notiert (gebaut)</span>' : '<b class="open">offen</b>'}</dd>
+      <dt>Länge</dt><dd>${len}</dd>
+      <dt>Von</dt><dd><b>${esc(f.from)}</b><div class="hint">${esc(model.pins.get(w.a).comp.label)} · ${esc(model.pins.get(w.a).signal)}</div></dd>
+      <dt>Nach</dt><dd><b>${esc(f.to)}</b><div class="hint">${esc(model.pins.get(w.b).comp.label)} · ${esc(model.pins.get(w.b).signal)}</div></dd>
+      <dt>Modul</dt><dd>${esc(modName(f.owner))}</dd>
+      <dt>Status</dt><dd>${tag(f.status)}</dd><dt>Harness</dt><dd class="hint">${esc(w.label)}</dd></dl>`;
+  } else if (sel.module) {
+    const m = cs.modules.find((x) => x.id === sel.module);
+    const done = [...sel.wires].filter(isDone).length;
+    box.innerHTML = `<div class="big">${esc(m.name)}</div><dl><dt>Status</dt><dd>${tag(m.status)}</dd>${m.note ? `<dt>Notiz</dt><dd class="hint">${esc(m.note)}</dd>` : ''}
+      <dt>Teile</dt><dd>${m.comps.map((c) => esc(c.label)).join('<br>')}</dd><dt>Adern</dt><dd>${sel.wires.size} (${done} abgehakt)</dd></dl>
+      <details><summary>alle Adern</summary>${wireList(sel.wires)}</details>`;
+  } else if (sel.pinKey) {
+    const p = model.pins.get(sel.pinKey);
+    const ws = [...sel.wires];
+    box.innerHTML = `<div class="big">${esc(nm(sel.pinKey))}</div><p>${esc(p.signal)}</p><p class="hint">${esc(p.comp.label)}</p>
+      ${ws.length > 1 ? `<div class="split"><b>${ws.length} Adern an diesem Pin</b></div>` : ''}${ws.length ? wireList(ws) : '<p class="hint">keine Ader in der Box</p>'}`;
+  } else if (sel.compKey) {
+    const c = model.comps.get(sel.compKey);
+    box.innerHTML = `<div class="big">${esc(partShort(c))}</div><p class="hint">${esc(c.label)}</p>${wireList(sel.wires)}`;
+  }
+  box.querySelectorAll('[data-wire]').forEach((el) => el.addEventListener('click', () => pickWire(el.dataset.wire)));
+}
+
+const pickWire = (id) => select({ ...wireSel(cs, id), wire: id });
+const pickModule = (id) => select({ ...moduleSel(cs, id), module: id });
+function pickComp(key) {
+  const c = model.comps.get(key);
+  const ws = new Set(), pins = new Set();
+  for (const p of c.pins) { const s = pinSel(cs, p.key); s.wires.forEach((x) => ws.add(x)); s.pins.forEach((x) => pins.add(x)); }
+  select({ wires: ws, pins, compKey: key });
+}
+
+function onTap(t) {
+  if (!t) return select(null);
+  if (t.kind === 'wire') return pickWire(t.id);
+  if (t.kind === 'module') return pickModule(t.id);
+  if (t.kind === 'comp') return pickComp(t.id);
+  if (t.kind === 'pin') return select({ ...pinSel(cs, t.id), pinKey: t.id });
+}
+
+// zoom to the selected wire (or module), so a tap in the list shows it in the drawing
+function showSel() {
+  const pts = sel?.wire ? lay.wires.get(sel.wire) : sel?.module ? (() => { const m = lay.modules.find((x) => x.id === sel.module); return [[m.x, m.y], [m.x + m.w, m.y + m.h]]; })() : null;
+  if (pts) {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const narrow = window.innerWidth < 900;
+    const y0 = Math.min(...ys), y1 = Math.max(...ys);
+    // long wires on a phone: show the start (module pin) instead of the whole height
+    const yy = narrow && y1 - y0 > 700 ? [ys[0] - 150, ys[0] + 150] : [y0 - 40, y1 + 40];
+    view.zoomTo([Math.min(...xs) - 30, yy[0], Math.max(...xs) + 30, yy[1]]);
+  }
+  $('draw').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderList() {
+  const row = (i) => {
+    const w = i.w, d = isDone(w.id);
+    return `<tr data-wire="${esc(w.id)}"><td colspan="2"><label class="wl${d ? ' done' : ''}"><input type="checkbox" data-id="${esc(w.id)}"${d ? ' checked' : ''}><span class="t" data-wire="${esc(w.id)}">${sw(w)}${colorText(w)} ${mm2(w)} · ${wireWay(w)}${w.status === 'offen' ? ' <b class="open">(offen)</b>' : ''}</span>${dot(w.status)}</label></td></tr>`;
+  };
+  const keyOrder = new Map([...lay.pins.keys()].map((k, n) => [k, n]));
+  const pos = (i) => Math.min(...i.ends.filter((e) => e.mod === i.owner).map((e) => keyOrder.get(e.key) ?? 1e9));
+  let h = '';
+  for (const m of cs.modules) {
+    const ws = cs.wires.filter((i) => i.owner === m.id).sort((a, b) => pos(a) - pos(b));
+    const done = ws.filter((i) => isDone(i.w.id)).length;
+    h += `<tr class="modh" data-module="${esc(m.id)}"><td class="n" colspan="2">${esc(m.name)} <span class="hint">· ${done}/${ws.length}</span>${dot(m.status)}</td></tr>` + ws.map(row).join('');
+  }
+  $('list').innerHTML = h;
+  const all = cs.wires.length, done = cs.wires.filter((i) => isDone(i.w.id)).length;
+  $('progress').textContent = `${done} von ${all} Adern abgehakt`;
+  $('list').querySelectorAll('input[type=checkbox]').forEach((cb) => cb.addEventListener('change', (e) => {
+    if (e.target.checked) localStorage.setItem(KEY(e.target.dataset.id), '1'); else localStorage.removeItem(KEY(e.target.dataset.id));
+    renderList(); draw();
+  }));
+  $('list').querySelectorAll('.t[data-wire]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); pickWire(el.dataset.wire); showSel(); }));
+  $('list').querySelectorAll('tr.modh').forEach((tr) => tr.addEventListener('click', () => { pickModule(tr.dataset.module); showSel(); }));
+}
+
+function legend() {
+  const items = [['Violet|White', 'violett-weiß 0,5: Steuerung'], ['Blue|White', 'blau-weiß 1,0: Last'], ['Red', 'rot: Dauerplus / Kl. 15 16 mm²'], ['Black', 'schwarz: Masse'], ['White', 'weiß: ULN-COM/GND (gebaut, markieren)']];
+  $('legend').innerHTML = items.map(([c, t]) => { const [a, b] = c.split('|'); return `<span>${sw({ color: a, stripeColor: b })}${esc(t)}</span>`; }).join('') +
+    '<span>Bündel Nucleo → ULN: Farben wie gebaut (Lila, Grün, Orange, Weiß, Gelb, Blau, Grau = IN1–7)</span>' +
+    '<span><b style="background:#f08a24;color:#111;border-radius:10px;padding:0 6px;margin-right:6px">2×</b>so viele Adern an einem Pin</span><span><span class="sw" style="background:#4a4320;border-color:#f2d13d"></span><span class="open">gelb gestrichelt = Farbe offen</span></span>' +
+    `<span>Rahmenfarbe Modul / Punkt = Status:</span>${Object.keys(ST_CSS).map((s) => `<span>${dot(s)}${s}</span>`).join('')}`;
+}
+
+async function main() {
+  side = await (await fetch('relaisbox-plan.json', { cache: 'no-store' })).json();
+  const files = {};
+  await Promise.all(side.files.map(async (f) => { files[f] = await (await fetch(`downloads/${f}.harness`, { cache: 'no-store' })).json(); }));
+  model = buildModel(files, side);
+  cs = buildControlSide(model, side);
+  routes = routeWires(model, side).routes;
+  lay = layoutControl(cs, model, side);
+  view = createCarrierView($('draw'), { lay, onTap });
+  // start at the top left: on a phone the module column only (readable text), on a desktop the full width
+  const r = $('draw').clientHeight / Math.max(1, $('draw').clientWidth), W = window.innerWidth < 900 ? 430 : lay.width;
+  view.zoomTo([0, 0, W, W * r]);
+  draw();
+  legend();
+  renderList();
+  if (cs.problems.length) $('info').innerHTML = `<p class="open">Datenprobleme:</p><ul>${cs.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`;
+  $('fit').onclick = () => view.fit();
+  $('zin').onclick = () => view.zoomBy(0.7);
+  $('zout').onclick = () => view.zoomBy(1 / 0.7);
+  $('clear').onclick = () => select(null);
+  $('reset').onclick = () => { if (confirm('Alle Häkchen der Adern dieser Seite löschen? (gilt auch für die 20 Spulen-Adern auf der Relaisträger-Seite)')) { cs.wires.forEach((i) => localStorage.removeItem(KEY(i.w.id))); renderList(); draw(); } };
+  $('stand').textContent = `Quelle: downloads/Box.harness + relaisbox-plan.json (Stand ${side.stand ?? '?'}). ${cs.wires.length} Adern an ${cs.modules.length} Modulen. Logik: steuerseite.js, Tests: tests/steuerseite.test.mjs.`;
+}
+main().catch((e) => { $('info').innerHTML = `<p class="open">Fehler beim Laden: ${esc(e.message)}</p>`; console.error(e); });
+</script>
+</body>
+</html>

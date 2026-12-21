@@ -227,7 +227,7 @@ export function layoutCarrier(car, model) {
   return { width, height, widthRel, xFuse, fuseW: L.fuseW, sockets, fuses, boxes, plugs, ctl: { x: xCtl, blocks: ctlBlocks }, splices, schiene, wires, pinXY, diodes, xLeft, xRight, rowY };
 }
 
-function wireSvg(i, pts, cls) {
+export function wireSvg(i, pts, cls) {
   const w = i.w;
   const P = pts.map((p) => p.join(',')).join(' ');
   const open = !w.color || w.colorOpen;
