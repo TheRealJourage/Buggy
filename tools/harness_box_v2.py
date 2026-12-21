@@ -216,7 +216,7 @@ conn(GND, ['1 Masseband -> Batterie Minus', '2 Treiberplatine GND', '3 Nucleo J2
            '9 CAN Box Pin 4 GND', '10 Reserve'], (X2, 1200))
 
 # exits (pigtails through the rear wall, Vorschlag), mate with Strang.harness
-X1B = 'X1B Pigtail Box DT04-12P (-> Strang X1B)'
+X1B = 'X1B Pigtail Box DT06-12S Buchse (-> Strang X1B)'
 X3 = 'X3 Pigtail Box DT04-12P (-> Strang X3)'
 X7 = 'X7 Pigtail Box DT04-08P (-> Strang X7)'
 CANP = 'CAN Pigtail Box DT04-04P (-> Strang CAN)'

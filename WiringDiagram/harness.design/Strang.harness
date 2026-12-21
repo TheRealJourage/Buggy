@@ -62,7 +62,7 @@
   "connectors": [
     {
       "id": "lNRjeE",
-      "label": "X1B Box DT12 (DT06-12S Buchse) ↔ Box-Pigtail DT04-12P Stift [Vorschlag]",
+      "label": "X1B Box DT12 (DT04-12P Stift) ↔ Box-Pigtail DT06-12S Buchse [gebaut User 2026-12-21]",
       "schematicPosition": {
         "x": 0,
         "y": 0

@@ -222,13 +222,13 @@ test('isPlug and iecCode', () => {
   assert.equal(iecCode({ color: 'Black' }), 'BK');
 });
 
-test('rule 4: permanent plus on a Stift plug warns (X1B/8 Kl. 30 vorn), not after making the plug a Buchse', () => {
+test('rule 4: X1B pigtail is a Buchse (built 2026-12-21), so no warning; as a Stift plug X1B/8 Kl. 30 warns', () => {
   const warn = (m) => checks(m, side).filter((c) => c.text.startsWith('Dauerplus auf Stift')).map((c) => c.text);
-  assert.ok(warn(model).some((t) => t.startsWith('Dauerplus auf Stift: X1B Pigtail') && t.endsWith(' · 8')));
+  assert.ok(!warn(model).some((t) => t.includes('X1B Pigtail')));
   const f = clone();
   const x1b = f.Box.connectors.find((c) => c.label.startsWith('X1B Pigtail'));
-  x1b.label = 'X1B Pigtail Box DT06-12S Buchse (-> Strang X1B)';
-  assert.ok(!warn(rebuilt(f)).some((t) => t.includes('X1B Pigtail')));
+  x1b.label = 'X1B Pigtail Box DT04-12P Stift (-> Strang X1B)';
+  assert.ok(warn(rebuilt(f)).some((t) => t.startsWith('Dauerplus auf Stift: X1B Pigtail') && t.endsWith(' · 8')));
 });
 
 test('rule 1: a coil wire from the driver board straight to a relay (no plug) is an error', () => {

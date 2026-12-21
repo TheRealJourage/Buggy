@@ -493,11 +493,11 @@
   {
    "a": [
     "Box",
-    "X1B Pigtail Box DT04-12P Stift (-> Strang X1B)"
+    "X1B Pigtail Box DT06-12S Buchse (-> Strang X1B)"
    ],
    "b": [
     "Strang",
-    "X1B Box DT12 (DT06-12S Buchse) ↔ Box-Pigtail DT04-12P Stift [Vorschlag]"
+    "X1B Box DT12 (DT04-12P Stift) ↔ Box-Pigtail DT06-12S Buchse [gebaut User 2026-12-21]"
    ],
    "text": "Stecker X1B an der Box"
   },
@@ -1397,9 +1397,9 @@
   },
   {
    "id": "E9",
-   "level": "warnung",
+   "level": "festgelegt",
    "title": "Dauerplus auf Stiften am Box-Stecker",
-   "text": "Der Strang hat an der Box DT06 (Buchsen), also hat der Box-Pigtail DT04 mit offenen Stiften. X1B/8 (Kl. 30) liegt bei abgezogenem Stecker immer an → Kappe drauf oder Seiten tauschen."
+   "text": "Erledigt (gebaut User 2026-12-21): Der X1B-Strang endet an der Box mit Stiften (DT04-12P), der Box-Pigtail X1B ist eine Buchse (DT06-12S). X1B/8 (Kl. 30) liegt damit nicht mehr auf offenen Stiften, keine Kappe nötig. X1B und X3 sind an der Box nicht mehr vertauschbar (X3-Pigtail bleibt DT04-12P Stift)."
   },
   {
    "id": "E10",
