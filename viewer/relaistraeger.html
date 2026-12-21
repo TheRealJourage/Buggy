@@ -24,6 +24,8 @@
   #draw .t-pin { font-size: 11px; font-weight: 700; fill: #111; }
   #draw .t-pinl { font-size: 10.5px; font-weight: 700; fill: #fff; }
   #draw .t-pinl.free { fill: #777; }
+  #draw .t-split { font-size: 12px; font-weight: 800; fill: #111; }
+  .split { background: #3a2a14; border-left: 4px solid #f08a24; padding: 4px 8px; margin: 4px 0; border-radius: 0 6px 6px 0; }
   #draw .dim { opacity: .13; }
   #draw .wire.sel polyline:nth-child(1) { stroke: #8cf; stroke-width: 8; }
   #draw [data-kind] { cursor: pointer; }
@@ -117,6 +119,14 @@ function sw(w) {
 const colorText = (w) => (w.color ? `${esc(w.colorName)} <span class="hint">(${iecCode(w)})</span>` : '<b class="open">Farbe offen</b>');
 const tag = (st) => `<span class="tag" style="background:${ST_CSS[st] ?? '#888'}">${esc(st)}</span>`;
 
+// several wires on one fuse output: shown separately so it is not forgotten when wiring (User 2026-12-21)
+function splitNote(f, tagName = 'dd') {
+  const n = f?.outWires?.length ?? 0;
+  if (n < 2) return '';
+  const html = `<div class="split"><b>${n} Adern an ${esc(f.id)} aus</b> (Aufteilung an der Sicherung): ${f.outTargets.map(esc).join(', ')}. <span class="hint">Wie anschlagen ist offen (E29).</span></div>`;
+  return tagName === 'dd' ? `<dt>Aufteilung</dt><dd>${html}</dd>` : html;
+}
+
 // short name of a wire end as seen on the carrier
 function endShort(key) {
   const p = model.pins.get(key), c = p.comp;
@@ -151,7 +161,7 @@ function relayInfo(n) {
   const ctrl = p.ctrl.map((c) => `${c.role}: ${esc(c.name)}`).join(' · ');
   return `<div class="big">Relais ${n} · ${esc(s.func)}</div>
     <dl><dt>Sockel</dt><dd>Leiste ${s.leiste === 'innen' ? 'innen (links)' : 'außen (rechts)'}, Reihe ${s.row} von oben</dd>
-    <dt>Sicherung</dt><dd>${fz}</dd><dt>Ausgang</dt><dd>${exits}</dd>${further}
+    <dt>Sicherung</dt><dd>${fz}</dd><dt>Ausgang</dt><dd>${exits}</dd>${further}${splitNote(f)}
     <dt>Spule</dt><dd>${esc(ctrl)}${p.coilPlus?.loop ? ' · 86 über die schwarze Schleife' : ''}</dd></dl>
     <details open><summary>${ws.length} Adern</summary><ul>${ws.map((i) => `<li>${sw(i.w)} <span class="t" data-wire="${esc(i.w.id)}">${colorText(i.w)} ${i.w.mm2 ? String(i.w.mm2).replace('.', ',') + ' mm²' : ''} · ${wireWay(i.w)}</span></li>`).join('')}</ul></details>`;
 }
@@ -167,7 +177,7 @@ function renderInfo() {
       <dt>Länge</dt><dd>${len}</dd>
       <dt>Von</dt><dd>${esc(f.from)}</dd><dt>Nach</dt><dd>${esc(f.to)}</dd>
       <dt>Art</dt><dd>${esc(KIND[f.kind] ?? f.kind)}</dd>
-      <dt>Sicherung</dt><dd>${f.fuse ? `${f.fuse.id} ${f.fuse.rating == null ? '<b class="open">Wert offen</b>' : String(f.fuse.rating).replace('.', ',') + ' A'}` : sel.loop ? 'FK1 (Spulen-Plus, gemeinsam für die Leiste)' : '—'}</dd>
+      <dt>Sicherung</dt><dd>${f.fuse ? `${f.fuse.id} ${f.fuse.rating == null ? '<b class="open">Wert offen</b>' : String(f.fuse.rating).replace('.', ',') + ' A'}` : sel.loop ? 'FK1 (Spulen-Plus, gemeinsam für die Leiste)' : '—'}</dd>${f.kind === 'ausgang' ? splitNote(f.fuse) : ''}
       <dt>Status</dt><dd>${tag(f.status)}</dd><dt>Harness</dt><dd class="hint">${esc(w.label)}</dd></dl>`;
     if (sel.relay != null) h += `<hr style="border-color:#333">` + relayInfo(sel.relay);
     else if (sel.loop) h += `<p>Schwarze Schleife = <b>Spulen-Plus</b> (nicht Masse!). Hängt an Relais ${car.loops.find((l) => l.id === sel.loop).relays.join(', ')}.</p>`;
@@ -217,7 +227,7 @@ function renderList() {
     const p = car.paths.get(s.n), f = p.fuse;
     const ws = car.wires.filter((i) => i.owner === s.n).sort(sortK);
     h += `<tr data-relay="${s.n}"><td class="n">${s.n}<div class="hint">${s.leiste === 'innen' ? 'innen' : 'außen'} · R${s.row}</div></td>
-      <td>${esc(s.func)}<div>${f ? `${f.id} ${f.rating == null ? '<b class="open">offen</b>' : String(f.rating).replace('.', ',') + ' A'}` : ''}</div><div class="hint">→ ${p.exits.map((e) => esc(e.name)).join(', ')}${p.further.length ? ' → ' + p.further.map((e) => esc(e.name)).join(', ') : ''}</div></td>
+      <td>${esc(s.func)}<div>${f ? `${f.id} ${f.rating == null ? '<b class="open">offen</b>' : String(f.rating).replace('.', ',') + ' A'}` : ''}</div><div class="hint">→ ${p.exits.map((e) => esc(e.name)).join(', ')}${p.further.length ? ' → ' + p.further.map((e) => esc(e.name)).join(', ') : ''}</div>${splitNote(f, 'div')}</td>
       <td>${rowsOf(ws)}</td></tr>`;
   }
   for (const l of car.loops) {
@@ -247,7 +257,7 @@ function showSel() {
 function legend() {
   const items = [['Red', 'rot: Kl. 30 Schiene → 30'], ['Blue', 'blau 2,5: 87 → Sicherung'], ['Blue|White', 'blau-weiß 1,0: Sicherung → Stecker'], ['Black', 'schwarz: Spulen-Plus-Schleife 86 (nicht Masse!)'], ['Gray', 'grau: Spulen-Plus zur Leiste'], ['Violet|White', 'violett-weiß 0,5: Spule 85 / Steuerung']];
   $('legend').innerHTML = items.map(([c, t]) => { const [a, b] = c.split('|'); return `<span>${sw({ color: a, stripeColor: b })}${esc(t)}</span>`; }).join('') +
-    '<span><span class="sw" style="background:#4a4320;border-color:#f2d13d"></span><span class="open">gelb = offen (Wert, Farbe oder Ziel fehlt)</span></span><span>Steuerstecker = Vorschlag Claude 2026-12-18 (Typ offen)</span>';
+    '<span><b style="background:#f08a24;color:#111;border-radius:10px;padding:0 6px;margin-right:6px">3×</b>orange Zahl am Sicherungsausgang = so viele Adern gehen dort ab</span><span><span class="sw" style="background:#4a4320;border-color:#f2d13d"></span><span class="open">gelb = offen (Wert, Farbe oder Ziel fehlt)</span></span><span>Steuerstecker = Vorschlag Claude 2026-12-18 (Typ offen)</span>';
 }
 
 async function main() {

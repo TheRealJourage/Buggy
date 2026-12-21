@@ -283,6 +283,11 @@ export function renderCarrier(lay, car, model, { selected = null, extraPins = ne
     const openR = fz.f.rating == null;
     s += `<g class="${dim(on)}" data-kind="fuse" data-id="${id}"><rect x="${fz.x}" y="${fz.y}" width="${fz.w}" height="${fz.h}" rx="4" fill="${openR ? '#4a4320' : on ? '#233446' : '#2e3238'}" stroke="${openR ? OPEN : on ? '#8cf' : '#888'}"/>`;
     s += `<text x="${fz.x + fz.w / 2}" y="${fz.y + 20}" class="t-mid" text-anchor="middle">${id} ${openR ? 'offen' : String(fz.f.rating).replace('.', ',') + ' A'}</text></g>`;
+    const nOut = fz.f.outWires?.length ?? 0;
+    if (nOut > 1) {
+      const [ox, oy] = fz.outXY, bx = ox + (ox > fz.x + fz.w / 2 ? 2 : -2);
+      s += `<g class="split${dim(on)}" data-kind="fuse" data-id="${id}"><circle cx="${bx}" cy="${oy}" r="11" fill="#f08a24" stroke="#111" stroke-width="1.5"/><text x="${bx}" y="${oy + 4.5}" class="t-split" text-anchor="middle">${nOut}×</text></g>`;
+    }
   }
   // diodes
   for (const d of lay.diodes) s += `<path d="M${d.x - 6},${d.y - 5} L${d.x + 6},${d.y - 5} L${d.x},${d.y + 5} Z M${d.x - 6},${d.y + 5} L${d.x + 6},${d.y + 5}" fill="#ccc" stroke="#ccc" stroke-width="1.5"/>`;

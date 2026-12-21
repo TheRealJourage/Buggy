@@ -173,6 +173,12 @@ export function buildCarrier(model, side) {
   });
 
   for (const i of info.values()) if (i.owner == null) problems.push(`Ader ohne Zuordnung: ${i.w.label}`);
+  // several wires on one fuse output = split at the fuse (User 2026-12-21: show it, easy to forget)
+  for (const f of fuses) {
+    const ws = (model.pins.get(f.outKey)?.wires ?? []).filter((w) => w.file === 'Box');
+    f.outWires = ws.map((w) => w.id);
+    f.outTargets = ws.map((w) => endName(model, w.a === f.outKey ? w.b : w.a));
+  }
   return { sockets, fuses, wires: [...info.values()], paths, loops, problems, wireById };
 }
 

@@ -94,3 +94,10 @@ test('layout: every carrier wire gets a polyline, every relay and fuse a box', (
   assert.equal(lay.fuses.size, 20);
   for (const pt of [...lay.wires.values()].flat()) assert.ok(Number.isFinite(pt[0]) && Number.isFinite(pt[1]));
 });
+
+test('split at the fuse: number of wires on each fuse output (Box.harness)', () => {
+  const n = Object.fromEntries(car.fuses.map((f) => [f.id, f.outWires.length]));
+  assert.deepEqual({ F1: n.F1, F2: n.F2, F3: n.F3, F9: n.F9, F10: n.F10 }, { F1: 3, F2: 3, F3: 5, F9: 2, F10: 2 });
+  for (const f of car.fuses) if (!['F1', 'F2', 'F3', 'F9', 'F10'].includes(f.id)) assert.equal(f.outWires.length, 1, f.id);
+  assert.deepEqual(car.fuses.find((f) => f.id === 'F3').outTargets.sort(), ['X1B/3', 'X3/10', 'X3/3', 'X8/5', 'X8/7']);
+});
