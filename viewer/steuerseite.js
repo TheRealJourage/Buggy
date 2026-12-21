@@ -153,20 +153,3 @@ export function moduleSel(cs, modId) {
   const ws = cs.wires.filter((i) => i.ends.some((e) => e.mod === modId));
   return { wires: new Set(ws.map((i) => i.w.id)), pins: new Set(ws.flatMap((i) => [i.w.a, i.w.b])) };
 }
-
-// Text facts for the info box. Length: the cut length in the wire label first (Hypothese), else the strand route.
-export function controlWireFacts(model, cs, id, routes) {
-  const i = cs.wireById.get(id), w = i.w, r = routes?.get(w.id);
-  return {
-    color: w.color ? w.colorName : null,
-    colorOpen: !w.color || w.colorOpen,
-    mm2: w.mm2,
-    lengthMm: w.lengthM != null ? Math.round(w.lengthM * 1000) : r && !r.outside ? r.lengthMm : null,
-    lengthSource: w.lengthM != null ? 'label' : r && !r.outside && r.lengthMm != null ? (r.intern ? 'intern' : 'route') : null,
-    from: pinShortName(model, w.a, cs.car),
-    to: pinShortName(model, w.b, cs.car),
-    status: w.status,
-    owner: i.owner,
-    label: w.text,
-  };
-}

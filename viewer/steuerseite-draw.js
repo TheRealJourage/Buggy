@@ -1,195 +1,120 @@
-// Drawing of the control side (schematic, not to scale): modules in one column from Heck (top) to vorn, pins on the
-// right edge, then a channel with one vertical lane per wire, then the exits to the Lastseite on the right
-// (Relaisträger, Schiene, ZL180). Durchführungen in the rear wall are drawn on top, in their order along the wall.
-// layoutControl() is pure and tested; rendering reuses wireSvg/createCarrierView of the carrier page.
-import { wireSvg } from './relaistraeger-draw.js';
+// Drawing of the control side in mm (top view, Heck on top): box, angle wall with notches, the 3D-print trays,
+// parts after relaisbox_inner.py / UM1724 (steuerseite-geo.js), every wire in its colour along its duct route.
+// layoutControl() is pure and tested; zoom/pan/taps reuse createCarrierView of the carrier page.
+import { COLOR_CSS } from './strang.js';
 import { partShort, pinShortName } from './steuerseite.js';
+import { BOX, CH, TRAYS, outlines, placePins, routeAll } from './steuerseite-geo.js';
 
-export const L = { x0: 20, modW: 330, pin: 24, compHead: 26, modHead: 36, modGap: 30, lane: 7, track: 7, plugPitch: 30, plugGap: 26, exitPitch: 24, laneGap: 6 };
 const OPEN = '#f2d13d';
 const ST_CSS = { gebaut: '#4caf50', festgelegt: '#2f8fe0', 'Plan User': '#b48ce8', Vorschlag: '#e8a33d', offen: '#e05555' };
-const r1 = (x) => Math.round(x * 10) / 10;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fit = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
 
-// Greedy interval colouring: shortest spans first, each into the lowest lane (nearest to the modules) that is free.
-export function assignLanes(spans, gap = L.laneGap) {
-  const lanes = [], out = new Map();
-  for (const s of [...spans].sort((a, b) => (a.y1 - a.y0) - (b.y1 - b.y0) || a.y0 - b.y0)) {
-    let k = lanes.findIndex((occ) => occ.every(([a, b]) => s.y1 + gap < a || s.y0 - gap > b));
-    if (k < 0) { k = lanes.length; lanes.push([]); }
-    lanes[k].push([s.y0, s.y1]);
-    out.set(s.id, k);
-  }
-  return { lane: out, count: lanes.length };
+// compact pin label inside the drawing
+export function pinLabel(model, key, car) {
+  const p = model.pins.get(key), L = p.comp.label;
+  if (/^Nucleo CN10|^Treiberplatine ULN2003 Eingaenge/.test(L)) return p.signal.split(' ')[0].replace(/^([ABC])\s?IN/, '$1');
+  if (/^Relaisbox-Nucleo J|^Treiberplatine JST/.test(L)) return String(p.idx);
+  return pinShortName(model, key, car).replace(/^(Nucleo|FK-Block|Kl\.-15-Verteiler|Speeduino|5-V-Wandler|Massebolzen|Hilfsrelais|Parkmodus-Relais|Anlasser-Relais|Brems-ODER|Dioden-ODER 5 V|ZL180|Kl\.-30-Schiene) ?\/?/, '');
 }
 
 export function layoutControl(cs, model, side) {
-  const pinXY = new Map(), pins = new Map();
-  const xPin = L.x0 + L.modW;
-
-  // top: Durchführungen and outside parts, in the order of their place along the rear wall (relaisbox-plan.json)
-  const topExits = cs.exits.filter((e) => e.where === 'oben');
-  const plugComps = [...new Set(topExits.map((e) => e.comp))];
-  const rectX = (c) => side.components.find((l) => l.id === topExits.find((e) => e.comp === c).lay)?.rect[0] ?? 0;
-  plugComps.sort((a, b) => rectX(a) - rectX(b) || a.label.localeCompare(b.label));
-  const yPlug = 40;
-  const plugs = [];
-  let px = L.x0;
-  for (const c of plugComps) {
-    const used = topExits.filter((e) => e.comp === c).sort((a, b) => model.pins.get(a.key).idx - model.pins.get(b.key).idx);
-    const name = partShort(c).replace(/ \(16 mm²\)/, '');
-    const w = Math.max(used.length * L.plugPitch, name.length * 7.4 + 14);
-    const p = { comp: c, name, x: px, y: yPlug, w, pins: [] };
-    used.forEach((e, i) => {
-      const x = px + (w - used.length * L.plugPitch) / 2 + (i + 0.5) * L.plugPitch;
-      const idx = model.pins.get(e.key).idx;
-      p.pins.push({ key: e.key, x, y: yPlug, idx: c.pins.length > 1 ? idx : '' });
-      pinXY.set(e.key, [x, yPlug + 20]);
-    });
-    plugs.push(p);
-    px += w + L.plugGap;
+  const keys = new Set(cs.wires.flatMap((i) => [i.w.a, i.w.b]));
+  const { pos, problems } = placePins(model, side, keys);
+  const routes = routeAll(cs.wires, pos);
+  // groups = one frame per part around its pins (plugs J1..J6, JST, relays, pigtails at the rear wall)
+  const groups = [];
+  const byComp = new Map();
+  for (const k of keys) { const c = model.pins.get(k).comp; if (!byComp.has(c)) byComp.set(c, []); byComp.get(c).push(k); }
+  for (const [c, ks] of byComp) {
+    const xs = ks.map((k) => pos.get(k)?.[0]).filter((v) => v != null), ys = ks.map((k) => pos.get(k)?.[1]).filter((v) => v != null);
+    if (!xs.length) continue;
+    const mod = cs.modOfKey(ks[0]);
+    groups.push({ comp: c, mod, keys: ks, rect: [Math.min(...xs) - 1.6, Math.min(...ys) - 1.6, Math.max(...xs) + 1.6, Math.max(...ys) + 1.6], name: partShort(c) });
   }
-
-  // tracks under the plugs, one per wire to the top; the leftmost plug pin gets the uppermost track
-  const topWires = cs.wires.filter((i) => topExits.some((e) => e.key === i.exit));
-  topWires.sort((a, b) => pinXY.get(a.exit)[0] - pinXY.get(b.exit)[0] || a.w.id.localeCompare(b.w.id));
-  const yTrack0 = yPlug + 44;
-  const trackY = new Map(topWires.map((i, k) => [i.w.id, yTrack0 + k * L.track]));
-
-  // module column
-  let y = yTrack0 + topWires.length * L.track + 34;
-  const modules = [], comps = [], pinRows = new Set();
-  for (const m of cs.modules) {
-    const mb = { id: m.id, name: m.name, status: m.status, x: L.x0, y, w: L.modW };
-    y += L.modHead;
-    for (const c of m.comps) {
-      comps.push({ comp: c, mod: m.id, y, title: c.label });
-      y += L.compHead;
-      for (const p of c.pins) {
-        const ws = model.pins.get(p.key).wires.filter((w) => cs.wireById.has(w.id));
-        pins.set(p.key, { key: p.key, idx: p.idx, signal: p.signal, x: xPin, y, count: ws.length, comp: c });
-        pinXY.set(p.key, [xPin, y]);
-        pinRows.add(y);
-        y += L.pin;
-      }
-      y += 4;
-    }
-    mb.h = y - mb.y + 6;
-    modules.push(mb);
-    y += L.modGap;
-  }
-  const height0 = y;
-
-  // exits on the right (Lastseite): as level with their module pin as possible, else pushed down between pin rows
-  const rightExits = cs.exits.filter((e) => e.where === 'rechts');
-  const ownY = (e) => Math.min(...cs.wires.filter((i) => i.exit === e.key).map((i) => pinXY.get(i.ends.find((x) => x.mod).key)[1]));
-  rightExits.sort((a, b) => ownY(a) - ownY(b) || a.name.localeCompare(b.name, 'de', { numeric: true }));
-  const right = [];
-  let prev = -Infinity;
-  for (const e of rightExits) {
-    let ey = ownY(e);
-    if (ey < prev + L.exitPitch) { ey = prev + L.exitPitch; while (pinRows.has(ey)) ey += L.exitPitch / 2; }
-    right.push({ key: e.key, name: e.name, y: ey, comp: e.comp });
-    prev = ey;
-  }
-
-  // lanes
-  const spans = [];
-  const ends = (i) => [pinXY.get(i.w.a), pinXY.get(i.w.b)];
-  for (const i of cs.wires) {
-    if (trackY.has(i.w.id)) {
-      const mod = i.ends.find((e) => e.mod).key;
-      spans.push({ id: i.w.id, y0: trackY.get(i.w.id), y1: pinXY.get(mod)[1] });
-      continue;
-    }
-    if (i.exit) {
-      const ry = right.find((r) => r.key === i.exit).y, my = pinXY.get(i.ends.find((e) => e.mod).key)[1];
-      if (ry === my) continue; // straight across
-      spans.push({ id: i.w.id, y0: Math.min(ry, my), y1: Math.max(ry, my) });
-      continue;
-    }
-    const [A, B] = ends(i);
-    spans.push({ id: i.w.id, y0: Math.min(A[1], B[1]), y1: Math.max(A[1], B[1]) });
-  }
-  const { lane, count } = assignLanes(spans);
-  const xLane0 = xPin + 36;
-  const laneX = (id) => xLane0 + lane.get(id) * L.lane;
-  const xRight = xLane0 + count * L.lane + 40;
-  for (const r of right) pinXY.set(r.key, [xRight, r.y]);
-
-  const wires = new Map();
-  for (const i of cs.wires) {
-    const id = i.w.id;
-    let pts;
-    if (trackY.has(id)) {
-      const m = pinXY.get(i.ends.find((e) => e.mod).key), t = pinXY.get(i.exit), ty = trackY.get(id), lx = laneX(id);
-      pts = [m, [lx, m[1]], [lx, ty], [t[0], ty], t];
-    } else if (i.exit) {
-      const m = pinXY.get(i.ends.find((e) => e.mod).key), t = pinXY.get(i.exit);
-      pts = !lane.has(id) ? [m, t] : [m, [laneX(id), m[1]], [laneX(id), t[1]], t];
-    } else {
-      const [A, B] = ends(i), lx = laneX(id);
-      pts = [A, [lx, A[1]], [lx, B[1]], B];
-    }
-    wires.set(id, pts.map(([a, b]) => [r1(a), r1(b)]));
-  }
-
-  const rightW = Math.max(...right.map((r) => r.name.length * 7.2), 160) + 40;
-  const width = Math.max(xRight + rightW, px);
-  return { width, height: Math.max(height0, prev + 40), plugs, modules, comps, pins, right, xRight, xLane0, lanes: count, wires, pinXY, trackY, yTrack0 };
+  return { width: BOX.w + 20, height: BOX.l + 30, pos, routes, groups, outlines: outlines(), problems, wires: new Map([...routes].map(([id, r]) => [id, r.pts])) };
 }
+
+function wireSvg(w, pts, cls) {
+  const P = pts.map((p) => p.join(',')).join(' ');
+  const open = !w.color || w.colorOpen;
+  const base = open ? OPEN : COLOR_CSS[w.color] ?? '#888';
+  const halo = w.color === 'Black' ? '#8a8a8a' : '#000';
+  let s = `<g class="wire ${cls}" data-kind="wire" data-id="${esc(w.id)}">`;
+  s += `<polyline points="${P}" fill="none" stroke="${halo}" stroke-width="0.8" stroke-linejoin="round"/>`;
+  s += `<polyline points="${P}" fill="none" stroke="${base}" stroke-width="0.5" stroke-linejoin="round"${open ? ' stroke-dasharray="1.6 1"' : ''}/>`;
+  if (w.stripeColor) s += `<polyline points="${P}" fill="none" stroke="${COLOR_CSS[w.stripeColor] ?? '#666'}" stroke-width="0.24" stroke-dasharray="1 1.2"/>`;
+  s += `<polyline class="hit" points="${P}" fill="none" stroke="transparent" stroke-width="2.6"/>`;
+  return s + '</g>';
+}
+
+const rect = ([x0, y0, x1, y1], attrs) => `<rect x="${x0}" y="${y0}" width="${Math.round((x1 - x0) * 100) / 100}" height="${Math.round((y1 - y0) * 100) / 100}" ${attrs}/>`;
 
 export function renderControl(lay, cs, model, { selected = null, checked = () => false } = {}) {
   const hiW = selected?.wires ?? null, hiP = selected?.pins ?? null;
   const dim = (on) => (hiW && !on ? ' dim' : '');
   let s = '';
-  // rear wall + Lastseite captions
-  s += `<text x="${L.x0}" y="14" class="t-sm">▲ Heck – Durchführungen in der hinteren Wand (Reihenfolge wie Verkabelungsplan)</text>`;
-  s += `<line x1="${lay.xRight - 20}" y1="${lay.yTrack0 - 10}" x2="${lay.xRight - 20}" y2="${lay.height - 20}" stroke="#556" stroke-width="2" stroke-dasharray="6 5"/>`;
-  s += `<text x="${lay.xRight + 6}" y="${lay.yTrack0 + 4}" class="t-mid">Lastseite ▶</text><text x="${lay.xRight + 6}" y="${lay.yTrack0 + 20}" class="t-xs">Winkelwand, Relaisträger, Schiene, ZL180</text>`;
-  // plugs on top
-  for (const p of lay.plugs) {
-    const open = /offen/.test(p.comp.label);
-    s += `<g data-kind="comp" data-id="${esc(p.comp.file + ':' + p.comp.id)}"><rect x="${p.x}" y="${p.y - 22}" width="${p.w}" height="40" rx="5" fill="#1d2228" stroke="${open ? OPEN : '#667'}"${open ? ' stroke-dasharray="5 3"' : ''}/>`;
-    s += `<text x="${p.x + p.w / 2}" y="${p.y - 8}" class="t-mid" text-anchor="middle">${esc(p.name)}</text></g>`;
-    for (const q of p.pins) {
-      const on = hiP?.has(q.key);
-      s += `<g class="${dim(on)}" data-kind="pin" data-id="${esc(q.key)}"><rect x="${q.x - 10}" y="${q.y}" width="20" height="18" rx="3" fill="${on ? '#8cf' : '#ddd'}" stroke="#111"/>`;
-      s += `<text x="${q.x}" y="${q.y + 13}" class="t-pin" text-anchor="middle">${q.idx}</text></g>`;
-    }
+  // box, flange strips, angle wall with notches, seat beams
+  s += rect([0, 0, BOX.w, BOX.l], 'fill="#1b1f23" stroke="#889" stroke-width="1"');
+  s += rect([0, 0, BOX.flange, BOX.l], 'fill="#ffffff06" stroke="#556" stroke-width=".3" stroke-dasharray="2 2"');
+  s += rect([BOX.w - BOX.flange, 0, BOX.w, BOX.l], 'fill="#ffffff06" stroke="#556" stroke-width=".3" stroke-dasharray="2 2"');
+  let y = 0;
+  for (const n of BOX.notches) { s += rect([BOX.steg[0], y, BOX.steg[1], n - BOX.notchW / 2], 'fill="#2a2f35" stroke="#667" stroke-width=".4"'); y = n + BOX.notchW / 2; }
+  s += rect([BOX.steg[0], y, BOX.steg[1], BOX.l], 'fill="#2a2f35" stroke="#667" stroke-width=".4"');
+  for (const n of BOX.notches) s += `<text x="${(BOX.steg[0] + BOX.steg[1]) / 2}" y="${n + 1.5}" class="t-ann" text-anchor="middle">Ausschnitt</text>`;
+  for (const [a, b] of BOX.beams) s += rect([-6, a, BOX.w + 6, b], 'fill="none" stroke="#ffffff30" stroke-width=".4" stroke-dasharray="3 3"');
+  s += `<text x="${BOX.w + 2}" y="${BOX.beams[0][0] - 1.5}" class="t-ann" text-anchor="end">Sitzquerbalken</text>`;
+  s += `<text x="2" y="-4" class="t-cap">▲ Heck – hintere Stirnwand mit Durchführungen</text><text x="2" y="${BOX.l + 8}" class="t-cap">▼ vorn · links Außenwand (25 mm unter dem Flansch frei) · Mitte Winkelwand · rechts Lastseite</text>`;
+  // load side (context only): carrier, fuse column, rail, ZL180
+  s += rect([262, 195, 408, 497], 'fill="#23272c" stroke="#556" stroke-width=".5"');
+  for (let n = 1; n <= 20; n++) {
+    const row = Math.ceil(n / 2), cx = n % 2 ? 283 : 387, cy = 195 + (row - 0.5) * 30;
+    s += rect([cx - 12, cy - 11, cx + 12, cy + 11], 'fill="#2c3138" stroke="#666" stroke-width=".3"') + `<text x="${cx}" y="${cy + 2}" class="t-relay" text-anchor="middle">${n}</text>`;
   }
-  // modules
-  for (const m of lay.modules) {
-    const on = selected?.module === m.id;
-    s += `<g data-kind="module" data-id="${esc(m.id)}"><rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="8" fill="${on ? '#1d2a38' : '#1b1f24'}" stroke="${on ? '#8cf' : ST_CSS[m.status] ?? '#777'}" stroke-width="${on ? 2.5 : 1.5}"/>`;
-    s += `<text x="${m.x + 10}" y="${m.y + 23}" class="t-big">${esc(fit(m.name, 38))}</text></g>`;
+  s += rect([326, 198, 344, 494], 'fill="#2e3238" stroke="#666" stroke-width=".3"') + `<text x="335" y="192" class="t-ann" text-anchor="middle">Sicherungen</text>`;
+  s += rect([295, 60, 375, 190], 'fill="#4a2626" stroke="#a33" stroke-width=".5"') + '<text x="335" y="125" class="t-lbl" text-anchor="middle">Kl.-30-Schiene</text>';
+  s += rect([300, 6, 370, 52], 'fill="#2c3138" stroke="#777" stroke-width=".5"') + '<text x="335" y="32" class="t-lbl" text-anchor="middle">ZL180</text>';
+  s += '<text x="335" y="210" class="t-lbl" text-anchor="middle">Relaisträger (Lastseite)</text>';
+  // trays of the 3D print
+  for (const t of TRAYS) {
+    s += rect([CH.x0, t.y0, CH.x1, t.y1], 'fill="#ffffff05" stroke="#4a8" stroke-width=".5" stroke-dasharray="4 2"');
+    s += `<text x="${CH.x0 + 1.5}" y="${t.y0 + 5}" class="t-tray">${esc(t.name)}</text>`;
+    if (t.fan) s += rect([CH.x0 + 2, t.y1 - t.fan, CH.x1 - 2, t.y1 - 2], 'fill="none" stroke="#4a8" stroke-width=".3" stroke-dasharray="1 1"') + `<text x="${(CH.x0 + CH.x1) / 2}" y="${t.y1 - 14}" class="t-ann" text-anchor="middle">Lüfterkammer 40 mm (Platz frei)</text>`;
   }
-  for (const c of lay.comps) {
-    s += `<g data-kind="comp" data-id="${esc(c.comp.file + ':' + c.comp.id)}"><rect x="${L.x0 + 6}" y="${c.y}" width="${L.modW - 12}" height="${L.compHead - 6}" rx="4" fill="#262b33"/>`;
-    s += `<text x="${L.x0 + 12}" y="${c.y + 15}" class="t-sm" style="font-weight:600">${esc(fit(c.title, 50))}</text></g>`;
+  // parts
+  const STYLE = { board: 'fill="#1e3a2e" stroke="#5a8" stroke-width=".5"', sub: 'fill="#203026" stroke="#4a7" stroke-width=".35"', stlink: 'fill="#26332c" stroke="#4a7" stroke-width=".3"', usb: 'fill="#888" stroke="#ccc" stroke-width=".3"', header: 'fill="#111" stroke="#777" stroke-width=".3"', chip: 'fill="#151515" stroke="#777" stroke-width=".3"' };
+  for (const o of lay.outlines) {
+    const on = selected?.module && o.mod === selected.module;
+    s += `<g data-kind="module" data-id="${esc(o.mod ?? '')}">${rect(o.rect, (STYLE[o.kind] ?? STYLE.board).replace(/stroke="[^"]+"/, on ? 'stroke="#8cf"' : '$&'))}`;
+    if (o.kind === 'board') s += `<text x="${o.rect[0] + 1.2}" y="${o.rect[1] + 3.2}" class="t-board">${esc(o.name)}</text>`;
+    if (o.kind === 'chip') s += `<text x="${(o.rect[0] + o.rect[2]) / 2}" y="${(o.rect[1] + o.rect[3]) / 2 + 0.7}" class="t-chip" text-anchor="middle">${esc(o.name)}</text>`;
+    if (o.kind === 'header' || o.kind === 'stlink') s += `<text x="${(o.rect[0] + o.rect[2]) / 2}" y="${o.rect[1] - 0.8}" class="t-chip" text-anchor="middle">${esc(o.name)}</text>`;
+    s += '</g>';
   }
-  for (const p of lay.pins.values()) {
-    const on = hiP?.has(p.key);
-    s += `<g class="${dim(on)}" data-kind="pin" data-id="${esc(p.key)}"><rect x="${L.x0 + 6}" y="${p.y - 11}" width="${L.modW - 6}" height="22" fill="transparent"/>`;
-    s += `<text x="${L.x0 + 14}" y="${p.y + 4}" class="t-sm${p.count ? '' : ' free'}">${esc(fit(p.signal || '–', 46))}</text>`;
-    s += `<circle cx="${p.x}" cy="${p.y}" r="9" fill="${on ? '#8cf' : p.count ? '#ddd' : '#555'}" stroke="#111"/><text x="${p.x}" y="${p.y + 4}" class="t-pin" text-anchor="middle">${p.idx}</text></g>`;
+  // morpho pins (all 2 x 19 per header, only for the look)
+  for (const o of lay.outlines.filter((q) => q.kind === 'header')) {
+    for (let r = 0; r < 19; r++) for (const dx of [1.27, 3.81]) s += `<circle cx="${o.rect[0] + dx}" cy="${o.rect[1] + 1.27 + r * 2.54}" r=".45" fill="#bb9"/>`;
   }
-  // exits on the right
-  for (const r of lay.right) {
-    const on = hiP?.has(r.key);
-    s += `<g class="${dim(on)}" data-kind="pin" data-id="${esc(r.key)}"><circle cx="${lay.xRight}" cy="${r.y}" r="7" fill="${on ? '#8cf' : '#ddd'}" stroke="#111"/>`;
-    s += `<text x="${lay.xRight + 12}" y="${r.y + 4}" class="t-sm">${esc(r.name)}</text></g>`;
+  // part frames (plugs, relays, pigtails) with their short name
+  for (const g of lay.groups) {
+    const pig = g.rect[1] < 6;
+    const big = g.keys.length > 1 || pig;
+    // parts that are one board of their own already carry the name in their outline
+    if (!big || ['bremsoder', 'wandler', 'kl15', 'anlasser', 'fk', 'masse'].includes(g.mod)) continue;
+    const on = g.keys.some((k) => hiP?.has(k));
+    s += `<g class="${dim(on)}" data-kind="comp" data-id="${esc(g.comp.file + ':' + g.comp.id)}">${rect(pig ? [g.rect[0] - 1, -8, g.rect[2] + 1, 6] : g.rect, `fill="${pig ? '#1d2228' : 'none'}" stroke="${/offen/.test(g.comp.label) ? OPEN : '#9ab'}" stroke-width=".3"`)}`;
+    s += `<text x="${g.rect[0]}" y="${pig ? -9.2 : g.rect[1] - 0.6}" class="t-grp">${esc(g.name)}</text></g>`;
   }
-  // wires on top, highlighted last
+  // wires (highlighted last)
   const order = [...cs.wires].sort((a, b) => (hiW?.has(a.w.id) ? 1 : 0) - (hiW?.has(b.w.id) ? 1 : 0));
-  for (const i of order) s += wireSvg(i, lay.wires.get(i.w.id), `${dim(hiW?.has(i.w.id))}${selected?.wire === i.w.id ? ' sel' : ''}${checked(i.w.id) ? ' done' : ''}`);
-  // several wires on one pin: orange count, so the split is not forgotten
-  for (const p of lay.pins.values()) {
-    if (p.count < 2) continue;
-    s += `<g class="split${dim(hiP?.has(p.key))}" data-kind="pin" data-id="${esc(p.key)}"><circle cx="${p.x + 17}" cy="${p.y - 9}" r="9" fill="#f08a24" stroke="#111" stroke-width="1.2"/><text x="${p.x + 17}" y="${p.y - 5}" class="t-split" text-anchor="middle">${p.count}×</text></g>`;
+  for (const i of order) s += wireSvg(i.w, lay.wires.get(i.w.id), `${dim(hiW?.has(i.w.id))}${selected?.wire === i.w.id ? ' sel' : ''}${checked(i.w.id) ? ' done' : ''}`);
+  // pins on top
+  for (const [k, [x, y2]] of lay.pos) {
+    const on = hiP?.has(k);
+    const n = cs.wires.filter((i) => i.w.a === k || i.w.b === k).length;
+    s += `<g class="${dim(on)}" data-kind="pin" data-id="${esc(k)}"><circle cx="${x}" cy="${y2}" r="${on ? 1.1 : 0.8}" fill="${on ? '#8cf' : '#ddd'}" stroke="#111" stroke-width=".25"/>`;
+    s += `<text x="${x + 1.2}" y="${y2 - 0.6}" class="t-pin">${esc(pinLabel(model, k, cs.car))}</text>`;
+    if (n > 1) s += `<circle cx="${x - 1.4}" cy="${y2 - 1.4}" r="1" fill="#f08a24" stroke="#111" stroke-width=".2"/><text x="${x - 1.4}" y="${y2 - 1.05}" class="t-split" text-anchor="middle">${n}</text>`;
+    s += '</g>';
   }
   return s;
 }
-
-export { pinShortName };
