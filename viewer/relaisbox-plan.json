@@ -1020,7 +1020,7 @@
     [
      1,
      6,
-     "F15d 12-V-Dosen"
+     "F15d 12-V-Dose"
     ],
     [
      1,
@@ -1434,12 +1434,12 @@
   },
   {
    "id": "F15d",
-   "what": "12-V-Dosen",
-   "load": 10,
+   "what": "12-V-Dose (1 Stück, an der Box unter dem Beifahrersitz)",
+   "load": null,
    "loadSrc": "S",
    "minMm2": null,
    "rating": null,
-   "why": "Ort der Dosen offen"
+   "why": "Festgelegt User 2026-12-21: nur 1 Dose an der Box; Strom offen"
   },
   {
    "id": "FK5",
