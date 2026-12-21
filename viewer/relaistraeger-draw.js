@@ -2,7 +2,7 @@
 // Units are drawing units, not mm (User 2026-12-21: dimensions do not matter, only how to wire).
 // layoutCarrier() is pure and tested; createCarrierView() renders the SVG and handles zoom, pan, pinch and taps.
 import { COLOR_CSS } from './strang.js';
-import { plugShort } from './relaistraeger.js';
+import { plugShort, endName } from './relaistraeger.js';
 
 const L = { rowH: 92, relW: 124, relH: 66, lane: 7, track: 7, pinPitch: 26, fuseW: 78, fuseH: 30, textW: 150 };
 const OPEN = '#f2d13d';
@@ -34,9 +34,13 @@ export function layoutCarrier(car, model) {
 
   // x columns
   const nOdd = outWires.filter((i) => own(i) % 2 === 1).length, nEven = outWires.length - nOdd;
-  let x = L.textW;
-  const xStL = x; x += 20;                    // Steuerstecker innen pins
-  const xFeedL = x + 14; x += 34;             // lanes for the grey wire and the Motor-Relais 86
+  // coil wires leaving the carrier: 85 of every relay, Motor-Relais 86 from X7, FK1 feeds of the two splices
+  const ctlWires = car.wires.filter((i) => ['spuleMinus', 'zuleitung', 'spulePlus'].includes(i.kind) && [i.w.a, i.w.b].some((k) => !isCarrierKey(car, model, k)));
+  const nCtl = ctlWires.length;
+  let x = L.textW + 30;
+  const xCtl = x; x += 24;                     // control column: JST plugs, Speeduino, X7, FK1 (Steuerseite)
+  const xColl0 = x + 14; x += 14 + nCtl * 6 + 10; // collector lanes (nearest to the column = topmost pin)
+  const xCoilL = x + 10 * 6; x += 10 * 6 + 14;  // coil lanes innen (85 / 86 to the Steuerkanal)
   const xRedL = x + 10 * 6 + 6; x += 10 * 6 + 14; // red lanes (row 1 nearest to the relay)
   const xLoopL = x + 4; x += 12;              // black loop lane
   const xRelL = x; x += L.relW;
@@ -48,9 +52,9 @@ export function layoutCarrier(car, model) {
   const xRelR = x; x += L.relW;
   const xLoopR = x + 8; x += 12;
   const xRedR = x + 6; x += 10 * 6 + 14;
-  const xFeedR = x + 6; x += 34;
-  const xStR = x; x += 20;
-  const widthRel = x + L.textW;
+  const xCoilR = x + 6; x += 10 * 6 + 20;
+  const xLeft = xCtl - L.textW - 30, xRight = x;
+  const widthRel = x + 20;
 
   // exits row
   const blockW = (c) => Math.max(c.pins.length * L.pinPitch, 104);
@@ -80,9 +84,10 @@ export function layoutCarrier(car, model) {
   const yTrack0 = yPlug + 50;
   const trackY = new Map(outSorted.map((i, k) => [i.w.id, yTrack0 + k * L.track]));
   const ySchiene = yTrack0 + outSorted.length * L.track + 20;
-  const schiene = { x0: xStL + 26, x1: xStR - 6, y: ySchiene, h: 26 };
-  const yStTop = ySchiene + schiene.h + 44; // Steuerstecker pins 11, 12
-  const yRow1 = yStTop + 3 * 26;
+  const schiene = { x0: xCoilL - 10 * 6 - 6, x1: xCoilR + 10 * 6 + 6, y: ySchiene, h: 26 };
+  const yKanal0 = ySchiene + schiene.h + 16;     // Steuerkanal: one track per coil wire, Schienenende
+  const ySplice = yKanal0 + nCtl * 6 + 10;
+  const yRow1 = ySplice + 34;
   const rowY = (r) => yRow1 + (r - 1) * L.rowH;
 
   // sockets
@@ -119,19 +124,36 @@ export function layoutCarrier(car, model) {
     }
   }
 
-  // Steuerstecker pins: 1-10 beside pin 85 of rows 1-10, 11 and 12 above row 1
-  const steuer = [];
-  const stComps = [...model.comps.values()].filter((c) => c.file === 'Box' && /^Steuerstecker Leiste/.test(c.label));
-  for (const c of stComps) {
-    const left = /innen/.test(c.label);
-    const sx = left ? xStL : xStR;
-    const pins = c.pins.map((q) => {
-      const py = q.idx <= 10 ? rowY(q.idx) + 13 + 2 * 20 : yStTop + (q.idx - 11) * 26;
-      pinXY.set(q.key, [sx + 10, py]);
-      return { key: q.key, idx: q.idx, x: sx + 10, y: py };
-    });
-    steuer.push({ comp: c, left, x: sx, pins });
+  // control column (Steuerseite): JST A, B, C, OUT7 on the driver board, then Speeduino Pin 31, X7/5, FK1
+  const ctlBlocks = [];
+  let cy = yRow1 - 10;
+  const ctlPinY = new Map();
+  for (const j of car.jst) {
+    const blk = { title: `JST ${j.name} (XH ${j.pins.length}-pol)`, sub: 'Treiberplatine', jst: j, y: cy, pins: [] };
+    cy += 22;
+    for (const p of j.pins) { blk.pins.push({ key: p.key, idx: p.idx, y: cy, label: p.target ?? 'frei', wire: p.wire }); ctlPinY.set(p.key, cy); cy += 24; }
+    blk.h = cy - blk.y; cy += 18;
+    ctlBlocks.push(blk);
   }
+  const extra = [];
+  for (const i of ctlWires) {
+    const end = [i.w.a, i.w.b].find((k) => !isCarrierKey(car, model, k));
+    if (!end || ctlPinY.has(end) || extra.some((e) => e.key === end)) continue;
+    extra.push({ key: end, label: endName(model, end) });
+  }
+  for (const e of extra) {
+    const blk = { title: e.label, sub: '', y: cy, pins: [] };
+    cy += 22;
+    blk.pins.push({ key: e.key, idx: '', y: cy, label: '' }); ctlPinY.set(e.key, cy); cy += 24;
+    blk.h = cy - blk.y; cy += 18;
+    ctlBlocks.push(blk);
+  }
+  for (const [k, y] of ctlPinY) pinXY.set(k, [xCtl + 12, y]);
+  // order of the coil wires by their pin in the control column (top first): lane and track index
+  const ctlOrder = [...ctlWires].sort((a, b) => ctlPinY.get(ctlEnd(a)) - ctlPinY.get(ctlEnd(b)));
+  function ctlEnd(i) { return [i.w.a, i.w.b].find((k) => ctlPinY.has(k)); }
+  const ctlIdx = new Map(ctlOrder.map((i, k) => [i.w.id, k]));
+  const splices = car.loops.filter((l) => l.splice).map((l) => ({ key: l.splice, left: l.leiste === 'innen' }));
 
   // wire polylines
   const wires = new Map();
@@ -143,7 +165,7 @@ export function layoutCarrier(car, model) {
     const odd = own(i) % 2 === 1;
     outLane.set(i.w.id, odd ? xOutR + (laneR++) * L.lane : xOutL - (laneL++) * L.lane);
   }
-  const extEnd = (key, dir) => { const [px, py] = pinXY.get(key); return [px + dir * 46, py]; };
+  for (const sp of splices) pinXY.set(sp.key, [sp.left ? xLoopL : xLoopR, ySplice]);
 
   for (const i of car.wires) {
     const w = i.w;
@@ -166,27 +188,32 @@ export function layoutCarrier(car, model) {
       const ek = w.a === fz.f.outKey ? w.b : w.a;
       const [px, py] = pinXY.get(ek), lx = outLane.get(w.id), ty = trackY.get(w.id);
       pts = [fz.outXY, [lx, fz.outXY[1]], [lx, ty], [px, ty], [px, py]];
-    } else if (i.kind === 'spuleMinus') {
-      pts = [sockets.get(n).pins['85'], pinXY.get(w.a === s.pins['85'] ? w.b : w.a)];
+    } else if (ctlIdx.has(w.id)) {
+      // relay pin (or splice) -> own coil lane -> up to the Steuerkanal -> collector lane -> control column pin
+      const k = ctlIdx.get(w.id), end = ctlEnd(i), [px, py] = pinXY.get(end);
+      const start = pinXY.get(w.a === end ? w.b : w.a);
+      const ty = yKanal0 + k * 6, cx = xColl0 + k * 6;
+      let lx;
+      if (i.kind === 'zuleitung') lx = start[0];
+      else {
+        const slot = (s.row - 1) + (i.kind === 'spulePlus' ? 0.5 : 0);
+        lx = left ? xCoilL - slot * 6 : xCoilR + slot * 6;
+      }
+      pts = i.kind === 'zuleitung' ? [start, [lx, ty], [cx, ty], [cx, py], [px, py]] : [start, [lx, start[1]], [lx, ty], [cx, ty], [cx, py], [px, py]];
     } else if (i.kind === 'spulePlus') {
       const aRel = car.sockets.find((q) => Object.values(q.pins).includes(w.a));
       const bRel = car.sockets.find((q) => Object.values(q.pins).includes(w.b));
       const lx = left ? xLoopL : xLoopR;
       if (aRel && bRel) pts = [A, [lx, A[1]], [lx, B[1]], B];
       else {
-        const rel = aRel ? A : B, st = aRel ? B : A;
-        const fx = left ? xFeedL + (n ? 12 : 0) : xFeedR - (n ? 12 : 0);
-        pts = [rel, [fx, rel[1]], [fx, st[1]], st];
+        const rel = aRel ? A : B, sp = aRel ? B : A;
+        pts = [rel, [lx, rel[1]], [lx, sp[1]], sp];
       }
     } else if (i.kind === 'diode') {
       const relPin = s.pins['86'] === w.a || s.pins['86'] === w.b ? sockets.get(n).pins['86'] : sockets.get(n).pins['85'];
       const dx = left ? xLoopL - 2 : xLoopR + 2;
       const mid = (sockets.get(n).pins['86'][1] + sockets.get(n).pins['85'][1]) / 2;
       pts = [relPin, [dx, relPin[1]], [dx, mid + (relPin === sockets.get(n).pins['86'] ? -5 : 5)]];
-    } else if (i.kind === 'steuer' || i.kind === 'zuleitung') {
-      const stKey = steuer.some((st) => st.pins.some((p) => p.key === w.a)) ? w.a : w.b;
-      const stLeft = steuer.find((st) => st.pins.some((p) => p.key === stKey)).left;
-      pts = [pinXY.get(stKey), extEnd(stKey, stLeft ? -1 : 1)];
     }
     if (!pts) pts = [A, B];
     wires.set(w.id, pts.map(([a, b]) => [r1(a), r1(b)]));
@@ -196,8 +223,8 @@ export function layoutCarrier(car, model) {
     const sk = sockets.get(s.n);
     return { n: s.n, x: sk.left ? xLoopL - 2 : xLoopR + 2, y: (sk.pins['86'][1] + sk.pins['85'][1]) / 2 };
   });
-  const height = rowY(10) + L.relH + 40;
-  return { width, height, widthRel, xFuse, fuseW: L.fuseW, sockets, fuses, boxes, plugs, steuer, schiene, wires, pinXY, diodes, xStL, xStR, rowY };
+  const height = Math.max(rowY(10) + L.relH + 40, cy + 10);
+  return { width, height, widthRel, xFuse, fuseW: L.fuseW, sockets, fuses, boxes, plugs, ctl: { x: xCtl, blocks: ctlBlocks }, splices, schiene, wires, pinXY, diodes, xLeft, xRight, rowY };
 }
 
 function wireSvg(i, pts, cls) {
@@ -239,26 +266,23 @@ export function renderCarrier(lay, car, model, { selected = null, extraPins = ne
       s += `<text x="${q.x}" y="${q.y + 12}" class="t-pin" text-anchor="middle">${q.idx}</text></g>`;
     }
   }
-  // Steuerstecker
-  for (const st of lay.steuer) {
-    const ys = st.pins.map((p) => p.y);
-    s += `<rect x="${st.x}" y="${Math.min(...ys) - 14}" width="20" height="${Math.max(...ys) - Math.min(...ys) + 28}" rx="4" fill="#1d2228" stroke="#b48ce8" stroke-dasharray="4 3"/>`;
-    const tx = st.left ? st.x + 10 : st.x + 10;
-    s += `<text x="${tx}" y="${Math.min(...ys) - 20}" class="t-sm" text-anchor="middle">Steuerstecker ${st.left ? 'innen' : 'außen'} (Vorschlag)</text>`;
-    for (const p of st.pins) {
+  // control column: JST plugs on the driver board, Speeduino, X7, FK1
+  const C = lay.ctl;
+  s += `<text x="${C.x + 12}" y="${C.blocks[0].y - 26}" class="t-mid" text-anchor="middle">Steuerseite</text>`;
+  for (const b of C.blocks) {
+    s += `<rect x="${C.x}" y="${b.y}" width="24" height="${b.h}" rx="4" fill="#1d2228" stroke="#b48ce8"/>`;
+    s += `<text x="${C.x - 6}" y="${b.y + 14}" class="t-mid" text-anchor="end">${esc(b.title)}</text>`;
+    for (const p of b.pins) {
       const on = hiP?.has(p.key);
-      s += `<g class="${dim(on)}" data-kind="pin" data-id="${esc(p.key)}"><circle cx="${p.x}" cy="${p.y}" r="8" fill="${on ? '#8cf' : '#ccc'}" stroke="#111"/><text x="${p.x}" y="${p.y + 4}" class="t-pin" text-anchor="middle">${p.idx}</text></g>`;
-      const ext = model.pins.get(p.key).wires.find((w) => w.file === 'Box' && !car.wires.some((i) => i.w === w && (i.kind === 'spuleMinus' || i.kind === 'spulePlus')));
-      if (ext) {
-        const i = car.wires.find((x) => x.w === ext);
-        const pts = lay.wires.get(ext.id);
-        const end = pts[pts.length - 1];
-        const name = i ? endNameOf(model, ext, p.key) : '';
-        s += `<text x="${end[0] + (st.left ? -4 : 4)}" y="${end[1] + 4}" class="t-sm${dim(hiW?.has(ext.id))}" text-anchor="${st.left ? 'end' : 'start'}">${esc(name)}</text>`;
-      } else if (!model.pins.get(p.key).wires.length) {
-        s += `<text x="${p.x + (st.left ? -14 : 14)}" y="${p.y + 4}" class="t-sm" text-anchor="${st.left ? 'end' : 'start'}">Reserve</text>`;
-      }
+      s += `<g class="${dim(on)}" data-kind="pin" data-id="${esc(p.key)}"><circle cx="${C.x + 12}" cy="${p.y}" r="9" fill="${on ? '#8cf' : p.label === 'frei' ? '#555' : '#ddd'}" stroke="#111"/><text x="${C.x + 12}" y="${p.y + 4}" class="t-pin" text-anchor="middle">${p.idx}</text>`;
+      if (p.label) s += `<text x="${C.x - 6}" y="${p.y + 4}" class="t-sm" text-anchor="end">${esc(p.label === 'Parkmodus-Relais' ? '→ Parkmodus-Relais 85' : p.label === 'frei' ? 'frei' : '→ ' + p.label)}</text>`;
+      s += '</g>';
     }
+  }
+  for (const sp of lay.splices) {
+    const [x, y] = lay.pinXY.get(sp.key);
+    const on = hiP?.has(sp.key);
+    s += `<g class="${dim(on)}"><circle cx="${x}" cy="${y}" r="6" fill="#e8e8e8" stroke="#111" stroke-width="1.5"/><text x="${x + (sp.left ? -10 : 10)}" y="${y - 8}" class="t-xs" text-anchor="${sp.left ? 'end' : 'start'}">Spleiß Spulen-Plus</text></g>`;
   }
   // sockets
   for (const sk of car.sockets) {
@@ -299,15 +323,13 @@ export function renderCarrier(lay, car, model, { selected = null, extraPins = ne
 
 const exitTitle = (l) => (/^Dioden-ODER Brems/.test(l) ? 'Brems-ODER' : /^Nachlaufpumpe/.test(l) ? 'V51 (offen)' : /^Motor-Gruppe/.test(l) ? 'Motor (offen)' : /^Spaeter/.test(l) ? 'Später (offen)' : l.replace(/\s*\(.*$/, ''));
 const shortFunc = (f) => { const t = f.replace(/\s*\(.*$/, '').replace('Standlicht / Ruecklicht / Kennzeichen', 'Stand/Rück/Kennz.').replace('Ruec', 'Rüc').replace('Nebelschlussleuchte', 'Nebelschluss').replace('Nebelscheinwerfer', 'Nebel').replace('Servolenkung Einschalten', 'Servo ein').replace('Suchscheinwerfer + Pan/Tilt', 'Suchscheinw.'); return t.length > 20 ? t.slice(0, 19) + '…' : t; };
-function endNameOf(model, w, stKey) {
-  const k = w.a === stKey ? w.b : w.a;
-  const p = model.pins.get(k);
-  const c = p.comp;
-  if (/^X7 Pigtail/.test(c.label)) return `X7/${p.idx} Motor-Schalter`;
-  if (/^Treiberplatine/.test(c.label)) return `ULN ${p.signal.replace(/\s*\(.*$/, '')}`;
-  if (/^Speeduino 2-Pin/.test(c.label)) return 'Speeduino Pin 31';
-  if (/^Kleinsicherungen/.test(c.label)) return 'FK1 +12V_STEUER';
-  return c.label.replace(/\s*\(.*$/, '');
+const isRelayKey = (car, a, b) => car.sockets.some((s) => Object.values(s.pins).includes(a)) && car.sockets.some((s) => Object.values(s.pins).includes(b));
+// a pin drawn on the carrier itself (relay, fuse, splice); everything else is drawn in the control column
+function isCarrierKey(car, model, k) {
+  if (car.sockets.some((s) => Object.values(s.pins).includes(k))) return true;
+  if (car.fuses.some((f) => f.inKey === k || f.outKey === k)) return true;
+  if (car.loops.some((l) => l.splice === k)) return true;
+  return /^Freilaufdiode Motor-Relais/.test(model.pins.get(k).comp.label);
 }
 
 export function createCarrierView(svg, { lay, onTap }) {

@@ -637,122 +637,6 @@
       ]
     },
     {
-      "id": "1vvZDh",
-      "label": "Steuerstecker Leiste innen (Foto links, Relais ungerade)",
-      "schematicPosition": {
-        "x": 2700,
-        "y": -2600
-      },
-      "cavities": [
-        {
-          "id": "nS-u1B",
-          "signal": "1 Spule 85 (-) Relais 01 Blinker links"
-        },
-        {
-          "id": "GbEjEW",
-          "signal": "2 Spule 85 (-) Relais 03 Standlicht / Ruecklicht / Kennzeichen"
-        },
-        {
-          "id": "5ofEqj",
-          "signal": "3 Spule 85 (-) Relais 05 Zusatz-Rueckfahrlicht"
-        },
-        {
-          "id": "cvCE4N",
-          "signal": "4 Spule 85 (-) Relais 07 Fernlicht"
-        },
-        {
-          "id": "DwRIeL",
-          "signal": "5 Spule 85 (-) Relais 09 Nebelschlussleuchte"
-        },
-        {
-          "id": "_VG5fi",
-          "signal": "6 Spule 85 (-) Relais 11 Bremslicht"
-        },
-        {
-          "id": "fRnQqK",
-          "signal": "7 Spule 85 (-) Relais 13 Zusatz-Fernlicht Mitte"
-        },
-        {
-          "id": "qpqa-E",
-          "signal": "8 Spule 85 (-) Relais 15 Offroad Heck L+R"
-        },
-        {
-          "id": "qPTY06",
-          "signal": "9 Spule 85 (-) Relais 17 Nahfeldlicht (spaeter)"
-        },
-        {
-          "id": "V1RO0c",
-          "signal": "10 Spule 85 (-) Relais 19 Motor-Relais (Pumpe, Spulen, Duesen, Lambda)"
-        },
-        {
-          "id": "pBtPIf",
-          "signal": "11 Spulen-Plus +12V_STEUER (graues Kabel -> Schleife 86)"
-        },
-        {
-          "id": "5v8A-z",
-          "signal": "12 Spule 86 (+) Motor-Relais vom Motor-Schalter (X7/5)"
-        }
-      ]
-    },
-    {
-      "id": "zkqhwk",
-      "label": "Steuerstecker Leiste aussen (Foto rechts, Relais gerade)",
-      "schematicPosition": {
-        "x": 2700,
-        "y": -1800
-      },
-      "cavities": [
-        {
-          "id": "QYYLLP",
-          "signal": "1 Spule 85 (-) Relais 02 Blinker rechts"
-        },
-        {
-          "id": "MIaLta",
-          "signal": "2 Spule 85 (-) Relais 04 Nachlaufpumpe V51"
-        },
-        {
-          "id": "qvWHmS",
-          "signal": "3 Spule 85 (-) Relais 06 Abblendlicht"
-        },
-        {
-          "id": "Eiwjd7",
-          "signal": "4 Spule 85 (-) Relais 08 Nebelscheinwerfer vorn"
-        },
-        {
-          "id": "hoNcUO",
-          "signal": "5 Spule 85 (-) Relais 10 Rueckfahrlicht"
-        },
-        {
-          "id": "bum8sc",
-          "signal": "6 Spule 85 (-) Relais 12 Spiegelheizung"
-        },
-        {
-          "id": "IkA_sA",
-          "signal": "7 Spule 85 (-) Relais 14 Offroad Mitte"
-        },
-        {
-          "id": "aUIYev",
-          "signal": "8 Spule 85 (-) Relais 16 Rundumleuchte (spaeter)"
-        },
-        {
-          "id": "3rgAqg",
-          "signal": "9 Spule 85 (-) Relais 18 Suchscheinwerfer + Pan/Tilt (spaeter)"
-        },
-        {
-          "id": "YUDdAq",
-          "signal": "10 Spule 85 (-) Relais 20 Servolenkung Einschalten"
-        },
-        {
-          "id": "zazJMQ",
-          "signal": "11 Spulen-Plus +12V_STEUER (graues Kabel -> Schleife 86)"
-        },
-        {
-          "id": "3JgYpu",
-          "signal": "12 Reserve"
-        }
-      ]
-    },
-    {
       "id": "qUx7Oo",
       "label": "Kl.-30-Verteilerschiene (Heck-Ende)",
       "schematicPosition": {
@@ -2459,10 +2343,149 @@
           "signal": "8 Anhaenger Rueckfahrlicht"
         }
       ]
+    },
+    {
+      "id": "hk3sJe",
+      "label": "Treiberplatine JST XH A (6-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)",
+      "schematicPosition": {
+        "x": 2200,
+        "y": -2400
+      },
+      "cavities": [
+        {
+          "id": "Io-Ruu",
+          "signal": "1 A OUT1 (Pin 16)"
+        },
+        {
+          "id": "p32iL1",
+          "signal": "2 A OUT2 (Pin 15)"
+        },
+        {
+          "id": "u_JO5u",
+          "signal": "3 A OUT3 (Pin 14)"
+        },
+        {
+          "id": "a3PFys",
+          "signal": "4 A OUT4 (Pin 13)"
+        },
+        {
+          "id": "mkZ-7f",
+          "signal": "5 A OUT5 (Pin 12)"
+        },
+        {
+          "id": "gBXdwD",
+          "signal": "6 A OUT6 (Pin 11)"
+        }
+      ]
+    },
+    {
+      "id": "_eiENz",
+      "label": "Treiberplatine JST XH B (6-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)",
+      "schematicPosition": {
+        "x": 2200,
+        "y": -2100
+      },
+      "cavities": [
+        {
+          "id": "_RoWNe",
+          "signal": "1 B OUT1 (Pin 16)"
+        },
+        {
+          "id": "K0dShP",
+          "signal": "2 B OUT2 (Pin 15)"
+        },
+        {
+          "id": "60vGqz",
+          "signal": "3 B OUT3 (Pin 14)"
+        },
+        {
+          "id": "p34n1L",
+          "signal": "4 B OUT4 (Pin 13)"
+        },
+        {
+          "id": "BugPGJ",
+          "signal": "5 B OUT5 (Pin 12)"
+        },
+        {
+          "id": "amx_f-",
+          "signal": "6 B OUT6 (Pin 11)"
+        }
+      ]
+    },
+    {
+      "id": "asG811",
+      "label": "Treiberplatine JST XH C (6-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)",
+      "schematicPosition": {
+        "x": 2200,
+        "y": -1800
+      },
+      "cavities": [
+        {
+          "id": "NSJBBu",
+          "signal": "1 C OUT1 (Pin 16)"
+        },
+        {
+          "id": "Sg7b9S",
+          "signal": "2 C OUT2 (Pin 15)"
+        },
+        {
+          "id": "hwSMzR",
+          "signal": "3 C OUT3 (Pin 14)"
+        },
+        {
+          "id": "qaC_lw",
+          "signal": "4 C OUT4 (Pin 13)"
+        },
+        {
+          "id": "HM45Cx",
+          "signal": "5 C OUT5 (Pin 12)"
+        },
+        {
+          "id": "ToiG-m",
+          "signal": "6 C OUT6 (Pin 11)"
+        }
+      ]
+    },
+    {
+      "id": "HTZZzW",
+      "label": "Treiberplatine JST XH OUT7 (3-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)",
+      "schematicPosition": {
+        "x": 2200,
+        "y": -1500
+      },
+      "cavities": [
+        {
+          "id": "lBQgND",
+          "signal": "1 A OUT7 (Pin 10, kurze Ader auf der Platine)"
+        },
+        {
+          "id": "dCPjVv",
+          "signal": "2 B OUT7 (Pin 10, kurze Ader auf der Platine)"
+        },
+        {
+          "id": "3FFQbp",
+          "signal": "3 C OUT7 (Pin 10, kurze Ader auf der Platine)"
+        }
+      ]
     }
   ],
   "terminals": [],
-  "splices": [],
+  "splices": [
+    {
+      "id": "_urfBM",
+      "schematicPosition": {
+        "x": 2700,
+        "y": -2800
+      }
+    },
+    {
+      "id": "6RzBSk",
+      "schematicPosition": {
+        "x": 2700,
+        "y": -2000
+      }
+    }
+  ],
   "wires": [
     {
       "id": "IOxeAW",
@@ -2988,14 +3011,13 @@
       "id": "iC-b2L",
       "color": "Gray",
       "source": {
-        "id": "1vvZDh",
-        "handle": "pBtPIf"
+        "id": "_urfBM"
       },
       "target": {
         "id": "rjALtd",
         "handle": "Si6hvA"
       },
-      "identLabel": "[gebaut] Schleife innen: graues Kabel -> Relais 01/86 (Querschnitt messen)"
+      "identLabel": "[gebaut] Schleife innen: graues Kabel -> Relais 01/86 (Querschnitt messen; Ende am Spleiß Spulen-Plus innen, Vorschlag Claude 2026-12-21)"
     },
     {
       "id": "2HF5wa",
@@ -3105,14 +3127,13 @@
       "id": "eJtcyQ",
       "color": "Gray",
       "source": {
-        "id": "zkqhwk",
-        "handle": "zazJMQ"
+        "id": "6RzBSk"
       },
       "target": {
         "id": "a0fsbr",
         "handle": "rTgWRS"
       },
-      "identLabel": "[gebaut] Schleife aussen: graues Kabel -> Relais 02/86 (Querschnitt messen)"
+      "identLabel": "[gebaut] Schleife aussen: graues Kabel -> Relais 02/86 (Querschnitt messen; Ende am Spleiß Spulen-Plus aussen, Vorschlag Claude 2026-12-21)"
     },
     {
       "id": "ImxilB",
@@ -3239,24 +3260,10 @@
         "handle": "ZNEm8K"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "nS-u1B"
+        "id": "hk3sJe",
+        "handle": "Io-Ruu"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 01/85 -> Steuerstecker Pin 1",
-      "stripeColor": "White"
-    },
-    {
-      "id": "uX4qRA",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "nS-u1B"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "iWZ0Xd"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 1 -> ULN A OUT1 (Pin 16)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 01/85 -> JST A/1 (ULN A OUT1), ca. 0,71 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3267,24 +3274,10 @@
         "handle": "C2qMAK"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "QYYLLP"
+        "id": "_eiENz",
+        "handle": "_RoWNe"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 02/85 -> Steuerstecker Pin 1",
-      "stripeColor": "White"
-    },
-    {
-      "id": "wrqGVY",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "QYYLLP"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "09Vvh9"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 1 -> ULN B OUT1 (Pin 16)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 02/85 -> JST B/1 (ULN B OUT1), ca. 0,71 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3295,24 +3288,10 @@
         "handle": "mYOQ0X"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "GbEjEW"
+        "id": "hk3sJe",
+        "handle": "p32iL1"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 03/85 -> Steuerstecker Pin 2",
-      "stripeColor": "White"
-    },
-    {
-      "id": "fL5UdO",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "GbEjEW"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "N-93FL"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 2 -> ULN A OUT2 (Pin 15)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 03/85 -> JST A/2 (ULN A OUT2), ca. 0,74 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3323,24 +3302,10 @@
         "handle": "gi79Nt"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "MIaLta"
+        "id": "hk3sJe",
+        "handle": "gBXdwD"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 04/85 -> Steuerstecker Pin 2",
-      "stripeColor": "White"
-    },
-    {
-      "id": "lAHJ1J",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "MIaLta"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "Teq1tS"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 2 -> ULN A OUT6 (Pin 11)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 04/85 -> JST A/6 (ULN A OUT6), ca. 0,74 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3351,24 +3316,10 @@
         "handle": "yO4A9T"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "5ofEqj"
+        "id": "_eiENz",
+        "handle": "amx_f-"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 05/85 -> Steuerstecker Pin 3",
-      "stripeColor": "White"
-    },
-    {
-      "id": "r-VFRA",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "5ofEqj"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "W8Fjbi"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 3 -> ULN B OUT6 (Pin 11)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 05/85 -> JST B/6 (ULN B OUT6), ca. 0,77 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3379,24 +3330,10 @@
         "handle": "8sg1Of"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "qvWHmS"
+        "id": "hk3sJe",
+        "handle": "u_JO5u"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 06/85 -> Steuerstecker Pin 3",
-      "stripeColor": "White"
-    },
-    {
-      "id": "hqs5Yf",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "qvWHmS"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "C2MkwL"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 3 -> ULN A OUT3 (Pin 14)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 06/85 -> JST A/3 (ULN A OUT3), ca. 0,77 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3407,24 +3344,10 @@
         "handle": "dJLAKy"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "cvCE4N"
+        "id": "_eiENz",
+        "handle": "K0dShP"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 07/85 -> Steuerstecker Pin 4",
-      "stripeColor": "White"
-    },
-    {
-      "id": "1djwnE",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "cvCE4N"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "PrKhmc"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 4 -> ULN B OUT2 (Pin 15)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 07/85 -> JST B/2 (ULN B OUT2), ca. 0,80 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3435,24 +3358,10 @@
         "handle": "Wez_Pt"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "Eiwjd7"
+        "id": "_eiENz",
+        "handle": "p34n1L"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 08/85 -> Steuerstecker Pin 4",
-      "stripeColor": "White"
-    },
-    {
-      "id": "C01MP-",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "Eiwjd7"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "jAKEip"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 4 -> ULN B OUT4 (Pin 13)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 08/85 -> JST B/4 (ULN B OUT4), ca. 0,80 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3463,24 +3372,10 @@
         "handle": "TOfMTy"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "DwRIeL"
+        "id": "_eiENz",
+        "handle": "BugPGJ"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 09/85 -> Steuerstecker Pin 5",
-      "stripeColor": "White"
-    },
-    {
-      "id": "NrK7yH",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "DwRIeL"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "8iEbMG"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 5 -> ULN B OUT5 (Pin 12)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 09/85 -> JST B/5 (ULN B OUT5), ca. 0,83 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3491,24 +3386,10 @@
         "handle": "RpxkWy"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "hoNcUO"
+        "id": "_eiENz",
+        "handle": "60vGqz"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 10/85 -> Steuerstecker Pin 5",
-      "stripeColor": "White"
-    },
-    {
-      "id": "Nfzwrf",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "hoNcUO"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "yQ72tf"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 5 -> ULN B OUT3 (Pin 14)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 10/85 -> JST B/3 (ULN B OUT3), ca. 0,83 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3519,24 +3400,10 @@
         "handle": "VNQ6xR"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "_VG5fi"
+        "id": "hk3sJe",
+        "handle": "a3PFys"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 11/85 -> Steuerstecker Pin 6",
-      "stripeColor": "White"
-    },
-    {
-      "id": "H-T04V",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "_VG5fi"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "qxEWEe"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 6 -> ULN A OUT4 (Pin 13)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 11/85 -> JST A/4 (ULN A OUT4), ca. 0,86 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3547,24 +3414,10 @@
         "handle": "_0rmXT"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "bum8sc"
+        "id": "HTZZzW",
+        "handle": "dCPjVv"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 12/85 -> Steuerstecker Pin 6",
-      "stripeColor": "White"
-    },
-    {
-      "id": "u2kuno",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "bum8sc"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "e3kYIA"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 6 -> ULN B OUT7 (Pin 10)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 12/85 -> JST OUT7/2 (ULN B OUT7), ca. 0,86 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3575,24 +3428,10 @@
         "handle": "7hfqpy"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "fRnQqK"
+        "id": "asG811",
+        "handle": "NSJBBu"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 13/85 -> Steuerstecker Pin 7",
-      "stripeColor": "White"
-    },
-    {
-      "id": "J5L9Qv",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "fRnQqK"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "geq0zi"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 7 -> ULN C OUT1 (Pin 16)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 13/85 -> JST C/1 (ULN C OUT1), ca. 0,89 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3603,24 +3442,10 @@
         "handle": "JxrjOv"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "IkA_sA"
+        "id": "asG811",
+        "handle": "Sg7b9S"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 14/85 -> Steuerstecker Pin 7",
-      "stripeColor": "White"
-    },
-    {
-      "id": "O7Kzcx",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "IkA_sA"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "UJZ6cg"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 7 -> ULN C OUT2 (Pin 15)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 14/85 -> JST C/2 (ULN C OUT2), ca. 0,89 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3631,24 +3456,10 @@
         "handle": "JWVlmk"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "qpqa-E"
+        "id": "asG811",
+        "handle": "hwSMzR"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 15/85 -> Steuerstecker Pin 8",
-      "stripeColor": "White"
-    },
-    {
-      "id": "sG-Mbt",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "qpqa-E"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "u8wRnt"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 8 -> ULN C OUT3 (Pin 14)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 15/85 -> JST C/3 (ULN C OUT3), ca. 0,92 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3659,24 +3470,10 @@
         "handle": "uvpmXB"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "aUIYev"
+        "id": "asG811",
+        "handle": "qaC_lw"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 16/85 -> Steuerstecker Pin 8",
-      "stripeColor": "White"
-    },
-    {
-      "id": "JL_Hbc",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "aUIYev"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "XhyUyc"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 8 -> ULN C OUT4 (Pin 13)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 16/85 -> JST C/4 (ULN C OUT4), ca. 0,92 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3687,24 +3484,10 @@
         "handle": "M6lQRh"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "qPTY06"
+        "id": "asG811",
+        "handle": "HM45Cx"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 17/85 -> Steuerstecker Pin 9",
-      "stripeColor": "White"
-    },
-    {
-      "id": "pwRsEU",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "qPTY06"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "8Lk1rF"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 9 -> ULN C OUT5 (Pin 12)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 17/85 -> JST C/5 (ULN C OUT5), ca. 0,95 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3715,24 +3498,10 @@
         "handle": "AQ-Pyy"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "3rgAqg"
+        "id": "asG811",
+        "handle": "ToiG-m"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 18/85 -> Steuerstecker Pin 9",
-      "stripeColor": "White"
-    },
-    {
-      "id": "LoCFqE",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "3rgAqg"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "rSkOKy"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 9 -> ULN C OUT6 (Pin 11)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 18/85 -> JST C/6 (ULN C OUT6), ca. 0,95 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3743,24 +3512,10 @@
         "handle": "G_aFKo"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "YUDdAq"
+        "id": "hk3sJe",
+        "handle": "mkZ-7f"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Relais 20/85 -> Steuerstecker Pin 10",
-      "stripeColor": "White"
-    },
-    {
-      "id": "zZeY-X",
-      "color": "Violet",
-      "source": {
-        "id": "zkqhwk",
-        "handle": "YUDdAq"
-      },
-      "target": {
-        "id": "sh0vFu",
-        "handle": "_GrzDx"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 10 -> ULN A OUT5 (Pin 12)",
+      "identLabel": "[Plan User] 0,5 mm2 Relais 20/85 -> JST A/5 (ULN A OUT5), ca. 0,98 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3771,24 +3526,10 @@
         "handle": "TBjl-N"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "5v8A-z"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 X7/5 Motor-Schalter -> Steuerstecker innen Pin 12 (Leitung festgelegt 2026-11-01)",
-      "stripeColor": "White"
-    },
-    {
-      "id": "BAZTqh",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "5v8A-z"
-      },
-      "target": {
         "id": "MPIMtE",
         "handle": "ocibjA"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 12 -> Motor-Relais 19/86 (Schleife 17 -> 19 darf nicht existieren: pruefen)",
+      "identLabel": "[Vorschlag] 0,5 mm2 X7/5 Motor-Schalter -> Motor-Relais 19/86 (Leitung festgelegt 2026-11-01; Schleife 17 -> 19 darf nicht existieren: pruefen), ca. 1,00 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -3799,24 +3540,10 @@
         "handle": "Pgsw1w"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "V1RO0c"
-      },
-      "identLabel": "[Vorschlag] 0,5 mm2 Motor-Relais 19/85 -> Steuerstecker innen Pin 10",
-      "stripeColor": "White"
-    },
-    {
-      "id": "cCbLUo",
-      "color": "Violet",
-      "source": {
-        "id": "1vvZDh",
-        "handle": "V1RO0c"
-      },
-      "target": {
         "id": "_cY04P",
         "handle": "aKEFJg"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Steuerstecker Pin 10 -> Speeduino Pin 31 (Pumpenausgang, Zuordnung festgelegt 2026-11-01)",
+      "identLabel": "[Vorschlag] 0,5 mm2 Motor-Relais 19/85 -> Speeduino Pin 31 (Pumpenausgang, Zuordnung festgelegt 2026-11-01), ca. 1,07 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {
@@ -4141,10 +3868,9 @@
         "handle": "OHpe8K"
       },
       "target": {
-        "id": "1vvZDh",
-        "handle": "pBtPIf"
+        "id": "_urfBM"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 FK1 +12V_STEUER -> Steuerstecker Pin 11 (Spulen-Plus Schleife)"
+      "identLabel": "[Vorschlag] 1,0 mm2 FK1 +12V_STEUER -> Spleiß Spulen-Plus innen (mit dem grauen Kabel, ersetzt Steuerstecker Pin 11)"
     },
     {
       "id": "Ppx68J",
@@ -4154,10 +3880,9 @@
         "handle": "OHpe8K"
       },
       "target": {
-        "id": "zkqhwk",
-        "handle": "zazJMQ"
+        "id": "6RzBSk"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 FK1 +12V_STEUER -> Steuerstecker Pin 11 (Spulen-Plus Schleife)"
+      "identLabel": "[Vorschlag] 1,0 mm2 FK1 +12V_STEUER -> Spleiß Spulen-Plus aussen (mit dem grauen Kabel, ersetzt Steuerstecker Pin 11)"
     },
     {
       "id": "ad5b3n",
@@ -4383,10 +4108,10 @@
         "handle": "ZW0pWF"
       },
       "target": {
-        "id": "sh0vFu",
-        "handle": "TNNsCb"
+        "id": "HTZZzW",
+        "handle": "lBQgND"
       },
-      "identLabel": "[Vorschlag] 0,5 mm2 Parkmodus 85 -> ULN A OUT7 (Pin 10)",
+      "identLabel": "[Vorschlag] 0,5 mm2 Parkmodus 85 -> JST OUT7/1 (ULN A OUT7), ca. 0,72 m Zuschnitt (Hypothese)",
       "stripeColor": "White"
     },
     {

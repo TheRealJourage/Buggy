@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildModel, trace, checks, nets, pinName, genderOf, isPlug, iecCode, relayExits } from '../relaisbox-plan.js';
+import { buildModel, trace, checks, nets, pinName, genderOf, isPlug, iecCode, relayExits, ulnWires } from '../relaisbox-plan.js';
 
 
 const dir = new URL('..', import.meta.url);
@@ -24,7 +24,7 @@ test('sidecar resolves: every mate and bridge finds its parts, no wire end witho
 });
 
 // Rule 1 errors are expected until the plugs at the divider exist (Bauabschnitt 2); then set KNOWN_RULE1 to 0.
-const KNOWN_RULE1 = 35;
+const KNOWN_RULE1 = 34; // 35 until 2026-12-21: Parkmodus 85 now runs through the JST OUT7 plug
 test('no check reports an error except the known missing plugs (open items are allowed)', () => {
   const errs = checks(model, side).filter((c) => c.level === 'fehler');
   assert.deepEqual(errs.filter((c) => !c.text.startsWith('Ohne Stecker')), []);
@@ -44,11 +44,11 @@ test('20 relays: each 30 at the Kl.-30 rail, each 87 on its own fuse', () => {
 
 test('every ULN output drives at most one coil; 19 relays + Parkmodus on the ULN, motor and starter relay not', () => {
   const out = box('Treiberplatine ULN2003 Ausgaenge');
-  const used = out.pins.filter((p) => model.pins.get(p.key).wires.length === 1).length;
+  const used = out.pins.filter((p) => ulnWires(model, p.key).length === 1).length;
   assert.equal(used, 20);
   const { netOf: n } = nets(model);
   assert.equal(n.get(box('Anlasser-Relais').pins[3].key), n.get(box('Massebolzen').pins[0].key), 'starter 85 -> ground');
-  assert.equal(model.pins.get(out.pins[20].key).wires.length, 0, 'C OUT7 free');
+  assert.equal(ulnWires(model, out.pins[20].key).length, 0, 'C OUT7 free');
   assert.equal(n.get(box('Parkmodus-Relais').pins[3].key), n.get(out.pins[6].key), 'Parkmodus 85 -> A OUT7');
   const { netOf } = nets(model);
   const outNets = new Set(out.pins.map((p) => netOf.get(p.key)));
@@ -197,9 +197,9 @@ test('mutation: a red wire on ground and a black wire on plus raise colour warni
 
 test('mutation: two coils on one ULN output and an overloaded fuse are errors', () => {
   const f = clone();
-  const uln = f.Box.connectors.find((c) => c.label.startsWith('Treiberplatine ULN2003 Ausgaenge'));
-  const w = wireBy(f, /Steuerstecker Pin 1 -> ULN B OUT1/);
-  w.target = { id: uln.id, handle: uln.cavities[0].id };
+  const jstA = f.Box.connectors.find((c) => c.label.startsWith('Treiberplatine JST XH A '));
+  const w = wireBy(f, /Relais 02\/85 -> JST B\/1/);
+  w.target = { id: jstA.id, handle: jstA.cavities[0].id };
   const s2 = JSON.parse(JSON.stringify(side));
   s2.fuses.find((x) => x.id === 'F8').rating = 5;
   const errs = checks(buildModel(f, s2), s2).filter((c) => c.level === 'fehler').map((c) => c.text);
@@ -233,11 +233,11 @@ test('rule 4: X1B pigtail is a Buchse (built 2026-12-21), so no warning; as a St
 
 test('rule 1: a coil wire from the driver board straight to a relay (no plug) is an error', () => {
   const f = clone();
-  const w = wireBy(f, /Steuerstecker Pin 1 -> ULN A OUT1/);
-  const r1 = f.Box.connectors.find((c) => c.label.startsWith('Relais 01 '));
+  const w = wireBy(f, /Relais 01\/85 -> JST A\/1/);
+  const jstA = f.Box.connectors.find((c) => c.label.startsWith('Treiberplatine JST XH A '));
   const uln = f.Box.connectors.find((c) => c.label.startsWith('Treiberplatine ULN2003 Ausgaenge'));
-  const end = w.source.id === uln.id ? 'target' : 'source';
-  w[end] = { id: r1.id, handle: r1.cavities[3].id };
+  const end = w.source.id === jstA.id ? 'source' : 'target';
+  w[end] = { id: uln.id, handle: uln.cavities[0].id };
   const errs = checks(rebuilt(f), side).filter((c) => c.level === 'fehler' && c.text.startsWith('Ohne Stecker'));
   assert.equal(errs.length, KNOWN_RULE1 + 1);
   assert.ok(errs.some((c) => c.text.includes('ULN A OUT1')));
@@ -245,7 +245,8 @@ test('rule 1: a coil wire from the driver board straight to a relay (no plug) is
 
 test('plugs without gender are listed as offen', () => {
   const open = checks(model, side).filter((c) => c.level === 'offen' && c.text.startsWith('Stecker ohne Stift/Buchse'));
-  assert.ok(open.some((c) => c.text.includes('Steuerstecker Leiste innen')));
+  assert.ok(open.some((c) => c.text.includes('Relaisbox-Nucleo J6')));
+  assert.ok(!open.some((c) => c.text.includes('Treiberplatine JST')), 'JST headers on the board are Stift');
 });
 
 test('relayExits: Box exits only, deduplicated', () => {

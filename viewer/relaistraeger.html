@@ -90,6 +90,7 @@
     <h2>Relais für Relais abhaken</h2>
     <p class="hint">Häkchen bleiben in diesem Browser gespeichert (localStorage). Zeile antippen = in der Zeichnung zeigen.
       <button id="reset" style="font-size:13px;min-height:30px;padding:2px 10px">Häkchen löschen</button> <span id="progress"></span></p>
+    <div id="jst"></div>
     <table><thead><tr><th>Sockel</th><th>Funktion · Sicherung</th><th>Adern (Farbe · Querschnitt · Weg)</th></tr></thead><tbody id="list"></tbody></table>
   </section>
   <p class="hint" id="stand"></p>
@@ -107,7 +108,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const KEY = (id) => `relaistraeger_${id}`;
 const isDone = (id) => localStorage.getItem(KEY(id)) === '1';
 const ST_CSS = { gebaut: '#4caf50', festgelegt: '#2f8fe0', 'Plan User': '#b48ce8', Vorschlag: '#e8a33d', offen: '#e05555' };
-const KIND = { kl30: 'Kl. 30 Schiene → Relais 30', zuSicherung: 'Relais 87 → Sicherung', ausgang: 'Sicherung → Stecker', spulePlus: 'Spulen-Plus (86)', spuleMinus: 'Spule 85 → Steuerstecker', steuer: 'Steuerstecker → Treiber', zuleitung: 'Zuleitung Spulen-Plus', diode: 'Freilaufdiode' };
+const KIND = { kl30: 'Kl. 30 Schiene → Relais 30', zuSicherung: 'Relais 87 → Sicherung', ausgang: 'Sicherung → Stecker', spulePlus: 'Spulen-Plus (86)', spuleMinus: 'Spule 85 → JST-Stecker Treiberplatine', zuleitung: 'FK1 → Spleiß Spulen-Plus', diode: 'Freilaufdiode' };
 
 let side, model, car, lay, routes, view, sel = null;
 
@@ -134,7 +135,7 @@ function endShort(key) {
   if (m) return `Relais ${Number(m[1])} · ${['30', '87', '86', '85', '87a'][p.idx - 1]}`;
   const f = car.fuses.find((x) => x.inKey === key || x.outKey === key);
   if (f) return `${f.id} ${f.inKey === key ? 'ein' : 'aus'}`;
-  if (/^Steuerstecker Leiste (innen|aussen)/.test(c.label)) return `Steuerstecker ${/innen/.test(c.label) ? 'innen' : 'außen'} ${p.idx}`;
+  if (c.kind === 'splice') { const l = car.loops.find((q) => q.splice === key); return `Spleiß Spulen-Plus ${l?.leiste === 'aussen' ? 'außen' : 'innen'}`; }
   if (/^Kl\.-30-Verteilerschiene/.test(c.label)) return 'Schiene';
   if (/^Freilaufdiode/.test(c.label)) return `Freilaufdiode ${p.idx === 1 ? 'Kathode' : 'Anode'}`;
   return endName(model, key);
@@ -171,7 +172,9 @@ function renderInfo() {
   if (sel.wire) {
     const f = wireFacts(model, car, sel.wire, routes);
     const w = car.wireById.get(sel.wire);
-    const len = f.lengthMm ? `ca. ${f.lengthMm} mm <span class="hint">(Hypothese: Weg laut Verkabelungsplan + Zugabe)</span>` : '<span class="hint">nicht berechnet (innerhalb des Trägers bzw. Stummel)</span>';
+    const len = !f.lengthMm ? '<span class="hint">nicht berechnet (innerhalb des Trägers)</span>'
+      : f.lengthSource === 'label' ? `<b>${f.lengthMm} mm</b> Zuschnitt <span class="hint">(mit 2 × 100 mm Zugabe, Hypothese, Relaisbox.md)</span>`
+      : `ca. ${f.lengthMm} mm <span class="hint">(Hypothese: Strangweg laut Verkabelungsplan + Zugabe, schlechtester Fall)</span>`;
     let h = `<div class="big">${sw(w)} ${colorText(w)}</div>
       <dl><dt>Querschnitt</dt><dd>${f.mm2 ? String(f.mm2).replace('.', ',') + ' mm²' : '<b class="open">offen</b>'}</dd>
       <dt>Länge</dt><dd>${len}</dd>
@@ -220,7 +223,7 @@ function renderList() {
     const w = i.w, d = isDone(w.id);
     return `<label class="wl${d ? ' done' : ''}"><input type="checkbox" data-id="${esc(w.id)}"${d ? ' checked' : ''}><span class="t" data-wire="${esc(w.id)}">${sw(w)}${colorText(w)} ${w.mm2 ? String(w.mm2).replace('.', ',') + ' mm²' : ''} · ${wireWay(w)}${w.status === 'offen' ? ' <b class="open">(offen)</b>' : ''}</span></label>`;
   }).join('');
-  const order = { kl30: 0, zuSicherung: 1, ausgang: 2, spulePlus: 3, zuleitung: 4, spuleMinus: 5, steuer: 6, diode: 7 };
+  const order = { kl30: 0, zuSicherung: 1, ausgang: 2, spulePlus: 3, zuleitung: 4, spuleMinus: 5, diode: 7 };
   const sortK = (a, b) => order[a.kind] - order[b.kind];
   let h = '';
   for (const s of car.sockets) {
@@ -248,16 +251,23 @@ function showSel() {
   const n = sel?.relay;
   if (n != null) {
     const g = lay.sockets.get(n), narrow = window.innerWidth < 900;
-    const xr = !narrow ? [lay.xStL - 60, lay.xStR + 60] : g.left ? [lay.xStL - 90, lay.xFuse + lay.fuseW + 10] : [lay.xFuse - 10, lay.xStR + 90];
+    const xr = !narrow ? [lay.xLeft, lay.xRight] : g.left ? [lay.xLeft, lay.xFuse + lay.fuseW + 10] : [lay.xFuse - 10, lay.xRight];
     view.zoomTo([xr[0], g.y - 60, xr[1], g.y + 120]);
   }
   $('draw').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function renderJst() {
+  const len = (id) => { const w = id && car.wireById.get(id); return w?.lengthM ? `${Math.round(w.lengthM * 1000)} mm` : ''; };
+  $('jst').innerHTML = `<h2 style="margin-top:4px">Kabelsätze an der Treiberplatine (JST XH)</h2><p class="hint">Zuschnittlängen mit Zugabe (Hypothese). Abhaken in der Relais-Liste darunter.</p><table><thead><tr><th>Stecker</th><th>Pins → Ziel · Länge</th></tr></thead><tbody>` +
+    car.jst.map((j) => `<tr><td class="n">${esc(j.name)}<div class="hint">${j.pins.length}-pol</div></td><td>${j.pins.map((p) => `<div class="wl"><b>${p.idx}</b>&nbsp;${p.wire ? sw(car.wireById.get(p.wire)) : ''}<span class="t"${p.wire ? ` data-wire="${esc(p.wire)}"` : ''}>${esc(p.signal.replace(/^\d+\s+/, '').replace(/\s*\(.*$/, ''))} → ${esc(p.target ?? 'frei')} ${len(p.wire)}</span></div>`).join('')}</td></tr>`).join('') + '</tbody></table>';
+  $('jst').querySelectorAll('.t[data-wire]').forEach((el) => el.addEventListener('click', () => { const w = el.dataset.wire; if (car.wires.some((i) => i.w.id === w)) { pickWire(w); showSel(); } }));
+}
+
 function legend() {
   const items = [['Red', 'rot: Kl. 30 Schiene → 30'], ['Blue', 'blau 2,5: 87 → Sicherung'], ['Blue|White', 'blau-weiß 1,0: Sicherung → Stecker'], ['Black', 'schwarz: Spulen-Plus-Schleife 86 (nicht Masse!)'], ['Gray', 'grau: Spulen-Plus zur Leiste'], ['Violet|White', 'violett-weiß 0,5: Spule 85 / Steuerung']];
   $('legend').innerHTML = items.map(([c, t]) => { const [a, b] = c.split('|'); return `<span>${sw({ color: a, stripeColor: b })}${esc(t)}</span>`; }).join('') +
-    '<span><b style="background:#f08a24;color:#111;border-radius:10px;padding:0 6px;margin-right:6px">3×</b>orange Zahl am Sicherungsausgang = so viele Adern gehen dort ab</span><span><span class="sw" style="background:#4a4320;border-color:#f2d13d"></span><span class="open">gelb = offen (Wert, Farbe oder Ziel fehlt)</span></span><span>Steuerstecker = Vorschlag Claude 2026-12-18 (Typ offen)</span>';
+    '<span><b style="background:#f08a24;color:#111;border-radius:10px;padding:0 6px;margin-right:6px">3×</b>orange Zahl am Sicherungsausgang = so viele Adern gehen dort ab</span><span><span class="sw" style="background:#4a4320;border-color:#f2d13d"></span><span class="open">gelb = offen (Wert, Farbe oder Ziel fehlt)</span></span><span>Steuerseite links: JST-XH-Stecker auf der Treiberplatine (Plan User 2026-12-21), Längen = Zuschnitt mit Zugabe (Hypothese)</span>';
 }
 
 async function main() {
@@ -271,6 +281,7 @@ async function main() {
   view = createCarrierView($('draw'), { lay, onTap });
   draw();
   legend();
+  renderJst();
   renderList();
   if (car.problems.length) $('info').innerHTML = `<p class="open">Datenprobleme:</p><ul>${car.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`;
   $('fit').onclick = () => view.fit();

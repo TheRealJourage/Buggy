@@ -84,8 +84,8 @@
    "harness": [
     "^Relais \\d\\d ",
     "^Sicherungskasten",
-    "^Steuerstecker",
-    "^Freilaufdiode Motor-Relais"
+    "^Freilaufdiode Motor-Relais",
+    "^Spleiß \\d+ \\(Box\\)"
    ],
    "detail": "carrier",
    "anchor": "a_traeger"
@@ -594,6 +594,142 @@
     ]
    ],
    "text": "X2 16 mm² (Leitung Box → Front-Sicherungsblock)"
+  },
+  {
+   "a": [
+    "Box",
+    "Treiberplatine JST XH A (6-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)"
+   ],
+   "b": [
+    "Box",
+    "Treiberplatine ULN2003 Ausgaenge (Pin 16..10)"
+   ],
+   "pins": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "text": "JST A auf der Treiberplatine verlötet"
+  },
+  {
+   "a": [
+    "Box",
+    "Treiberplatine JST XH B (6-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)"
+   ],
+   "b": [
+    "Box",
+    "Treiberplatine ULN2003 Ausgaenge (Pin 16..10)"
+   ],
+   "pins": [
+    [
+     1,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     6,
+     13
+    ]
+   ],
+   "text": "JST B auf der Treiberplatine verlötet"
+  },
+  {
+   "a": [
+    "Box",
+    "Treiberplatine JST XH C (6-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)"
+   ],
+   "b": [
+    "Box",
+    "Treiberplatine ULN2003 Ausgaenge (Pin 16..10)"
+   ],
+   "pins": [
+    [
+     1,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     3,
+     17
+    ],
+    [
+     4,
+     18
+    ],
+    [
+     5,
+     19
+    ],
+    [
+     6,
+     20
+    ]
+   ],
+   "text": "JST C auf der Treiberplatine verlötet"
+  },
+  {
+   "a": [
+    "Box",
+    "Treiberplatine JST XH OUT7 (3-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)"
+   ],
+   "b": [
+    "Box",
+    "Treiberplatine ULN2003 Ausgaenge (Pin 16..10)"
+   ],
+   "pins": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     3,
+     21
+    ]
+   ],
+   "text": "JST OUT7: kurze Adern auf der Platine"
   }
  ],
  "bridges": [
@@ -1052,7 +1188,7 @@
   "colourRule": "Innen (Festgelegt 2026-12-14, Kabelbaum-Übersicht): Last blau-weiß 1,0, Steuerung violett-weiß 0,5; rot nur Dauerplus (rot nur als 1,0 bestellt), schwarz nur Masse. Gebaute Adern behalten ihre Farbe.",
   "wireAllowanceMm": 100,
   "wireAllowanceNote": "Zugabe je Aderende für Abisolieren, Bogen und Reserve: Hypothese Claude 2026-12-18, am ersten Strang nachmessen.",
-  "plugPattern": "^((X1B|X3|X7|X8|CAN) Pigtail|Steuerstecker|Relaisbox-Nucleo J\\d)",
+  "plugPattern": "^((X1B|X3|X7|X8|CAN) Pigtail|Treiberplatine JST|Relaisbox-Nucleo J\\d)",
   "railPattern": "^Kl\\.-30-Verteilerschiene"
  },
  "fuses": [

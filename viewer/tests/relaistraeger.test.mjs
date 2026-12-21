@@ -56,7 +56,9 @@ test('Stichproben gegen Relaisbox.md (Tabelle Verkabelungsplan komplett)', () =>
   assert.deepEqual(exitsOf(1).sort(), ['X1B/5', 'X3/11', 'X8/1']);
   assert.deepEqual(exitsOf(5), ['X3/8']);
   assert.deepEqual(car.paths.get(11).further.map((e) => e.name).sort(), ['X3/6', 'X3/9', 'X8/6']);
-  assert.equal(car.paths.get(12).ctrl.find((c) => c.role === '85').name, 'ULN B OUT7');
+  assert.equal(car.paths.get(12).ctrl.find((c) => c.role === '85').name, 'JST OUT7/2 (ULN B OUT7)');
+  assert.equal(car.paths.get(1).ctrl.find((c) => c.role === '85').name, 'JST A/1 (ULN A OUT1)');
+  assert.equal(car.paths.get(1).ctrl.find((c) => c.role === '86').name, 'FK1');
   assert.equal(car.paths.get(19).ctrl.find((c) => c.role === '85').name, 'Speeduino Pin 31');
   assert.equal(car.paths.get(19).ctrl.find((c) => c.role === '86').name, 'X7/5');
   assert.equal(car.sockets[12].fuse.rating, 10);
@@ -100,4 +102,23 @@ test('split at the fuse: number of wires on each fuse output (Box.harness)', () 
   assert.deepEqual({ F1: n.F1, F2: n.F2, F3: n.F3, F9: n.F9, F10: n.F10 }, { F1: 3, F2: 3, F3: 5, F9: 2, F10: 2 });
   for (const f of car.fuses) if (!['F1', 'F2', 'F3', 'F9', 'F10'].includes(f.id)) assert.equal(f.outWires.length, 1, f.id);
   assert.deepEqual(car.fuses.find((f) => f.id === 'F3').outTargets.sort(), ['X1B/3', 'X3/10', 'X3/3', 'X8/5', 'X8/7']);
+});
+
+test('JST plugs on the driver board (Plan User 2026-12-21): A, B, C with 6 pins, OUT7 with 3; each used pin one coil wire', () => {
+  assert.deepEqual(car.jst.map((j) => `${j.name}:${j.pins.length}`), ['A:6', 'B:6', 'C:6', 'OUT7:3']);
+  const used = car.jst.flatMap((j) => j.pins).filter((p) => p.wire);
+  assert.equal(used.length, 20, '19 relays + Parkmodus');
+  const out7 = car.jst.find((j) => j.name === 'OUT7').pins;
+  assert.equal(out7[0].target, 'Parkmodus-Relais');
+  assert.equal(out7[1].target, 'Relais 12 · 85');
+  assert.equal(out7[2].wire, null, 'C OUT7 frei');
+  assert.equal(car.jst.find((j) => j.name === 'C').pins[5].target, 'Relais 18 · 85');
+});
+
+test('cut lengths from the wire labels (Relaisbox.md 2026-12-21): row 1 = 710 mm, +30 mm per row', () => {
+  for (const s of car.sockets) {
+    const w = car.wires.find((i) => i.kind === 'spuleMinus' && i.owner === s.n).w;
+    const want = s.n === 19 ? 1070 : 680 + 30 * s.row;
+    assert.equal(Math.round(w.lengthM * 1000), want, `Relais ${s.n}`);
+  }
 });

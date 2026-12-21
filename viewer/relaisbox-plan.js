@@ -203,6 +203,13 @@ export function plusNets(model, side) {
   return out;
 }
 
+// Wires on a ULN output, including the wires on the JST plug pin soldered to it.
+export function ulnWires(model, key) {
+  const { netOf, groups } = model._nets ?? (model._nets = nets(model));
+  const board = groups.get(netOf.get(key)).filter((k) => model.pins.get(k).comp.label.startsWith('Treiberplatine'));
+  return [...new Set(board.flatMap((k) => model.pins.get(k).wires))];
+}
+
 // Consistency checks used by the test suite and shown in the viewer.
 export function checks(model, side) {
   const out = [];
@@ -235,10 +242,10 @@ export function checks(model, side) {
     if (lim == null) push('offen', `${fz.id}: kein Grenzwert für ${fz.minMm2} mm² hinterlegt`);
     else if (fz.rating > lim) push(fz.accepted ? 'warnung' : 'fehler', `${fz.id}: ${fz.rating} A > ${lim} A für ${fz.minMm2} mm²${fz.accepted ? ` (${fz.accepted})` : ''}`);
   }
-  // ULN channels: each output used at most once
+  // ULN channels: each output used at most once (counted over the net: the JST plugs are soldered to the outputs)
   const uln = [...model.comps.values()].find((c) => c.file === 'Box' && c.label.startsWith('Treiberplatine ULN2003 Ausgaenge'));
   if (uln) for (const p of uln.pins) {
-    const n = model.pins.get(p.key).wires.length;
+    const n = ulnWires(model, p.key).length;
     if (n > 1) push('fehler', `ULN ${p.signal}: ${n} Adern`);
   }
   // spec rule 1: thin wire between a removable module and anything else needs a plug at one end
