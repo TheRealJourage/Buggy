@@ -1637,48 +1637,6 @@
       ]
     },
     {
-      "id": "oBoU80",
-      "label": "Kl.-15-Verteiler (Vorschlag)",
-      "schematicPosition": {
-        "x": 3600,
-        "y": 3000
-      },
-      "cavities": [
-        {
-          "id": "daxYNY",
-          "signal": "1 Einspeisung vom ZL180-Ausgang"
-        },
-        {
-          "id": "6Abvrs",
-          "signal": "2 F30 aus (80 A): X2 nach vorn"
-        },
-        {
-          "id": "WSdaHQ",
-          "signal": "3 F15a aus: Speeduino"
-        },
-        {
-          "id": "a8RgZN",
-          "signal": "4 F15b aus: Kl.-15-Messung J6/3 + Luefter-Pull-up J1/1"
-        },
-        {
-          "id": "BJkYFU",
-          "signal": "5 F15c aus: Luefter-Leistung (Variante A/B offen)"
-        },
-        {
-          "id": "6PoBLp",
-          "signal": "6 F15d aus: 12-V-Dose an der Box (1 Stueck)"
-        },
-        {
-          "id": "9gSiit",
-          "signal": "7 F15e aus: Ventilbox 12 V Steuerung"
-        },
-        {
-          "id": "1O6ZkH",
-          "signal": "8 F15f aus: Ventilbox 12 V EPB (eigene Leitung, nicht im 6-fach-Kasten)"
-        }
-      ]
-    },
-    {
       "id": "pzIuYQ",
       "label": "Hilfsrelais Zuendschalter (Relaisbox)",
       "schematicPosition": {
@@ -2465,6 +2423,98 @@
         {
           "id": "3FFQbp",
           "signal": "3 C OUT7 (Pin 10, kurze Ader auf der Platine)"
+        }
+      ]
+    },
+    {
+      "id": "-ylB9t",
+      "label": "Kl.-15-Sicherungskasten 6-fach am ZL180 (gekauft 2026-12-21, Lage Vorschlag)",
+      "schematicPosition": {
+        "x": 3600,
+        "y": 3000
+      },
+      "cavities": [
+        {
+          "id": "XmvRu9",
+          "signal": "1 Eingang Bolzen: 2,5 mm2 vom ZL180-Ausgang (ohne eigene Sicherung)"
+        },
+        {
+          "id": "Dlf2mD",
+          "signal": "2 F15a aus: Speeduino"
+        },
+        {
+          "id": "wpu8OI",
+          "signal": "3 F15b aus: Kl.-15-Messung J6/3 + Luefter-Pull-up J1/1"
+        },
+        {
+          "id": "njdaeb",
+          "signal": "4 F15d aus: 12-V-Dose an der Box (1 Stueck)"
+        },
+        {
+          "id": "opk82D",
+          "signal": "5 F15e aus: Ventilbox 12 V Steuerung"
+        },
+        {
+          "id": "Wz1fie",
+          "signal": "6 Platz 5 Reserve"
+        },
+        {
+          "id": "vbgMx8",
+          "signal": "7 Platz 6 Reserve"
+        }
+      ]
+    },
+    {
+      "id": "7nlfc-",
+      "label": "Sicherung F30 80 A am ZL180-Bolzen (X2, Halter offen)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": 3000
+      },
+      "cavities": [
+        {
+          "id": "a57Ysi",
+          "signal": "1 ein ZL180-Ausgang"
+        },
+        {
+          "id": "W5Xlyb",
+          "signal": "2 aus -> X2"
+        }
+      ]
+    },
+    {
+      "id": "2lxWAb",
+      "label": "Sicherung F15c Luefter am ZL180-Bolzen (Variante A/B offen)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": 3300
+      },
+      "cavities": [
+        {
+          "id": "OrJAxr",
+          "signal": "1 ein ZL180-Ausgang"
+        },
+        {
+          "id": "DAYQlF",
+          "signal": "2 aus -> Luefter-Leistung (offen)"
+        }
+      ]
+    },
+    {
+      "id": "RJ86VF",
+      "label": "Sicherung F15f EPB am ZL180-Bolzen (eigene Leitung, Wert offen)",
+      "schematicPosition": {
+        "x": 4500,
+        "y": 3600
+      },
+      "cavities": [
+        {
+          "id": "JHj24O",
+          "signal": "1 ein ZL180-Ausgang"
+        },
+        {
+          "id": "0FTqJj",
+          "signal": "2 aus -> Ventilbox EPB"
         }
       ]
     }
@@ -4251,36 +4301,36 @@
     },
     {
       "id": "1wTOAv",
-      "color": "Red",
+      "color": "Blue",
       "source": {
         "id": "6DuKOa",
         "handle": "lHXqVV"
       },
       "target": {
-        "id": "oBoU80",
-        "handle": "daxYNY"
+        "id": "-ylB9t",
+        "handle": "XmvRu9"
       },
-      "identLabel": "[Vorschlag] 16 mm2 ZL180 Ausgang -> Kl.-15-Verteiler (rot wie X2; Regel \"rot nur Dauerplus\" widerspricht, offen)"
+      "identLabel": "[festgelegt] 2,5 mm2 ZL180-Bolzen -> 6-fach-Kasten Eingang (ohne eigene Sicherung, kurz, Schutzschlauch; Festgelegt User 2026-12-21; Farbe blau = Vorschlag wie gebaute 2,5 mm2 Relais -> Sicherung)"
     },
     {
       "id": "J1gIFt",
       "color": "Red",
       "source": {
-        "id": "oBoU80",
-        "handle": "6Abvrs"
+        "id": "7nlfc-",
+        "handle": "W5Xlyb"
       },
       "target": {
         "id": "VVg-2z",
         "handle": "GHXpvY"
       },
-      "identLabel": "[festgelegt] 16 mm2 rot F30 80 A -> X2 nach vorn (festgelegt 2026-10-19)"
+      "identLabel": "[festgelegt] 16 mm2 rot F30 80 A -> X2 nach vorn (festgelegt 2026-10-19; F30 direkt am ZL180-Bolzen, Festgelegt User 2026-12-21)"
     },
     {
       "id": "F4lBFL",
       "color": "Violet",
       "source": {
-        "id": "oBoU80",
-        "handle": "WSdaHQ"
+        "id": "-ylB9t",
+        "handle": "Dlf2mD"
       },
       "target": {
         "id": "lJlzaA",
@@ -4306,8 +4356,8 @@
       "id": "TkV_7V",
       "color": "Violet",
       "source": {
-        "id": "oBoU80",
-        "handle": "a8RgZN"
+        "id": "-ylB9t",
+        "handle": "wpu8OI"
       },
       "target": {
         "id": "bNs6UP",
@@ -4320,8 +4370,8 @@
       "id": "k9uqEM",
       "color": "Violet",
       "source": {
-        "id": "oBoU80",
-        "handle": "a8RgZN"
+        "id": "-ylB9t",
+        "handle": "wpu8OI"
       },
       "target": {
         "id": "hTCjoA",
@@ -4348,8 +4398,8 @@
       "id": "EyBkOW",
       "color": "Blue",
       "source": {
-        "id": "oBoU80",
-        "handle": "9gSiit"
+        "id": "-ylB9t",
+        "handle": "opk82D"
       },
       "target": {
         "id": "9o_16G",
@@ -4362,14 +4412,14 @@
       "id": "ibEM_d",
       "color": "Blue",
       "source": {
-        "id": "oBoU80",
-        "handle": "1O6ZkH"
+        "id": "RJ86VF",
+        "handle": "0FTqJj"
       },
       "target": {
         "id": "9o_16G",
         "handle": "wnu52g"
       },
-      "identLabel": "[offen] F15f -> Ventilbox 12 V EPB (festgelegt 2026-11-11: Kl. 15; EPB-Strom messen)",
+      "identLabel": "[offen] F15f -> Ventilbox 12 V EPB (eigene Leitung ab ZL180-Bolzen, Festgelegt User 2026-12-21; EPB-Strom messen, Querschnitt offen)",
       "stripeColor": "White"
     },
     {
@@ -5281,6 +5331,47 @@
         "handle": "kE9v1O"
       },
       "identLabel": "[Vorschlag] 1,0 mm2 X8/3 Anhaenger Masse -> Massebolzen (Festgelegt User 2026-12-20: Masse in der Box)"
+    },
+    {
+      "id": "kOj3hj",
+      "color": "Red",
+      "source": {
+        "id": "6DuKOa",
+        "handle": "lHXqVV"
+      },
+      "target": {
+        "id": "7nlfc-",
+        "handle": "a57Ysi"
+      },
+      "identLabel": "[Vorschlag] 16 mm2 rot ZL180-Bolzen -> F30 ein (Halter direkt am Bolzen, so kurz wie moeglich; rot wie X2)"
+    },
+    {
+      "id": "tA5Fxz",
+      "color": "Blue",
+      "source": {
+        "id": "6DuKOa",
+        "handle": "lHXqVV"
+      },
+      "target": {
+        "id": "2lxWAb",
+        "handle": "OrJAxr"
+      },
+      "identLabel": "[offen] ZL180-Bolzen -> F15c ein (nur Variante A der Strombilanz; Querschnitt und Wert offen)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "QBrV4s",
+      "color": "Blue",
+      "source": {
+        "id": "6DuKOa",
+        "handle": "lHXqVV"
+      },
+      "target": {
+        "id": "RJ86VF",
+        "handle": "JHj24O"
+      },
+      "identLabel": "[offen] ZL180-Bolzen -> F15f ein (Querschnitt und Wert offen)",
+      "stripeColor": "White"
     }
   ]
 }

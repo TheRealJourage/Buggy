@@ -3,7 +3,7 @@
 // layoutControl() is pure and tested; zoom/pan/taps reuse createCarrierView of the carrier page.
 import { COLOR_CSS } from './strang.js';
 import { partShort, pinShortName } from './steuerseite.js';
-import { BOX, CH, TRAYS, outlines, placePins, routeAll } from './steuerseite-geo.js';
+import { BOX, CH, TRAYS, KASTEN, outlines, placePins, routeAll } from './steuerseite-geo.js';
 
 const OPEN = '#f2d13d';
 const ST_CSS = { gebaut: '#4caf50', festgelegt: '#2f8fe0', 'Plan User': '#b48ce8', Vorschlag: '#e8a33d', offen: '#e05555' };
@@ -14,7 +14,7 @@ export function pinLabel(model, key, car) {
   const p = model.pins.get(key), L = p.comp.label;
   if (/^Nucleo CN10|^Treiberplatine ULN2003 Eingaenge/.test(L)) return p.signal.split(' ')[0].replace(/^([ABC])\s?IN/, '$1');
   if (/^Relaisbox-Nucleo J|^Treiberplatine JST/.test(L)) return String(p.idx);
-  return pinShortName(model, key, car).replace(/^(Nucleo|FK-Block|Kl\.-15-Verteiler|Speeduino|5-V-Wandler|Massebolzen|Hilfsrelais|Parkmodus-Relais|Anlasser-Relais|Brems-ODER|Dioden-ODER 5 V|ZL180|Kl\.-30-Schiene) ?\/?/, '');
+  return pinShortName(model, key, car).replace(/^(Nucleo|FK-Block|Kl\.-15-Kasten|Speeduino|5-V-Wandler|Massebolzen|Hilfsrelais|Parkmodus-Relais|Anlasser-Relais|Brems-ODER|Dioden-ODER 5 V|ZL180|Kl\.-30-Schiene) ?\/?/, '');
 }
 
 export function layoutControl(cs, model, side) {
@@ -73,6 +73,7 @@ export function renderControl(lay, cs, model, { selected = null, checked = () =>
   s += rect([326, 198, 344, 494], 'fill="#2e3238" stroke="#666" stroke-width=".3"') + `<text x="335" y="192" class="t-ann" text-anchor="middle">Sicherungen</text>`;
   s += rect([295, 60, 375, 190], 'fill="#4a2626" stroke="#a33" stroke-width=".5"') + '<text x="335" y="125" class="t-lbl" text-anchor="middle">Kl.-30-Schiene</text>';
   s += rect([300, 6, 370, 52], 'fill="#2c3138" stroke="#777" stroke-width=".5"') + '<text x="335" y="32" class="t-lbl" text-anchor="middle">ZL180</text>';
+  s += rect(KASTEN.rect, 'fill="#2c3138" stroke="#777" stroke-width=".5"') + `<text x="${(KASTEN.rect[0] + KASTEN.rect[2]) / 2 + 2}" y="${KASTEN.rect[3] - 4}" class="t-ann" text-anchor="middle">Kl.-15-Kasten</text>`;
   s += '<text x="335" y="210" class="t-lbl" text-anchor="middle">Relaisträger (Lastseite)</text>';
   // trays of the 3D print
   for (const t of TRAYS) {
@@ -99,7 +100,7 @@ export function renderControl(lay, cs, model, { selected = null, checked = () =>
     const pig = g.rect[1] < 6;
     const big = g.keys.length > 1 || pig;
     // parts that are one board of their own already carry the name in their outline
-    if (!big || ['bremsoder', 'wandler', 'kl15', 'anlasser', 'fk', 'masse'].includes(g.mod)) continue;
+    if (!big || ['bremsoder', 'wandler', 'anlasser', 'fk', 'masse'].includes(g.mod)) continue;
     const on = g.keys.some((k) => hiP?.has(k));
     s += `<g class="${dim(on)}" data-kind="comp" data-id="${esc(g.comp.file + ':' + g.comp.id)}">${rect(pig ? [g.rect[0] - 1, -8, g.rect[2] + 1, 6] : g.rect, `fill="${pig ? '#1d2228' : 'none'}" stroke="${/offen/.test(g.comp.label) ? OPEN : '#9ab'}" stroke-width=".3"`)}`;
     s += `<text x="${g.rect[0]}" y="${pig ? -9.2 : g.rect[1] - 0.6}" class="t-grp">${esc(g.name)}</text></g>`;

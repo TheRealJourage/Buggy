@@ -2,8 +2,8 @@
 // outer side wall (0) over the angle wall (190..240) to the load side (430). Same frame as relaisbox-plan.json.
 // Box frame of tools/relaisbox_inner.py (x forward, y left, mm) maps as X = y + 215, Y = x + 250.
 // Trays and the six parts placed there come from tools/relaisbox_inner.py layout() (run 2026-12-21); parts added
-// after 2026-11-25 (Kl.-15-Verteiler, FK block, FA, Anlasser-Relais, small relays of the Hilfsrelais) are
-// Vorschlag Claude 2026-12-21. Nucleo after ST UM1724 (board 70 x 82.5, morpho CN7/CN10 2 x 19, pitch 2.54),
+// after 2026-11-25 (FK block, FA, Anlasser-Relais, small relays of the Hilfsrelais) are Vorschlag Claude 2026-12-21.
+// The Kl.-15 distributor is gone (Festgelegt User 2026-12-21): 6-way fuse box on the load side next to the rail (KASTEN). Nucleo after ST UM1724 (board 70 x 82.5, morpho CN7/CN10 2 x 19, pitch 2.54),
 // CN7 plug-on board as built 2026-11-20 (Relaisbox.md), positions within a few mm (Hypothese).
 // Pure functions, no DOM: used by steuerseite-draw.js and tests.
 import { layoutOf } from './relaisbox-route.js';
@@ -67,11 +67,14 @@ const KR = {
 // parts of the Wanne U (Vorschlag Claude 2026-12-21; sizes = Hypothese, nothing measured), drawing mm
 export const U_PARTS = {
   wandler: { rect: [125, 342, 185, 392], name: '5-V-Wandler XW1224 (Maße nicht gemessen)' },
-  kl15: { rect: [33, 342, 117, 388], name: 'Kl.-15-Verteiler F30 + F15a–f' },
   fk: { rect: [33, 398, 117, 424], name: 'FK-Block FK1–FK5' },
   fa: { rect: [33, 430, 85, 446], name: 'FA Anlasser' },
   anlasser: { rect: [125, 404, 165, 446], name: 'Anlasser-Relais (Hella)' },
 };
+
+// 6-way fuse box Kl. 15 on the load side, upright (36 x 85 footprint), fuses facing the angle wall: rect = relaisbox-plan.json
+// component kl15 (Vorschlag Claude 2026-12-22, User: "wie er passt"); feed bolt at the rear end, outputs F15a.. from the rear
+export const KASTEN = { rect: [252, 62, 288, 147], feed: [270, 68], out: (k) => [255, 80 + (k - 1) * 11] };
 
 // load side (drawing mm, from relaisbox-plan.json rects; relay pitch 300 mm / 10 rows, schematic inside the socket)
 const CARRIER = { y0: 195, pitch: 30, xInnen: 283, xAussen: 387, xFuse: 335 };
@@ -105,7 +108,7 @@ export function outlines() {
   for (const [nm, cu] of [['Hilfsrelais', -15], ['Parkmodus-Relais', 15]]) add(partRect('kleinrelais', cu - 9, cu + 9, -10, 6), nm, 'chip', 'klein');
   add(partRect('dioden', -22, 22, -9, 9), 'Dioden-ODER Bremslicht', 'board', 'bremsoder');
   add(partRect('masse', -28, 28, -6, 6), 'Massebolzen / Masseschiene', 'board', 'masse');
-  for (const [k, p] of Object.entries(U_PARTS)) add(p.rect, p.name, 'board', { wandler: 'wandler', kl15: 'kl15', fk: 'fk', fa: 'fk', anlasser: 'anlasser' }[k]);
+  for (const [k, p] of Object.entries(U_PARTS)) add(p.rect, p.name, 'board', { wandler: 'wandler', fk: 'fk', fa: 'fk', anlasser: 'anlasser' }[k]);
   return o;
 }
 
@@ -149,7 +152,7 @@ export function placePins(model, side, keys) {
     else if (/^Dioden-ODER Bremslicht/.test(L)) xy = partXY('dioden', -15 + (i - 1) * 15, 0);
     else if (/^Massebolzen/.test(L)) xy = partXY('masse', -25 + (i - 1) * 5, 0);
     else if (/^Kleiner 5-V-Wandler/.test(L)) xy = [[129, 350], [129, 360], [181, 350], [181, 360]][i - 1];
-    else if (/^Kl\.-15-Verteiler/.test(L)) xy = i === 1 ? [37, 366] : i === 2 ? [60, 346] : [64 + (i - 3) * 9, 384];
+    else if (/^Kl\.-15-Sicherungskasten/.test(L)) xy = i === 1 ? KASTEN.feed : KASTEN.out(i - 1);
     else if (/^Kleinsicherungen/.test(L)) xy = i === 1 ? [37, 411] : [55 + (i - 2) * 13, 402];
     else if (/^Anlasser-Sicherung FA/.test(L)) xy = [i === 1 ? 40 : 78, 438];
     else if (/^Anlasser-Relais/.test(L)) xy = [[130, 410], [160, 410], [130, 440], [160, 440]][i - 1];

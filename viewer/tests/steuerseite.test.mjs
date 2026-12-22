@@ -5,7 +5,7 @@ import { buildModel } from '../relaisbox-plan.js';
 import { layoutOf } from '../relaisbox-route.js';
 import { buildControlSide, pinShortName, wireSel, pinSel, moduleSel } from '../steuerseite.js';
 import { layoutControl } from '../steuerseite-draw.js';
-import { BOX, CH, TRAYS, U_PARTS, DUCT, ALLOW, morpho, polyLen } from '../steuerseite-geo.js';
+import { BOX, CH, TRAYS, U_PARTS, KASTEN, DUCT, ALLOW, morpho, polyLen } from '../steuerseite-geo.js';
 
 const dir = new URL('..', import.meta.url);
 const side = JSON.parse(readFileSync(new URL('relaisbox-plan.json', dir)));
@@ -32,7 +32,7 @@ test('every Box wire touching a module of the Steuerseite appears exactly once',
 test('modules from Heck to vorn as in the plan, Speeduino first', () => {
   const ids = cs.modules.map((m) => m.id);
   assert.equal(ids[0], 'speeduino');
-  for (const id of ['nucleo', 'uln', 'klein', 'bremsoder', 'masse', 'wandler', 'kl15', 'fk', 'anlasser']) assert.ok(ids.includes(id), id);
+  for (const id of ['nucleo', 'uln', 'klein', 'bremsoder', 'masse', 'wandler', 'fk', 'anlasser']) assert.ok(ids.includes(id), id);
   const y = (id) => side.components.find((c) => c.id === id).rect[1];
   for (let k = 1; k < ids.length; k++) assert.ok(y(ids[k - 1]) <= y(ids[k]), `${ids[k - 1]} vor ${ids[k]}`);
 });
@@ -59,7 +59,7 @@ test('bundles Nucleo CN10 -> ULN: 21 wires, IN1-7 colours as built (Relaisbox.md
 test('Stichproben gegen Relaisbox.md (J6 gebaut, JST je Leiste, Spulenseite)', () => {
   for (const w of [
     'FK-Block FK4 aus — Nucleo J6/2', // Batterie, Abgriff Schiene
-    'Kl.-15-Verteiler F15b aus — Nucleo J6/3',
+    'Kl.-15-Kasten F15b aus — Nucleo J6/3',
     'Nucleo J6/4 — Warnblinkschalter/1',
     'Nucleo J6/5 — X7/1', // Zündschalter
     'Nucleo J6/6 — Speeduino Pin 29', // D47
@@ -173,4 +173,17 @@ test('selection helpers: wire, pin, module', () => {
   const key = nm(fk1Pin.w.a).includes('FK1') ? fk1Pin.w.a : fk1Pin.w.b;
   assert.equal(pinSel(cs, key).wires.size, 4);
   assert.equal(moduleSel(cs, 'uln').wires.size, 21 + 19 + 1 + 2, 'ULN: 21 Eingänge, 19 JST zu den Relais, Parkmodus, COM + GND');
+});
+
+test('Kl. 15: 6-way fuse box on the load side next to the rail, same place as in the plan, no distributor in Wanne U', () => {
+  const k = side.components.find((c) => c.id === 'kl15');
+  assert.equal(k.side, 'last');
+  assert.deepEqual(KASTEN.rect, k.rect);
+  assert.ok(KASTEN.rect[0] > BOX.steg[1] && KASTEN.rect[2] <= 295, 'zwischen Winkelwand und Schiene');
+  assert.ok(!('kl15' in U_PARTS));
+  // 85 x 63 x 36 mm box upright: footprint 36 x 85 (Teile-Bestand)
+  assert.equal(KASTEN.rect[2] - KASTEN.rect[0], 36);
+  assert.equal(KASTEN.rect[3] - KASTEN.rect[1], 85);
+  assert.ok(ways.has('Kl.-15-Kasten F15a aus — Speeduino +12 V'));
+  assert.ok(!cs.wires.some((i) => /Verteiler/.test(i.w.label)));
 });

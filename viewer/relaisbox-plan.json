@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-18 (nach Review A/B, Nummern wie Entwurf 2026-11-01)",
+ "stand": "2026-12-22 (Kl. 15 am ZL180: 6-fach-Kasten statt Verteiler)",
  "files": [
   "Box",
   "Strang",
@@ -53,7 +53,7 @@
   },
   {
    "id": "zl180",
-   "name": "ZL180 Kl.-15-Relais + Freilaufdiode + FZL",
+   "name": "ZL180 Kl.-15-Relais + Freilaufdiode + FZL + Bolzen-Abgänge F30/F15c/F15f",
    "rect": [
     300,
     6,
@@ -65,9 +65,12 @@
    "harness": [
     "^ZL180",
     "^Freilaufdiode ZL180",
-    "^Sicherung FZL"
+    "^Sicherung FZL",
+    "^Sicherung F30 ",
+    "^Sicherung F15c ",
+    "^Sicherung F15f "
    ],
-   "note": "Plan User 2026-11-25: hinter der Schiene. Platz 47 mm, ZL180 ca. 45 mm, dazu die Muttern der Durchführungen hinten → nachmessen.",
+   "note": "Plan User 2026-11-25: hinter der Schiene. Platz 47 mm, ZL180 ca. 45 mm, dazu die Muttern der Durchführungen hinten → nachmessen. Am Ausgangsbolzen direkt: F30 80 A → X2, F15f EPB, F15c Lüfter (Variante A/B offen), 2,5 mm² zum 6-fach-Kasten (Festgelegt User 2026-12-21).",
    "anchor": "a_zl180"
   },
   {
@@ -221,19 +224,19 @@
   },
   {
    "id": "kl15",
-   "name": "Kl.-15-Verteiler (F30 80 A + F15a–f)",
+   "name": "Kl.-15-Kasten 6-fach",
    "rect": [
-    90,
-    340,
-    180,
-    395
+    252,
+    62,
+    288,
+    147
    ],
-   "side": "steuer",
+   "side": "last",
    "status": "Vorschlag",
    "harness": [
-    "^Kl\\.-15-Verteiler"
+    "^Kl\\.-15-Sicherungskasten"
    ],
-   "note": "Kein Platz auf der Lastseite. Liegt vorn → 16 mm² laufen ca. 35 cm durch die Box (Entscheidung E4).",
+   "note": "Festgelegt User 2026-12-21: 6-fach-Flachsicherungskasten (85 × 63 × 36 mm, gekauft) möglichst nah am ZL180 auf der Lastseite, Zuleitung 2,5 mm² ohne eigene Sicherung. Lage = Vorschlag Claude (User 2026-12-22: „wie er passt“): hochkant (36 × 85 Grundfläche) links neben der Kl.-30-Schiene, direkt unter dem Querweg ZL180 → Winkelwand, weil flach (63 mm) neben der Schiene nur ca. 55 mm frei sind (Plan-Maße, nicht gemessen). Sicherungen zeigen zur Seite.",
    "anchor": "a_kl15"
   },
   {
@@ -994,42 +997,63 @@
   },
   {
    "file": "Box",
-   "match": "^Kl\\.-15-Verteiler",
+   "match": "^Kl\\.-15-Sicherungskasten",
+   "kind": "sicherung",
+   "pairs": [
+    [
+     1,
+     2,
+     "F15a Speeduino"
+    ],
+    [
+     1,
+     3,
+     "F15b Messung"
+    ],
+    [
+     1,
+     4,
+     "F15d 12-V-Dose"
+    ],
+    [
+     1,
+     5,
+     "F15e Ventilbox Steuerung"
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Sicherung F30 ",
    "kind": "sicherung",
    "pairs": [
     [
      1,
      2,
      "F30 80 A"
-    ],
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Sicherung F15c ",
+   "kind": "sicherung",
+   "pairs": [
     [
      1,
-     3,
-     "F15a Speeduino"
-    ],
-    [
-     1,
-     4,
-     "F15b Messung"
-    ],
-    [
-     1,
-     5,
+     2,
      "F15c Lüfter"
-    ],
+    ]
+   ]
+  },
+  {
+   "file": "Box",
+   "match": "^Sicherung F15f ",
+   "kind": "sicherung",
+   "pairs": [
     [
      1,
-     6,
-     "F15d 12-V-Dose"
-    ],
-    [
-     1,
-     7,
-     "F15e Ventilbox Steuerung"
-    ],
-    [
-     1,
-     8,
+     2,
      "F15f Ventilbox EPB"
     ]
    ]
@@ -1504,8 +1528,8 @@
   {
    "id": "E4",
    "level": "entscheiden",
-   "title": "Kl.-15-Verteiler und Anlasser liegen vorn auf der Steuerseite",
-   "text": "Auf der Lastseite ist neben dem Träger kein Platz. So läuft die 16-mm²-Leitung ZL180 → F30 → X2 ca. 35 cm durch die Box. Alternative: Speeduino nach vorn, Leistungsteile nach hinten (Plan User war Speeduino hinten, nicht festgelegt)."
+   "title": "Anlasser-Relais und FK-Block liegen vorn auf der Steuerseite",
+   "text": "Der Kl.-15-Verteiler vorn entfällt (Festgelegt User 2026-12-21: 6-fach-Kasten am ZL180, F30 direkt am ZL180-Bolzen); damit läuft keine 16-mm²-Leitung mehr durch die Box. Offen bleibt die Lage von Anlasser-Relais, FA und FK-Block vorn (Vorschlag Claude). Alternative: Speeduino nach vorn, Leistungsteile nach hinten (Plan User war Speeduino hinten, nicht festgelegt)."
   },
   {
    "id": "E5",
@@ -1656,6 +1680,18 @@
    "level": "entscheiden",
    "title": "Mehrere Adern an einem Sicherungsausgang (F1, F2, F3, F9, F10)",
    "text": "Box.harness führt jede Ausgangsader direkt am Flachstecker der Sicherung (Aufteilung an der Sicherung): F1 3 Adern (X1B/5, X3/11, X8/1), F2 3 (X1B/4, X3/4, X8/4), F3 5 (X1B/3, X3/3, X3/10, X8/5, X8/7), F9 2 (X3/5, X8/2), F10 2 (X3/2, X8/8), je blau-weiß 1,0 mm². Wie sie angeschlagen werden, ist nirgends festgelegt. Hypothese Claude (kein Datenblatt geprüft): eine Flachsteckhülse nimmt nicht 3–5 × 1,0 mm² auf. Möglichkeiten (Vorschlag Claude): eine Ader ab Sicherung + Spleiß/Verteiler kurz dahinter, oder Hülse für den Summenquerschnitt. Entscheidung User offen. Im Viewer relaistraeger.html als orange Zahl am Sicherungsausgang markiert (2026-12-21)."
+  },
+  {
+   "id": "E30",
+   "level": "warnung",
+   "title": "2,5-mm²-Zuleitung zum 6-fach-Kasten ohne eigene Sicherung",
+   "text": "Festgelegt User 2026-12-21: ZL180-Bolzen → Kasten 2,5 mm² ohne eigene Sicherung, kurz, im Schutzschlauch. Ein Masseschluss auf dieser Ader wird nur von FZL vor dem ZL180 begrenzt (für 16 mm² ausgelegt, Wert offen). Spitze im Kasten ≈ 18 A (Speeduino 0,5 + Dose 15 S + Ventile 2,5, Strombilanz). Die Tabelle „max. Sicherung je Querschnitt“ nennt für 2,5 mm² gebündelt 15 A (Hypothese, konservativ); die Ader läuft einzeln und kurz. Hinweis, keine neue Frage."
+  },
+  {
+   "id": "E31",
+   "level": "offen",
+   "title": "Vier Kabelschuhe am ZL180-Ausgangsbolzen",
+   "text": "Am Ausgangsbolzen sitzen 16 mm² zu F30, 2,5 mm² zum Kasten, F15f (EPB) und ggf. F15c (Lüfter, Variante A). Bolzengröße und zulässige Zahl der Ringkabelschuhe am ZL180 nicht bekannt → beim Einbau ablesen; Halter für F30/F15c/F15f offen (MIDI-Halter vorhanden, Frage an User)."
   }
  ],
  "nodes": [
@@ -1703,8 +1739,8 @@
   },
   {
    "id": "a_kl15",
-   "x": 180,
-   "y": 367,
+   "x": 270,
+   "y": 62,
    "kind": "bauteil"
   },
   {
@@ -1886,6 +1922,12 @@
    "x": 335,
    "y": 52,
    "kind": "bauteil"
+  },
+  {
+   "id": "k_56",
+   "x": 270,
+   "y": 56,
+   "kind": "abzweig"
   },
   {
    "id": "m_56",
@@ -2144,7 +2186,7 @@
   {
    "id": "S25",
    "a": "a_kl15",
-   "b": "c_367"
+   "b": "k_56"
   },
   {
    "id": "S26",
@@ -2214,7 +2256,7 @@
   {
    "id": "S39",
    "a": "l_56",
-   "b": "m_56"
+   "b": "k_56"
   },
   {
    "id": "S40",
@@ -2335,6 +2377,11 @@
    "id": "S63",
    "a": "a_d_x8",
    "b": "t_x8"
+  },
+  {
+   "id": "S64",
+   "a": "k_56",
+   "b": "m_56"
   }
  ]
 }
