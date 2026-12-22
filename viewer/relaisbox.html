@@ -245,7 +245,7 @@ function tag(text, x, y, z, color = '#ffe08a', prio = 0) {
 const ZL = { x: CH_HALF - 1.5 - 22.5, y: yLoad, s: 45 };
 I('200-A-Relais ZL180 (45 × 45 × 45, Teile-Bestand) auf der Lastseite an der Verteilerschiene (Plan User 2026-11-25): kurze Brücke Kl. 30, Spule 4,8 W weg vom ULN; nur Spule − und Source (J2, je ca. 0,5 A) gehen durch einen Wandausschnitt zur Steuerseite. Lage am Trägerende = Vorschlag Claude', ZL.s, ZL.s, ZL.s, ZL.x, ZL.y, floor, 0x777777);
 for (const dy of [-12, 12]) cyl('ZL180 Hauptbolzen (30 / 87)', 4, 10, ZL.x, ZL.y + dy, floor + ZL.s, 0xc0a060, inside);
-const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-F446RE', uln: 'ULN2003 (3×)', kleinrelais: 'Kleinrelais', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
+const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-F446RE', uln: 'ULN2003 (3×)', kleinrelais: 'Relaissockel 2-fach', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
 const addStl = (file, name, color, opacity, label) => stl.load(INNER + file, geo => {
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: .75, transparent: !!opacity, opacity: opacity ?? 1 }));

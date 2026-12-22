@@ -20,6 +20,7 @@ Out:  viewer/downloads/relaisbox-innen/*.stl|*.step + layout.json (read by viewe
 """
 import json
 import math
+import sys
 from pathlib import Path
 
 from build123d import Axis, Box, Cone, Cylinder, Plane, Pos, export_step, export_stl, Polygon, extrude
@@ -118,6 +119,17 @@ CLIP = dict(arm=1.6, lip=0.8, w=10.0, shelf=0.8)  # snap hooks: arm, lip overhan
 # board end, XH housing = pins + 2 x 2.45). Chip v and heights = Hypothese.
 ULN_CHIPS = {'C': -19.6, 'A': 0.72, 'B': 21.04}
 ULN_CHIP_V = 3.0
+# Relay socket from the sister project relais-box (User 2026-12-22: "nutze das"): same parameters, read from its
+# cad/params.py (pure dataclasses). Its pin pattern is ASSUMED there and differs from the TE VF4 Mini-ISO drawing by
+# 1-2 mm (Vault Relaisbox.md) -> test with socket print + one Hella relay first.
+RELAIS_BOX_CAD = Path('/srv/data/projects/relais-box/cad')
+sys.path.insert(0, str(RELAIS_BOX_CAD))
+import params as rb   # noqa: E402  (relais-box)
+sys.path.pop(0)
+_ro = rb.RELAY.body_x / 2 + rb.RELAY.wall
+SOCK2 = dict(u1=_ro, v1=2 * _ro, h=rb.RELAY.height, wall=rb.RELAY.wall, ear=10.0, ear_t=4.0, lift=16.0, relay_h=30.0)
+SOCK2['hole_u'] = _ro + SOCK2['ear'] / 2
+SOCK2['hole_v'] = _ro
 PARTS = {
     'speeduino': dict(
         name='Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)', rot=-90,
@@ -156,9 +168,14 @@ PARTS = {
              (-31.2, 31.2, 14.7 - 5.2, 14.7 + 4.6, 1.6, 7.6)],
         vent=True, note='Stecker vor dem mittleren Wandausschnitt (x = 0), seitlich heraus durch die Winkelwand zum Relaistraeger'),
     'kleinrelais': dict(
-        name='Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut, Flaeche 60 x 40)', rot=0,
-        holes=[(-26, -16), (26, -16), (-26, 16), (26, 16)], nut='M3', pcb=1.6, standoff=6.0,
-        screw='M3 (Annahme Lochraster D3)', env=[(-30, 30, -20, 20, 0, 20.0)], vent=False, note='Vorschlag'),
+        name='Doppelsockel Hilfsrelais Zuendschalter + Parkmodus-Relais (Hella 4RD wie am Traeger, Sockel aus relais-box)', rot=0,
+        holes=[(su * SOCK2['hole_u'], sv * SOCK2['hole_v']) for su in (-1, 1) for sv in (-1, 1)], nut='M3',
+        pcb=SOCK2['ear_t'], standoff=SOCK2['lift'],
+        screw='4 x M3 durch die Laschen des gedruckten Doppelsockels (Flachsteckhuelsen 6,3 von unten eingerastet)',
+        env=[(-SOCK2['hole_u'] - 5, SOCK2['hole_u'] + 5, -SOCK2['v1'], SOCK2['v1'], 0, SOCK2['ear_t']),
+             (-SOCK2['u1'], SOCK2['u1'], -SOCK2['v1'], SOCK2['v1'], 0, SOCK2['h']),
+             (-14.0, 14.0, -SOCK2['v1'] + SOCK2['wall'], SOCK2['v1'] - SOCK2['wall'], SOCK2['h'], SOCK2['h'] + SOCK2['relay_h'])],
+        vent=False, note='Festgelegt User 2026-12-22: 2 Zusatzrelais in gedruckten Sockeln; Adern der Hueslen gehen unten in den Freiraum (Hoehe = Dom)'),
     'dioden': dict(
         name='Bremslicht-Dioden-ODER, Klemmleiste (festgelegt 2026-10-24)', rot=0,
         holes=[(-18, 0), (18, 0)], nut='M3', pcb=1.6, standoff=6.0, screw='M3',
@@ -179,7 +196,7 @@ TRAYS = [
     dict(key='N', name='Wanne Nucleo + ULN', length=161.0,   # 139 -> 161 (2026-12-22): ULN plugs in front of the notch at x = 0
          parts=[('nucleo', -4.0, -111.0 + YS), ('uln', 43.5, -46.5 + YS)], free=[], nose_dx=(-70.0, -3.0)),   # Nucleo 7 mm further from the ULN (2026-12-22, 9 cm wires; bolt screw needs the outer strip)
     dict(key='K', name='Wanne Kleinrelais / Dioden / Masse', length=69.0,
-         parts=[('kleinrelais', 0.0, -140.0 + YS), ('dioden', 0.0, -62.0 + YS), ('masse', 0.0, -38.0 + YS)], free=[], nose_dx=(-24.0,)),
+         parts=[('kleinrelais', 0.0, -100.0), ('dioden', 0.0, -62.0 + YS), ('masse', 0.0, -38.0 + YS)], free=[], nose_dx=(-24.0,)),
     dict(key='U', name='Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn', length=None, fan=True, nose_dx=(-41.5, 19.5),
          parts=[], free=[('Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)', -25.0, -70.0 + YS, 50, 60),
                          ('Erweiterung', 0.0, -125.0 + YS, 100, 80)]),   # ZL180 -> load side (Plan User 2026-11-25)
@@ -586,6 +603,37 @@ def riegel_solid(x=0.0, y=0.0, ang=0.0):
     return Pos(x, y, 0) * s.rotate(Axis.Z, ang)
 
 
+def socket2():
+    """Printed double socket for 2 Mini-ISO relays: two relais-box socket blocks side by side along v (contacts click
+    in from below, relay plugs in from above), ears along u with M3 holes. Port of relais-box cad/socket_geo.py
+    (socket_block / pin_cuts) to build123d, numbers from its params.py."""
+    spec, rc = rb.RELAY, rb.RELAY.receptacle
+    c = spec.clearance
+    z_top = spec.height - spec.stop
+    w, t = rc.width + 2 * c, rc.thickness + 2 * c
+    bw, bt = rc.blade_width + 2 * c, rc.blade_thickness + 2 * c
+    lw, ld = rc.lance_width + 2 * c, rc.lance_depth + c
+    zs = z_top - rc.lance_from_top
+    k = SOCK2
+    solid = box(2 * k['u1'], 2 * k['v1'], k['h'], 0, 0, 0)
+    for su in (-1, 1):
+        solid += box(k['ear'], 2 * k['v1'], k['ear_t'], su * (k['u1'] + k['ear'] / 2), 0, 0)
+    for sv in (-1, 1):
+        cv = sv * k['u1']
+        for pin in spec.pins:
+            x, y, s = pin.x, cv + pin.y, pin.lance_side
+            if pin.along_x:
+                cuts = [(x, y, w, t, 0, z_top), (x, y, bw, bt, z_top, spec.height), (x, y + s * (t / 2 + ld / 2), lw, ld, zs, zs + rb.POCKET_HEIGHT)]
+            else:
+                cuts = [(x, y, t, w, 0, z_top), (x, y, bt, bw, z_top, spec.height), (x + s * (t / 2 + ld / 2), y, ld, lw, zs, zs + rb.POCKET_HEIGHT)]
+            for cx, cy, sx, sy, z0, z1 in cuts:
+                solid -= box(sx, sy, z1 - z0 + (0.02 if z0 == 0 or z1 == spec.height else 0), cx, cy, z0 - (0.01 if z0 == 0 else 0))
+    for su in (-1, 1):
+        for sv in (-1, 1):
+            solid -= cyl(NUTS['M3']['d'], k['ear_t'] + 2, su * k['hole_u'], sv * k['hole_v'], -1)
+    return solid
+
+
 def hexagon(x, y, z, h):
     r = NUT_GRID['hex'] / 2
     pts = [(x + r * math.cos(math.radians(30 + 60 * k)), y + r * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
@@ -883,6 +931,11 @@ if __name__ == '__main__':
             bf = baffle(t['baffle_x'])
             export_stl(bf, str(OUT / 'schott.stl'))
             export_step(bf, str(OUT / 'schott.step'))
+    s2 = socket2()
+    export_stl(s2, str(OUT / 'relaissockel-2fach.stl'))
+    export_step(s2, str(OUT / 'relaissockel-2fach.step'))
+    bs = s2.bounding_box()
+    print(f'Relaissockel 2-fach: {bs.size.X:.1f} x {bs.size.Y:.1f} x {bs.size.Z:.1f} mm, Volumen {s2.volume / 1000:.1f} cm3')
     rs = riegel_solid()
     export_stl(rs, str(OUT / 'riegel.stl'))
     export_step(rs, str(OUT / 'riegel.step'))

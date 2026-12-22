@@ -75,7 +75,7 @@ const foamG = new THREE.Group(); group.add(foamG);
 const labels = [];
 
 const PART_COLOR = { speeduino: 0x2f7d4f, nucleo: 0x3c6e9e, uln: 0x8a5a2b, kleinrelais: 0x7a4f8f, dioden: 0x9a7a2a, masse: 0x555555 };
-const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-Stapel', uln: 'ULN-Platine', kleinrelais: 'Kleinrelais (noch nicht gebaut)', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
+const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-Stapel', uln: 'ULN-Platine', kleinrelais: 'Relaissockel 2-fach (Hilfsrelais + Parkmodus)', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
 const PRINT = [
   'PETG, nicht PLA: In der Box sind 50–60 °C möglich (Hypothese, gerechnet), PLA wird ab ca. 55 °C weich.',
   '3–4 Wände, 20–30 % Gyroid (Kenntnisstand, nicht geprüft).',
@@ -247,7 +247,7 @@ function panel(id) {
       h += '</table>';
     }
     if (t.free?.length) h += '<h3>Freiflächen</h3><div>' + t.free.map((f) => f.name).join(' · ') + ' — Raster 20 mm mit M3-Mutternfallen unten.</div>';
-    h += `<h3>Download</h3>${dl('wanne-' + id)} · Drehriegel (${t.noses.length} ×): ${dl('riegel')}
+    h += `<h3>Download</h3>${dl('wanne-' + id)} · Drehriegel (${t.noses.length} ×): ${dl('riegel')}${t.parts.some((p) => p.key === 'kleinrelais') ? ` · Relaissockel 2-fach (aus relais-box, Pinlage dort angenommen: erst mit einem Relais testen): ${dl('relaissockel-2fach')}` : ''}
       <h3>Einbau</h3><ol>
       <li>Muttern in die Schlitze der Dome schieben (Schlitz zeigt zur Platinenmitte).</li>
       <li>Moosgummi aufkleben: Innenkante zur Mittelwand, Spitze jedes Drehriegels${id === L.trays[0].key ? ', hintere Stirnseite' : ''}${id === L.trays[L.trays.length - 1].key ? ', vordere Stirnseite' : ''}.</li>

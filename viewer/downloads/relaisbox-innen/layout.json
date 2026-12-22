@@ -120,7 +120,7 @@
    "size": [
     69.0,
     157.0,
-    24.0
+    28.0
    ],
    "stud": null,
    "fan": null,
@@ -130,14 +130,14 @@
    "parts": [
     {
      "key": "kleinrelais",
-     "name": "Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut, Flaeche 60 x 40)",
-     "screw": "M3 (Annahme Lochraster D3)",
-     "note": "Vorschlag",
-     "standoff": 6.0,
-     "top": 40.1,
+     "name": "Doppelsockel Hilfsrelais Zuendschalter + Parkmodus-Relais (Hella 4RD wie am Traeger, Sockel aus relais-box)",
+     "screw": "4 x M3 durch die Laschen des gedruckten Doppelsockels (Flachsteckhuelsen 6,3 von unten eingerastet)",
+     "note": "Festgelegt User 2026-12-22: 2 Zusatzrelais in gedruckten Sockeln; Adern der Hueslen gehen unten in den Freiraum (Hoehe = Dom)",
+     "standoff": 16.0,
+     "top": 84.1,
      "nut": "M3",
      "n": 4,
-     "screw_len": 8
+     "screw_len": 12
     },
     {
      "key": "dioden",
