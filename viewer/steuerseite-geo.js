@@ -1,7 +1,7 @@
 // Geometry of the relay box control side in mm, top view: Heck on top (Y = 0 at the rear end wall), X from the
 // outer side wall (0) over the angle wall (190..240) to the load side (430). Same frame as relaisbox-plan.json.
 // Box frame of tools/relaisbox_inner.py (x forward, y left, mm) maps as X = y + 215, Y = x + 250.
-// Trays and the six parts placed there come from tools/relaisbox_inner.py layout() (run 2026-12-21); parts added
+// Trays and the six parts placed there come from tools/relaisbox_inner.py layout() (run 2026-12-22, foam gaps); parts added
 // after 2026-11-25 (FK block, FA, Anlasser-Relais, small relays of the Hilfsrelais) are Vorschlag Claude 2026-12-21.
 // The Kl.-15 distributor is gone (Festgelegt User 2026-12-21): 6-way fuse box on the load side next to the rail (KASTEN). Nucleo after ST UM1724 (board 70 x 82.5, morpho CN7/CN10 2 x 19, pitch 2.54),
 // CN7 plug-on board as built 2026-11-20 (Relaisbox.md), positions within a few mm (Hypothese).
@@ -9,26 +9,26 @@
 import { layoutOf } from './relaisbox-route.js';
 
 export const BOX = { w: 430, l: 500, wall: 1.5, flange: 25, steg: [190, 240], notches: [100, 250, 400], notchW: 80, beams: [[105, 135], [390, 420]] };
-export const CH = { x0: 27, x1: 188.5 };                       // tray width (TY0/TY1 of relaisbox_inner.py)
+export const CH = { x0: 27, x1: 188 };                       // tray width (TY0/TY1 of relaisbox_inner.py)
 export const toDraw = (x, y) => [y + 215, x + 250];
 const r2 = (v) => Math.round(v * 100) / 100;
 
 // trays from relaisbox_inner.py layout(): x0/x1 in the box frame -> Y in the drawing
 export const TRAYS = [
-  { key: 'S', name: 'Wanne S – Speeduino', x0: -247.5, x1: -125.5 },
-  { key: 'N', name: 'Wanne N – Nucleo + ULN', x0: -125.0, x1: 14.0 },
-  { key: 'K', name: 'Wanne K – Kleinrelais, Dioden, Masse', x0: 14.5, x1: 83.5 },
-  { key: 'U', name: 'Wanne U – Wandler + Erweiterung', x0: 84.0, x1: 247.5, fan: 33 },
+  { key: 'S', name: 'Wanne S – Speeduino', x0: -246.5, x1: -124.5 },
+  { key: 'N', name: 'Wanne N – Nucleo + ULN', x0: -124.0, x1: 15.0 },
+  { key: 'K', name: 'Wanne K – Kleinrelais, Dioden, Masse', x0: 15.5, x1: 84.5 },
+  { key: 'U', name: 'Wanne U – Wandler + Erweiterung', x0: 85.0, x1: 246.5, fan: 33 },
 ].map((t) => ({ ...t, y0: t.x0 + 250, y1: t.x1 + 250 }));
 
 // parts placed by relaisbox_inner.py (centre x/y in the box frame, rot = angle of u)
 const PLACED = {
-  speeduino: { x: -180.5, y: -88.0, rot: -90 },
-  nucleo: { x: -48.5, y: -104.0, rot: 90 },
-  uln: { x: -24.5, y: -44.5, rot: 0 },
-  kleinrelais: { x: 49.0, y: -140.0, rot: 0 },
-  dioden: { x: 49.0, y: -62.0, rot: 0 },
-  masse: { x: 49.0, y: -38.0, rot: 0 },
+  speeduino: { x: -179.5, y: -88.0, rot: -90 },
+  nucleo: { x: -47.5, y: -104.0, rot: 90 },
+  uln: { x: -23.5, y: -44.5, rot: 0 },
+  kleinrelais: { x: 50.0, y: -140.0, rot: 0 },
+  dioden: { x: 50.0, y: -62.0, rot: 0 },
+  masse: { x: 50.0, y: -38.0, rot: 0 },
 };
 export function partXY(key, u, v) {
   const p = PLACED[key], a = (p.rot * Math.PI) / 180;

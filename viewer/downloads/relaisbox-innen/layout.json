@@ -5,21 +5,21 @@
  "lid": 108.4,
  "ty": [
   -188.0,
-  -26.5
+  -27.0
  ],
  "trays": [
   {
    "key": "S",
    "name": "Wanne Speeduino",
-   "x0": -247.5,
-   "x1": -125.5,
+   "x0": -246.5,
+   "x1": -124.5,
    "size": [
     122.0,
-    161.5,
+    184.5,
     24.0
    ],
    "stud": [
-    -180.5,
+    -179.5,
     -176.0
    ],
    "fan": null,
@@ -27,7 +27,7 @@
     {
      "key": "speeduino",
      "name": "Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)",
-     "screw": "6 x M3 x 10 Kunststoffschraube in die Mega-Loecher (D3.2); Shield hat keine eigenen Loecher",
+     "screw": "M3 in die Mega-Loecher (D3.2), Mutter seitlich im Dom; Mega vor dem Shield verschrauben",
      "note": "IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar",
      "standoff": 6.0,
      "top": 58.5
@@ -38,15 +38,15 @@
   {
    "key": "N",
    "name": "Wanne Nucleo + ULN",
-   "x0": -125.0,
-   "x1": 14.0,
+   "x0": -124.0,
+   "x1": 15.0,
    "size": [
     139.0,
-    161.5,
+    185.0,
     32.0
    ],
    "stud": [
-    -55.5,
+    -54.5,
     -176.0
    ],
    "fan": null,
@@ -54,7 +54,7 @@
     {
      "key": "nucleo",
      "name": "Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)",
-     "screw": "4 x M2 x 8 in die Eckbohrungen der CN7-Platine (~D2, Scan)",
+     "screw": "M2 in die Eckbohrungen der CN7-Platine (~D2, Scan), Mutter seitlich im Dom",
      "note": "Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten",
      "standoff": 20.0,
      "top": 57.0
@@ -73,15 +73,15 @@
   {
    "key": "K",
    "name": "Wanne Kleinrelais / Dioden / Masse",
-   "x0": 14.5,
-   "x1": 83.5,
+   "x0": 15.5,
+   "x1": 84.5,
    "size": [
     69.0,
-    161.5,
+    184.5,
     24.0
    ],
    "stud": [
-    49.0,
+    50.0,
     -176.0
    ],
    "fan": null,
@@ -89,7 +89,7 @@
     {
      "key": "kleinrelais",
      "name": "Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut, Flaeche 60 x 40)",
-     "screw": "4 x M3 (Annahme Lochraster D3)",
+     "screw": "M3 (Annahme Lochraster D3)",
      "note": "Vorschlag",
      "standoff": 6.0,
      "top": 39.5
@@ -97,10 +97,10 @@
     {
      "key": "dioden",
      "name": "Bremslicht-Dioden-ODER, Klemmleiste (festgelegt 2026-10-24)",
-     "screw": "2 x M3",
+     "screw": "M3",
      "note": "Vorschlag",
-     "standoff": 4.0,
-     "top": 33.5
+     "standoff": 6.0,
+     "top": 35.5
     },
     {
      "key": "masse",
@@ -116,11 +116,11 @@
   {
    "key": "U",
    "name": "Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn",
-   "x0": 84.0,
-   "x1": 247.5,
+   "x0": 85.0,
+   "x1": 246.5,
    "size": [
-    163.5,
     161.5,
+    184.5,
     98.5
    ],
    "stud": [
@@ -128,7 +128,7 @@
     -176.0
    ],
    "fan": [
-    222.5,
+    221.5,
     -100.0,
     74.0
    ],

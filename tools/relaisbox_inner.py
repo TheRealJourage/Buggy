@@ -38,10 +38,18 @@ UNDER_FLANGE = TUB_H - T_SHEET
 LID_UNDER = TUB_H + 3.0                         # lid underside, gasket squeezed to 3
 
 # --- trays -------------------------------------------------------------------------------------------------
-CLR_END = 1.0                   # to each end wall; measure the welded tub and adjust
+# User 2026-12-22: parts sit firmly on the tray (screws/clips), the tray itself sits loosely in the box and is
+# clamped by foam rubber (Moosgummi) glued to its edges -> gaps sized for foam, not for a press fit.
+FOAM = dict(t=3.0, gap=2.0)     # foam thickness / gap it fills (squeezed 3 -> 2); thickness = Vorschlag Claude
+CLR_END = FOAM['gap']           # row ends to the end walls (foam)
 CLR_JOINT = 0.5                 # between trays
-TY1 = CH_Y_IN - 1.5             # inner edge (angle wall side)
-TY0 = OPEN_Y_OUT + 2.0          # outer edge stays inside the opening -> vertical drop-in
+TY1 = CH_Y_IN - FOAM['gap']     # inner edge (angle wall side, foam)
+TY0 = OPEN_Y_OUT + 2.0          # outer edge stays inside the opening
+NOSE = dict(w=12.0, inset=15.0)  # outer noses under the flange to the side wall (foam on the tip): stop sideways drift
+NUTS = {'M2': dict(d=2.4, af=4.0, h=1.6, boss=7.0), 'M3': dict(d=3.4, af=5.5, h=2.4, boss=9.0)}
+NUT_CEIL = 2.5                  # boss material between nut slot and PCB
+PIN_KEEP = dict(r=1.4, h=2.5)   # relief in a boss top around a through-hole pin of the board above (pin + solder, Hypothese)
+SCREWS = (6, 8, 10, 12, 16, 20, 25)
 GAP = 8.0                       # air gap under the trays (runners)
 FT = 4.0                        # tray floor (4 mm: room for M3 nut traps)
 WT = 2.4                        # wall thickness (6 perimeters at 0.4)
@@ -57,19 +65,23 @@ MOUNT_Z = FLOOR + GAP + FT      # tray floor top
 # --- parts (sources: .research-relaisbox-mech.md, scan 2026-11-21, Vault Relaisbox.md) -------------------------
 # u/v = part frame, rot = angle of u in the box frame, env = (u0, u1, v0, v1, z0, z1) above the standoff top.
 MEGA_HOLES = [(13.47, 31.74), (14.74, 80.00), (65.54, 36.82), (65.54, 64.76), (89.67, 80.00), (96.02, 31.74)]
+# Mega header pins next to holes (Mega frame -> shield frame x - 0.5, y + 29.2): SCL (18.796, 50.8) primary in
+# .research-relaisbox-mech.md; D21 (86.36, 50.8) and A6 (66.04, 2.54) from the standard header pitch = Hypothese
+MEGA_PINS = [(18.796 - 0.5, 50.8 + 29.2), (86.36 - 0.5, 50.8 + 29.2), (66.04 - 0.5, 2.54 + 29.2)]
 CN7_C, CN7_HOLE = (-26.5, -18.2), (27.45, 37.95)
 PARTS = {
     'speeduino': dict(
         name='Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)', rot=-90,
-        holes=[(hx - 50, hy - 50) for hx, hy in MEGA_HOLES], boss_d=7.0, pilot=2.6, standoff=6.0,
-        screw='6 x M3 x 10 Kunststoffschraube in die Mega-Loecher (D3.2); Shield hat keine eigenen Loecher',
+        holes=[(hx - 50, hy - 50) for hx, hy in MEGA_HOLES], nut='M3', pcb=1.6, standoff=6.0,
+        pins=[(px - 50, py - 50) for px, py in MEGA_PINS],
+        screw='M3 in die Mega-Loecher (D3.2), Mutter seitlich im Dom; Mega vor dem Shield verschrauben',
         env=[(-50.53, 51.07, -20.8, 32.54, 0, 1.6), (-56.84, -41.09, 11.4, 23.2, 1.6, 12.6),
              (-50.0, 50.0, -50.0, 50.0, 12.6, 14.2), (-50.0, 50.0, -50.0, 50.0, 14.2, 39.0)],
         vent=True, note='IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar'),
     'nucleo': dict(
         name='Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)', rot=90,
         holes=[(CN7_C[0] + sx * CN7_HOLE[0], CN7_C[1] + sy * CN7_HOLE[1]) for sx in (-1, 1) for sy in (-1, 1)],
-        boss_d=6.0, pilot=1.7, standoff=20.0, screw='4 x M2 x 8 in die Eckbohrungen der CN7-Platine (~D2, Scan)',
+        nut='M2', pcb=1.6, standoff=20.0, screw='M2 in die Eckbohrungen der CN7-Platine (~D2, Scan), Mutter seitlich im Dom',
         env=[(CN7_C[0] - 30, CN7_C[0] + 30, CN7_C[1] - 40, CN7_C[1] + 40, 0, 1.6), (-61.0, -56.5, -25.0, 5.0, 0, 8.0),
              (22.5, 39.5, -39.5, 11.5, 0, 12.0), (CN7_C[0] - 30, -35.0, CN7_C[1] - 40, CN7_C[1] - 15, 1.6, 21.6),
              (-35.0, 35.0, -41.25, 41.25, 10.9, 12.5), (-35.0, 35.0, -41.25, 41.25, 12.5, 23.5),
@@ -77,18 +89,18 @@ PARTS = {
         vent=False, note='Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten'),
     'uln': dict(
         name='ULN2003-Treiberplatine (gebaut 2026-11-07, ca. 65 x 30 x 10, Loecher unbekannt)', rot=0,
-        holes=[], boss_d=0, pilot=0, standoff=3.0, screw='Randfuehrung + 2 Kabelbinder',
+        holes=[], standoff=3.0, screw='Randfuehrung + 2 Kabelbinder',
         edges=[(0, 17.0, 69.0, 2.0, 8.0), (0, -17.0, 69.0, 2.0, 8.0), (-34.5, 0, 2.0, 36.0, 8.0), (34.5, 0, 2.0, 36.0, 8.0),
                (0, 8.0, 60.0, 2.0, 3.0), (0, -8.0, 60.0, 2.0, 3.0)],
         ties=[(-28.0, 0), (28.0, 0)], env=[(-32.5, 32.5, -15.0, 15.0, 0, 11.0)],
         vent=True, note='am mittleren Wandausschnitt (x = 0): kurze Buendel A/B/C zum Relaistraeger; NTC hier'),
     'kleinrelais': dict(
         name='Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut, Flaeche 60 x 40)', rot=0,
-        holes=[(-26, -16), (26, -16), (-26, 16), (26, 16)], boss_d=6.0, pilot=2.6, standoff=6.0,
-        screw='4 x M3 (Annahme Lochraster D3)', env=[(-30, 30, -20, 20, 0, 20.0)], vent=False, note='Vorschlag'),
+        holes=[(-26, -16), (26, -16), (-26, 16), (26, 16)], nut='M3', pcb=1.6, standoff=6.0,
+        screw='M3 (Annahme Lochraster D3)', env=[(-30, 30, -20, 20, 0, 20.0)], vent=False, note='Vorschlag'),
     'dioden': dict(
         name='Bremslicht-Dioden-ODER, Klemmleiste (festgelegt 2026-10-24)', rot=0,
-        holes=[(-18, 0), (18, 0)], boss_d=7.0, pilot=2.6, standoff=4.0, screw='2 x M3',
+        holes=[(-18, 0), (18, 0)], nut='M3', pcb=1.6, standoff=6.0, screw='M3',
         env=[(-22, 22, -9, 9, 0, 16.0)], vent=False, note='Vorschlag'),
     'masse': dict(
         name='Zentraler Massepunkt (festgelegt 2026-11-06), Schiene/Bolzen, Ausfuehrung offen', rot=0,
@@ -163,6 +175,7 @@ def layout():
             p = dict(PARTS[key], key=key, x=cx + dx, y=y)
             t['placed'].append(p)
         t['stud'] = (cx, STUD['y'])
+        t['noses'] = (t['x0'] + NOSE['inset'], (t['body1'] if t.get('fan') else t['x1']) - NOSE['inset'])
         out.append(t)
         x = t['x1'] + CLR_JOINT
     return out
@@ -191,6 +204,10 @@ def build_tray(t):
     # runners underneath, along x (air flows lengthwise)
     for y in (TY0 + 6, -140.0, -80.0, TY1 - 6):
         adds.append(box(x1 - x0 - 2 * CHAMF, RUNNER_W, GAP, (x0 + x1) / 2, y, FLOOR))
+    # outer noses under the flange, foam on the tip against the side wall
+    ny0 = CH_Y_OUT + FOAM['gap']
+    for nx in t['noses']:
+        adds.append(box(NOSE['w'], TY0 + 6 - ny0, GAP + FT, nx, (TY0 + 6 + ny0) / 2, FLOOR))
     # cable notches: inner wall at each angle-wall notch inside the tray, both end walls in the middle
     for nx in NOTCH_X:
         if x0 + 15 < nx < x1 - 15:
@@ -203,10 +220,9 @@ def build_tray(t):
     cuts.append(Pos(sx, sy, FLOOR_Z - 1) * extrude(Polygon(*slot_pts(0, 0, STUD['d'] / 2, STUD['slot']), align=None), FT + STUD['boss_h'] + 2))
     # parts
     for p in t['placed']:
-        for hx, hy in p['holes']:
-            x, y = to_box(p, hx, hy)
-            adds.append(cyl(p['boss_d'], p['standoff'], x, y, MOUNT_Z))
-            cuts.append(cyl(p['pilot'], p['standoff'] + 2, x, y, MOUNT_Z - 1.5))
+        a, c = bosses(p, MOUNT_Z)
+        adds += a
+        cuts += c
         for e in p.get('edges', []):
             x, y = to_box(p, e[0], e[1])
             w, d = (e[2], e[3]) if p['rot'] in (0, 180) else (e[3], e[2])
@@ -237,6 +253,73 @@ def build_tray(t):
     return tray
 
 
+def boss_d(p):
+    return NUTS[p['nut']]['boss'] if p.get('nut') else p.get('boss_d', 0)
+
+
+def bosses(p, z0):
+    """Standoffs for a board: through hole, hex nut slot open towards the board centre (nut goes in before the
+    board), NUT_CEIL of material between nut and PCB; relief around through-hole pins of the board above."""
+    adds, cuts = [], []
+    if not p['holes']:
+        return adds, cuts
+    cu = sum(h[0] for h in p['holes']) / len(p['holes'])
+    cv = sum(h[1] for h in p['holes']) / len(p['holes'])
+    top = z0 + p['standoff']
+    for hx, hy in p['holes']:
+        x, y = to_box(p, hx, hy)
+        if p.get('nut'):
+            n = NUTS[p['nut']]
+            adds.append(cyl(n['boss'], p['standoff'], x, y, z0))
+            cuts.append(cyl(n['d'], p['standoff'] + 2, x, y, z0 - 1))
+            mx, my = to_box(p, cu, cv)
+            ang = math.degrees(math.atan2(my - y, mx - x))
+            sh = n['h'] + 0.3
+            slot = Box(n['boss'], n['af'] + 0.3, sh).rotate(Axis.Z, ang)
+            r = n['boss'] / 2
+            cuts.append(Pos(x + r * math.cos(math.radians(ang)), y + r * math.sin(math.radians(ang)),
+                            top - NUT_CEIL - sh / 2) * slot)
+            cuts.append(Pos(x, y, top - NUT_CEIL - sh) * extrude(hex_poly(n['af'] + 0.3), sh).rotate(Axis.Z, ang + 60))
+        else:
+            adds.append(cyl(p['boss_d'], p['standoff'], x, y, z0))
+            cuts.append(cyl(p['pilot'], p['standoff'] + 2, x, y, z0 - 1.5))
+    for u, v in p.get('pins', []):
+        x, y = to_box(p, u, v)
+        cuts.append(cyl(2 * PIN_KEEP['r'], PIN_KEEP['h'] + 1, x, y, top - PIN_KEEP['h']))
+    return adds, cuts
+
+
+def hex_poly(af):
+    r = af / math.sqrt(3)
+    return Polygon(*[(r * math.cos(math.radians(60 * k)), r * math.sin(math.radians(60 * k))) for k in range(6)], align=None)
+
+
+def screw_len(p):
+    """Shortest standard screw: PCB + ceiling + nut, tip at least flush with the nut."""
+    need = p['pcb'] + NUT_CEIL + 0.3 + NUTS[p['nut']]['h']
+    return next(L for L in SCREWS if L >= need + 1.0), need
+
+
+def probe(key, t=2.0, bar=7.0):
+    """Quick test print: only the standoffs of one part on a thin ladder of bars (hole pattern, nut slots, pin
+    relief, screw length checked on the real board before printing the whole tray)."""
+    p = dict(PARTS[key], key=key, x=0.0, y=0.0, rot=0)
+    pts = p['holes']
+    cu, cv = sum(h[0] for h in pts) / len(pts), sum(h[1] for h in pts) / len(pts)
+    ring = sorted(pts, key=lambda h: math.atan2(h[1] - cv, h[0] - cu))
+    solid = None
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        seg = Pos((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, t / 2) * Box(math.dist(a, b), bar, t).rotate(Axis.Z, ang)
+        solid = seg if solid is None else solid + seg
+    adds, cuts = bosses(p, t)
+    for a in adds:
+        solid += a
+    for c in cuts:
+        solid -= c
+    return solid
+
+
 def hexagon(x, y, z, h):
     r = NUT_GRID['hex'] / 2
     pts = [(x + r * math.cos(math.radians(30 + 60 * k)), y + r * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
@@ -260,7 +343,7 @@ def vents(p):
     out = []
     for yy in frange(y0 + 10, y1 - 10, 8.0):
         for xx in frange(x0 + 14, x1 - 14, 26.0):
-            if all(math.dist((xx, yy), to_box(p, hx, hy)) > p.get('boss_d', 0) / 2 + 14 for hx, hy in p['holes']):
+            if all(math.dist((xx, yy), to_box(p, hx, hy)) > boss_d(p) / 2 + 14 for hx, hy in p['holes']):
                 out.append(box(20.0, 3.0, FT + 2, xx, yy, FLOOR_Z - 1))
     return out
 
@@ -331,6 +414,31 @@ def checks(trays, solids):
             fx, fy, fz = t['fan_pos']
             rep(fx + FAN['depth'] / 2 <= t['x1'] - WT and fz + FAN['size'] / 2 <= FAN['wall_top'],
                 f'Luefter 40 x 40 x 10 in der Kammer, Mitte z {fz:.0f}, vor der Stirnwand {t["x1"] - WT - fx - FAN["depth"] / 2:.0f} mm frei')
+    # foam concept (User 2026-12-22): tray loose in the box, foam at the ends, the angle wall and on the noses
+    ch_w = CH_Y_IN - CH_Y_OUT
+    w_all = TY1 - (CH_Y_OUT + FOAM['gap'])
+    h_tray = GAP + FT + WH
+    diag = max(w_all * math.cos(a) + h_tray * math.sin(a) for a in [math.radians(k / 10) for k in range(0, 900)])
+    rep(diag <= ch_w - 1.0, f'Wanne mit Nasen schraeg einsetzbar (ohne Module): groesste Breite beim Kippen {diag:.1f} mm < Kanal {ch_w:.1f} - 1')
+    for t in trays:
+        segs = [(t['x0'], t['x1'])]
+        for nx in NOTCH_X:
+            segs = [s for a, b in segs for s in ((a, min(b, nx - 40)), (max(a, nx + 40), b)) if s[1] - s[0] > 0]
+        contact = sum(b - a for a, b in segs)
+        rep(contact >= 20, f'Wanne {t["key"]}: Moosgummi an der Winkelwand liegt auf {contact:.0f} mm an (Ausschnitte 80 mm abgezogen, min. 20)')
+        if t.get('fan'):
+            bx = t['baffle_x']
+            rep(all(abs(nx - (bx + 8.5)) > NOSE['w'] / 2 + 10 + 1 for nx in t['noses']), f'Wanne {t["key"]}: Nasen frei vom Schott')
+        for p in t['placed']:
+            if p.get('nut'):
+                n = NUTS[p['nut']]
+                rep(p['standoff'] >= NUT_CEIL + n['h'] + 0.3 + 0.8, f'{t["key"]}/{p["key"]}: Mutterschlitz {p["nut"]} passt in den {p["standoff"]:.0f}-mm-Dom')
+                L, need = screw_len(p)
+                rep(True, f'{t["key"]}/{p["key"]}: Schraube {p["nut"]} x {L} (noetig {need:.1f} mm), {len(p["holes"])} Stueck + Muttern')
+            for u, v in p.get('pins', []):
+                dmin = min(math.dist((u, v), h) for h in p['holes'])
+                d = NUTS[p['nut']]['d'] if p.get('nut') else p['pilot']
+                rep(dmin - PIN_KEEP['r'] >= d / 2 + 0.4, f'{t["key"]}/{p["key"]}: Freistich fuer Stift bei ({u:.1f}, {v:.1f}) laesst {dmin - PIN_KEEP["r"] - d / 2:.2f} mm Wand am Schraubloch')
     rep(OPEN_Y_OUT < STUD['y'] - STUD['boss'] / 2, f'Bolzen bei y {STUD["y"]:.0f}: Mutter von oben erreichbar (nicht unter dem Flansch)')
     return ok, res
 
@@ -368,6 +476,11 @@ if __name__ == '__main__':
             bf = baffle(t['baffle_x'])
             export_stl(bf, str(OUT / 'schott.stl'))
             export_step(bf, str(OUT / 'schott.step'))
+    pr = probe('speeduino')
+    export_stl(pr, str(OUT / 'probe-speeduino.stl'))
+    export_step(pr, str(OUT / 'probe-speeduino.step'))
+    bb = pr.bounding_box()
+    print(f'Probe Speeduino: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f} mm, Volumen {pr.volume / 1000:.1f} cm3')
     (OUT / 'layout.json').write_text(json.dumps(layout_json(trays, solids), indent=1, ensure_ascii=False))
     print('ALLE PRUEFUNGEN OK' if ok else 'PRUEFUNG FEHLGESCHLAGEN')
     raise SystemExit(0 if ok else 1)
