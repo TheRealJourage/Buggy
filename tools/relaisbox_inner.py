@@ -128,6 +128,9 @@ PARTS = {
              (-35.0, 35.0, -41.25, 41.25, 10.9, 12.5), (-35.0, 35.0, -41.25, 41.25, 12.5, 23.5),
              (4.0, 12.0, 41.25, 72.0, 10.9, 19.0)],
         corners=dict(pts=[(-35.0, 41.25), (35.0, 41.25)], shelf=3.0, t=1.6, clr=0.4, above=1.5, post=7.0),
+        # CN10 strip (22.5..39.5 x -39.5..11.5, same level as the CN7 board): wires soldered on top and led out sideways /
+        # towards the tab end, underside only solder joints (User 2026-12-22) -> pad with foam pressing it up onto the pins
+        pad=dict(rect=(23.5, 38.5, -38.5, 10.5), foam=3.0, squeeze=0.5, wall=2.0),
         vent=False, note='Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten; Nucleo-Ecken oben auf 2 Eckstuetzen (User 2026-12-22)'),
     'uln': dict(
         name='ULN2003-Treiberplatine (gebaut, 62,4 x 29,4, gemessen 2026-12-22, keine Loecher)', rot=0,
@@ -273,6 +276,8 @@ def build_tray(t):
             adds += fence(p, MOUNT_Z)
         if p.get('corners'):
             adds += corner_posts(p, MOUNT_Z)
+        if p.get('pad'):
+            adds += foam_pad(p, MOUNT_Z)
         if p.get('vent'):
             cuts += vents(p)
     # free zones: M3 nut grid (trap underneath) + tie slots
@@ -453,6 +458,18 @@ def corner_posts(p, z0):
     return [Pos(p['x'], p['y'], 0) * s.rotate(Axis.Z, p['rot']) for s in local]
 
 
+def foam_pad(p, z0):
+    """Pad under the CN10 strip: hollow block (top plate + walls) up to strip bottom - foam + squeeze; the foam (3 mm
+    Moosgummi, Vorschlag) presses the strip gently up onto the Nucleo pins. Inset 1 mm from the strip edges."""
+    d = p['pad']
+    u0, u1, v0, v1 = d['rect']
+    h = p['standoff'] - d['foam'] + d['squeeze']
+    w, l = u1 - u0, v1 - v0
+    cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
+    solid = box(w, l, h, cu, cv, z0) - box(w - 2 * d['wall'], l - 2 * d['wall'], h - d['wall'], cu, cv, z0 - 0.01)
+    return [Pos(p['x'], p['y'], 0) * solid.rotate(Axis.Z, p['rot'])]
+
+
 def upper_screw(p):
     up = p['upper']
     need = p.get('lug', 0.0) + 1.6 + up['bite']
@@ -503,6 +520,10 @@ def probe(key, t=2.0, bar=7.0):
     adds, cuts = bosses(p, t)
     if p.get('corners'):
         adds += corner_posts(p, t)
+    if p.get('pad'):
+        adds += foam_pad(p, t)
+        u0, u1, v0, v1 = p['pad']['rect']
+        adds.append(box(bar, v1 - v0, t, (u0 + u1) / 2, (v0 + v1) / 2, 0))   # foot on the ladder
     for a in adds:
         solid += a
     for c in cuts:
@@ -707,13 +728,15 @@ def probe_info(q, solid):
                           ['Domhöhe unter der CN7-Platine (Kabel und Lötstellen nach unten)', f'{q["standoff"]:.0f} mm, Hypothese', True],
                           ['Unterseite CN7-Platine → Unterseite Nucleo (9,3 frei, User 2026-11-20, + 1,6)', '10,9 mm', False],
                           ['Lage Nucleo zur CN7-Platine aus dem Scan', '± 2 mm, Hypothese', True],
-                          ['Eckstützen an den 2 Nucleo-Ecken der ST-LINK-Seite (User 2026-12-22): 3 mm Auflage, Rand 1,5 mm über dem Nucleo', 'Unterseite frei = Hypothese', True]],
+                          ['Eckstützen an den 2 Nucleo-Ecken der ST-LINK-Seite (User 2026-12-22): 3 mm Auflage, Rand 1,5 mm über dem Nucleo; Unterseite dort frei', 'Hypothese', True],
+                          ['Podest unter dem CN10-Streifen (User 2026-12-22), 1 mm kleiner als der Streifen, Oberkante 17,5 mm, 3 mm Moosgummi drauf, 0,5 mm gedrückt; Lage aus dem Scan ± 2 mm', 'Hypothese', True]],
                     checks=['3 Schrauben treffen die Eckbohrungen der CN7-Platine und ziehen fest',
                             'Ecke unter dem Nucleo sitzt auf dem Stift',
                             'Kabel und Lötstellen unter der CN7-Platine stoßen nicht auf (20-mm-Dome)',
                             'Nucleo-Lappenloch trifft seinen Dom, Schraube zieht fest',
                             'Nucleo wird weder hochgedrückt noch heruntergezogen',
-                            'Die 2 Eckstützen an der ST-LINK-Seite tragen die Nucleo-Ecken, unter den Ecken stößt nichts auf (3-mm-Auflage)'],
+                            'Die 2 Eckstützen an der ST-LINK-Seite tragen die Nucleo-Ecken, unter den Ecken stößt nichts auf (3-mm-Auflage)',
+                            'CN10-Streifen: 3 mm Moosgummi auf dem Podest drückt ihn leicht nach oben, Lötstellen liegen auf, keine Ader eingeklemmt'],
                     labels=labels)
     b = q['clip']
     return dict(key='probe-uln', title='Probe ULN-Klickhalter', file='probe-uln', hull='huelle-probe-uln.stl',

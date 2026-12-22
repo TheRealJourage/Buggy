@@ -301,11 +301,11 @@
    "file": "probe-nucleo",
    "hull": "huelle-probe-nucleo.stl",
    "size": [
-    94.5,
+    96.0,
     102.6,
     36.0
    ],
-   "volume_cm3": 11.2,
+   "volume_cm3": 17.1,
    "text": "Dome für den Nucleo-Stapel: die CN7-Platine wird an 3 Ecken geschraubt, die Ecke unter dem Nucleo steckt auf einem Stift; der Nucleo wird zusätzlich am Lappenloch auf einen eigenen Dom geschraubt. Keine Muttern.",
    "rows": [
     [
@@ -344,8 +344,13 @@
      true
     ],
     [
-     "Eckstützen an den 2 Nucleo-Ecken der ST-LINK-Seite (User 2026-12-22): 3 mm Auflage, Rand 1,5 mm über dem Nucleo",
-     "Unterseite frei = Hypothese",
+     "Eckstützen an den 2 Nucleo-Ecken der ST-LINK-Seite (User 2026-12-22): 3 mm Auflage, Rand 1,5 mm über dem Nucleo; Unterseite dort frei",
+     "Hypothese",
+     true
+    ],
+    [
+     "Podest unter dem CN10-Streifen (User 2026-12-22), 1 mm kleiner als der Streifen, Oberkante 17,5 mm, 3 mm Moosgummi drauf, 0,5 mm gedrückt; Lage aus dem Scan ± 2 mm",
+     "Hypothese",
      true
     ]
    ],
@@ -355,7 +360,8 @@
     "Kabel und Lötstellen unter der CN7-Platine stoßen nicht auf (20-mm-Dome)",
     "Nucleo-Lappenloch trifft seinen Dom, Schraube zieht fest",
     "Nucleo wird weder hochgedrückt noch heruntergezogen",
-    "Die 2 Eckstützen an der ST-LINK-Seite tragen die Nucleo-Ecken, unter den Ecken stößt nichts auf (3-mm-Auflage)"
+    "Die 2 Eckstützen an der ST-LINK-Seite tragen die Nucleo-Ecken, unter den Ecken stößt nichts auf (3-mm-Auflage)",
+    "CN10-Streifen: 3 mm Moosgummi auf dem Podest drückt ihn leicht nach oben, Lötstellen liegen auf, keine Ader eingeklemmt"
    ],
    "labels": [
     {
