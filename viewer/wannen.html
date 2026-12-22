@@ -113,7 +113,7 @@ async function show(id) {
       label('Header-Stift', new THREE.Vector3(u, v, pcbZ + 6), '#f0b54a');
     }
     P.holes.forEach(([u, v], i) => label(`Mega-Stift ${i + 1}`, new THREE.Vector3(u, v, pcbZ + 2), '#9fd4ff'));
-    P.shield.forEach(([u, v], i) => label(`Speeduino ${P.shield_holes[i].name}`, new THREE.Vector3(u, v, pcbZ + 1.6 + P.shield_gap + 3), '#7fd17f'));
+    P.shield.forEach(([u, v], i) => label(`Speeduino ${P.shield_holes[i].name}`, new THREE.Vector3(u, v, pcbZ + P.shield_stack + 3), '#7fd17f'));
     label('Mega + Shield (Hülle)', new THREE.Vector3(0, 0, pcbZ + 42), '#8fd19e');
   } else if (id === 'schott') {
     main = await loadStl('schott.stl', trayMat, group);
@@ -186,8 +186,8 @@ function panel(id) {
       <tr><td>Volumen</td><td class="r">${fmt(P.volume_cm3)} cm³</td></tr>
       <tr><td>Rahmen / Dom unter dem Mega</td><td class="r">${fmt(P.plate)} / ${fmt(P.standoff)} mm</td></tr>
       <tr class="hyp"><td>Stift Ø ${fmt(P.peg.d)} im Mega-Loch Ø 3,2, ${fmt(P.peg.h)} hoch (Spiel für PETG geschätzt)</td><td class="r">Hypothese</td></tr>
-      <tr><td>Schrauben Speeduino (durch Bauteillasche + Platine)</td><td class="r">${P.shield.length} × M3 × ${P.shield_screw} + ${P.shield.length} Muttern</td></tr>
-      <tr class="hyp"><td>Abstand Mega-Oberseite → Speeduino-Unterseite = Domhöhe; vor dem Druck messen</td><td class="r">${fmt(P.shield_gap)} mm, Hypothese</td></tr>
+      <tr><td>Schrauben Speeduino (durch Bauteillasche + Platine)</td><td class="r">${P.shield.length} × 3 mm × ${P.shield_screw}, ohne Mutter</td></tr>
+      <tr><td>Unterseite Mega → Unterseite Speeduino (gemessen User 2026-12-22)</td><td class="r">${fmt(P.shield_stack)} mm</td></tr>
       <tr class="hyp"><td>Dicke der Bauteillasche unter dem Schraubenkopf</td><td class="r">${fmt(P.shield_lug)} mm, Hypothese</td></tr>
       <tr class="hyp"><td>Lage der Header-Stifte D21 und A6 aus dem Rastermaß (SCL aus der Quelle)</td><td class="r">Hypothese</td></tr>
       </table>
@@ -196,8 +196,7 @@ function panel(id) {
         'Mega rutscht auf alle 6 Stifte, ohne zu klemmen und ohne viel Spiel',
         'Header-Stifte unter dem Mega stoßen nicht auf (goldene Stifte, Freistiche oben in 3 Domen)',
         'Mega liegt plan auf allen 6 Domen',
-        'M3-Mutter rutscht in die Schlitze der 3 Speeduino-Dome',
-        `Speeduino-Dome treffen Q2, MAP rechts und U8; Schraube M3 × ${P.shield_screw} greift`,
+        `Speeduino-Dome treffen Q2, MAP rechts und U8; Schraube 3 × ${P.shield_screw} zieht im Kernloch Ø 2,5 fest`,
         'Speeduino liegt auf den Domen auf, ohne auf die Stiftleisten gedrückt oder hochgezogen zu werden',
       ]) + '<div style="margin-top:6px">Was nicht passt, an Claude melden. Wanne S wird dann angepasst.</div>';
   } else if (id === 'schott') {

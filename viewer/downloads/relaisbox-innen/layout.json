@@ -37,7 +37,7 @@
    "size": [
     122.0,
     184.5,
-    30.6
+    30.5
    ],
    "stud": [
     -179.5,
@@ -55,7 +55,7 @@
      "screw": "Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)",
      "note": "IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar",
      "standoff": 6.0,
-     "top": 58.5,
+     "top": 58.4,
      "nut": null,
      "n": 6,
      "screw_len": null
@@ -207,9 +207,9 @@
   "size": [
    100.5,
    92.5,
-   20.6
+   20.5
   ],
-  "volume_cm3": 8.5,
+  "volume_cm3": 9.1,
   "plate": 2.0,
   "standoff": 6.0,
   "peg": {
@@ -239,7 +239,7 @@
     "d": 3.5
    }
   ],
-  "shield_gap": 11.0,
+  "shield_stack": 12.5,
   "shield_lug": 1.3,
   "shield_screw": 10,
   "shield": [

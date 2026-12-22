@@ -53,13 +53,14 @@ SCREWS = (6, 8, 10, 12, 16, 20, 25)
 # User 2026-12-22: the Speeduino stays on the Mega. The Mega only sits on printed pegs in its 6 holes (not screwed);
 # the Speeduino shield is screwed at its own holes. Peg diameter vs. hole 3.2 = Hypothese, check on the probe.
 PEG = dict(d=2.8, h=2.6, chamfer=0.6)
-SHIELD_GAP = 11.0               # Mega PCB top -> shield PCB bottom, Hypothese (.research-relaisbox-mech.md 1.7), measure
+SHIELD_STACK = 12.5             # Mega PCB bottom -> shield PCB bottom, measured by the user 2026-12-22
 # Shield screw points = component tab holes from v0.4.3d.kicad_pcb (shield frame), free towards the tray (User 2026-12-22,
 # marked on the scan): Q2 TO-220 tab, MAP sensor U5 right lug, regulator U8 tab. Q4 (1 mm from the Mega edge) and the
 # left MAP lug (above the Mega USB-B) are blocked. Screw goes through the part's tab + PCB into a nut in the post.
 SHIELD_HOLES = [dict(name='Q2', u=6.34, v=6.80, d=3.5), dict(name='MAP rechts', u=3.00, v=87.98, d=4.1, boss=8.0),
                 dict(name='U8', u=52.16, v=90.26, d=3.5)]
 SHIELD_LUG = 1.3                # TO-220 tab / MAP lug under the screw head, Hypothese
+SHIELD_SCREW = dict(pilot=2.5, bite=6.0, depth=12.0)  # 3-mm screw into PETG: pilot 2.5, >= 6 mm thread (Kenntnisstand)
 MEGA_OUT = (-0.53, 101.07, 29.19, 82.53)   # Mega outline in the shield frame (.research-relaisbox-mech.md 1.3)
 MEGA_JACKS = [(-6.84, 8.91, 61.40, 73.20), (-2.30, 11.18, 32.50, 41.49)]  # USB-B, DC jack (shield frame)
 GAP = 8.0                       # air gap under the trays (runners)
@@ -88,8 +89,8 @@ PARTS = {
         shield=[dict(h, u=h['u'] - 50, v=h['v'] - 50) for h in SHIELD_HOLES],
         pins=[(px - 50, py - 50) for px, py in MEGA_PINS],
         screw='Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)',
-        env=[(-50.53, 51.07, -20.8, 32.54, 0, 1.6), (-56.84, -41.09, 11.4, 23.2, 1.6, 12.6),
-             (-50.0, 50.0, -50.0, 50.0, 12.6, 14.2), (-50.0, 50.0, -50.0, 50.0, 14.2, 39.0)],
+        env=[(-50.53, 51.07, -20.8, 32.54, 0, 1.6), (-56.84, -41.09, 11.4, 23.2, 1.6, 12.5),
+             (-50.0, 50.0, -50.0, 50.0, 12.5, 14.1), (-50.0, 50.0, -50.0, 50.0, 14.1, 38.9)],
         vent=True, note='IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar'),
     'nucleo': dict(
         name='Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)', rot=90,
@@ -303,27 +304,19 @@ def bosses(p, z0):
     for u, v in p.get('pins', []):
         x, y = to_box(p, u, v)
         cuts.append(cyl(2 * PIN_KEEP['r'], PIN_KEEP['h'] + 1, x, y, top - PIN_KEEP['h']))
-    # posts up to the shield underside, nut slot under the shield, open towards the board centre
-    n = NUTS['M3']
+    # posts up to the shield underside; plain screw straight into a pilot hole, no nut (User 2026-12-22: plastic or
+    # normal screws, little load)
     for h in p.get('shield', []):
-        st = top + p['pcb'] + SHIELD_GAP
+        st = top + SHIELD_STACK
         x, y = to_box(p, h['u'], h['v'])
-        bd = h.get('boss', n['boss'])
-        adds.append(cyl(bd, st - z0, x, y, z0))
-        cuts.append(cyl(n['d'], st - z0 + 2, x, y, z0 - 1))
-        mx, my = to_box(p, 0.0, 0.0)
-        ang = math.degrees(math.atan2(my - y, mx - x))
-        sh = n['h'] + 0.3
-        r = bd / 2
-        cuts.append(Pos(x + r * math.cos(math.radians(ang)), y + r * math.sin(math.radians(ang)), st - NUT_CEIL - sh / 2)
-                    * Box(bd, n['af'] + 0.3, sh).rotate(Axis.Z, ang))
-        cuts.append(Pos(x, y, st - NUT_CEIL - sh) * extrude(hex_poly(n['af'] + 0.3), sh).rotate(Axis.Z, ang + 60))
+        adds.append(cyl(h.get('boss', NUTS['M3']['boss']), st - z0, x, y, z0))
+        cuts.append(cyl(SHIELD_SCREW['pilot'], SHIELD_SCREW['depth'] + 1, x, y, st - SHIELD_SCREW['depth']))
     return adds, cuts
 
 
 def shield_screw():
-    need = SHIELD_LUG + 1.6 + NUT_CEIL + 0.3 + NUTS['M3']['h']
-    return next(L for L in SCREWS if L >= need + 1.0), need
+    need = SHIELD_LUG + 1.6 + SHIELD_SCREW['bite']
+    return next(L for L in SCREWS if L >= need), need
 
 
 def hex_poly(af):
@@ -483,7 +476,7 @@ def checks(trays, solids):
                 rep(inner[0] + r <= x <= inner[1] - r and inner[2] + r <= y <= inner[3] - r, f'{t["key"]}/{p["key"]}: Dom {h["name"]} innerhalb der Wanne')
             if p.get('shield'):
                 L, need = shield_screw()
-                rep(True, f'{t["key"]}/{p["key"]}: Speeduino {len(p["shield"])} x M3 x {L} (noetig {need:.1f} mm mit Lasche {SHIELD_LUG} Hypothese) + Muttern; Domhoehe {p["standoff"] + p["pcb"] + SHIELD_GAP:.1f} (Spalt {SHIELD_GAP} Hypothese)')
+                rep(True, f'{t["key"]}/{p["key"]}: Speeduino {len(p["shield"])} x M3 x {L} (noetig {need:.1f} mm mit Lasche {SHIELD_LUG} Hypothese), ohne Mutter; Domhoehe {p["standoff"] + SHIELD_STACK:.1f} (Mega-Unterseite -> Shield-Unterseite {SHIELD_STACK} gemessen)')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
                 d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p['pilot'])
@@ -539,7 +532,7 @@ if __name__ == '__main__':
     lj = layout_json(trays, solids)
     lj['probe'] = dict(file='probe-speeduino', size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)],
                        volume_cm3=round(pr.volume / 1000, 1), plate=2.0, standoff=sp['standoff'], peg=PEG,
-                       n=len(sp['holes']), shield_holes=SHIELD_HOLES, shield_gap=SHIELD_GAP, shield_lug=SHIELD_LUG,
+                       n=len(sp['holes']), shield_holes=SHIELD_HOLES, shield_stack=SHIELD_STACK, shield_lug=SHIELD_LUG,
                        shield_screw=shield_screw()[0], shield=[[round(h['u'], 2), round(h['v'], 2)] for h in sp['shield']],
                        holes=[[round(u, 2), round(v, 2)] for u, v in sp['holes']],
                        pins=[[round(u, 2), round(v, 2)] for u, v in sp['pins']])
