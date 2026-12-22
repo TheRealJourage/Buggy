@@ -60,6 +60,7 @@ export const ZONES = [
       { f: 'relaisbox.html', t: 'Relaisbox-Gehäuse', d: 'Wanne, Deckel, Einbauraum', k: 'bau' },
       { f: 'relaisbox-blech.html', t: 'Relaisbox Blechteile', d: 'Biegemuster, DXF', k: 'bau' },
       { f: 'relaisbox-blech3d.html', t: 'Relaisbox Biegemuster 3D', d: 'Blech gefaltet', k: 'bau' },
+      { f: 'wannen.html', t: 'Steuerseite: Wannen drucken', d: 'PETG-Wannen der Steuerseite, Druckteile', k: 'bau' },
     ],
   },
   {
@@ -148,7 +149,7 @@ export const BOX_AREAS = {
   },
   steuer: {
     name: 'Steuerseite (Elektronik)', color: '#5aa0e0', doc: 'Relaisbox.md (Steuerseite, Pinbelegung)',
-    pages: ['steuerseite.html', 'nucleo-heck.html', 'relaistreiber.html', 'verkabelung.html'],
+    pages: ['steuerseite.html', 'wannen.html', 'nucleo-heck.html', 'relaistreiber.html', 'verkabelung.html'],
   },
   aus: {
     name: 'Stecker an der Heckwand', color: '#b58ad6', doc: 'Kabelbaum-Übersicht.md (Schnittstellen X1–X8)',
