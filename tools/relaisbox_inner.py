@@ -281,7 +281,8 @@ def build_tray(t):
     # open floor in the rear comb and in the fan chamber (air turns there); ribs keep the frame stiff
     for a, b in ((x0 + WT, b0), (b1, x1 - WT)):
         if b - a > 1:
-            for y0, y1 in ((TY0 + WT, -120.0 + YS), (-114.0 + YS, TY1 - WT)):
+            # floor stays along the outer wall over the lever band, so runner pieces and the lever stop hang on it
+            for y0, y1 in ((riegel_geo()['y1'] + RIEGEL['stop'] + 4.0, -120.0 + YS), (-114.0 + YS, TY1 - WT)):
                 cuts.append(box(b - a, y1 - y0, FT + 2, (a + b) / 2, (y0 + y1) / 2, FLOOR_Z - 1))
     # runners underneath, along x (air flows lengthwise)
     for y in (TY0 + 6, -140.0 + YS, -80.0 + YS, TY1 - 6):
@@ -502,8 +503,8 @@ def corner_posts(p, z0):
         h = 1.6 + c['above']
         fu = cu + su * (c['clr'] + c['t'] / 2)
         fv = cv + sv * (c['clr'] + c['t'] / 2)
-        local.append(box(c['t'], c['post'], h, fu, cv + sv * o - sv * c['post'] / 2, zb))
-        local.append(box(c['post'], c['t'], h, cu + su * o - su * c['post'] / 2, fv, zb))
+        local.append(box(c['t'], c['post'], h + 0.5, fu, cv + sv * o - sv * c['post'] / 2, zb - 0.5))   # 0.5 into the post (was only touching)
+        local.append(box(c['post'], c['t'], h + 0.5, cu + su * o - su * c['post'] / 2, fv, zb - 0.5))
     return [Pos(p['x'], p['y'], 0) * s.rotate(Axis.Z, p['rot']) for s in local]
 
 
@@ -595,7 +596,7 @@ def riegel_solid(x=0.0, y=0.0, ang=0.0):
     M3 x 10: floor 4 + gap 1 + nut 2.4 + 2.6 into the hole, end 2 mm above the lever bottom."""
     r, g = RIEGEL, riegel_geo()
     w = NOSE['w']
-    s = box(g['arm'] - w / 2, w, r['h'], (g['arm'] + w / 2) / 2, 0, 0) + cyl(w, r['h'], 0, 0, 0)
+    s = box(g['arm'], w, r['h'], g['arm'] / 2, 0, 0) + cyl(w, r['h'], 0, 0, 0)   # arm overlaps the round head (was only tangent)
     s -= cyl(r['screw'], r['h'] + 2, 0, 0, -1)
     rr = r['nut_af'] / math.sqrt(3) + 0.15
     pts = [(rr * math.cos(math.radians(30 + 60 * k)), rr * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
@@ -920,6 +921,10 @@ if __name__ == '__main__':
     ok, res = checks(trays, solids)
     print('\n'.join(res))
     for t in trays:
+        ns = len(solids[t['key']].solids())
+        print(f'Wanne {t["key"]}: {ns} Koerper')
+        if ns != 1:
+            raise SystemExit(f'Wanne {t["key"]} besteht aus {ns} Koerpern')
         export_stl(solids[t['key']], str(OUT / f'wanne-{t["key"]}.stl'))
         export_step(solids[t['key']], str(OUT / f'wanne-{t["key"]}.step'))
         for p in t['placed']:
@@ -937,6 +942,13 @@ if __name__ == '__main__':
     bs = s2.bounding_box()
     print(f'Relaissockel 2-fach: {bs.size.X:.1f} x {bs.size.Y:.1f} x {bs.size.Z:.1f} mm, Volumen {s2.volume / 1000:.1f} cm3')
     rs = riegel_solid()
+    n_rs = len(rs.solids())
+    print(f'Drehriegel: {n_rs} Koerper, {rs.bounding_box().size.X:.1f} x {rs.bounding_box().size.Y:.1f} mm, Volumen {rs.volume / 1000:.2f} cm3')
+    if n_rs != 1:
+        raise SystemExit('Drehriegel besteht nicht aus einem Koerper')
+    n_s2 = len(s2.solids())
+    if n_s2 != 1:
+        raise SystemExit(f'Relaissockel besteht aus {n_s2} Koerpern')
     export_stl(rs, str(OUT / 'riegel.stl'))
     export_step(rs, str(OUT / 'riegel.step'))
     pr = probe('speeduino')
@@ -958,6 +970,8 @@ if __name__ == '__main__':
     for key in ('nucleo', 'uln'):
         q = dict(PARTS[key], key=key, x=0.0, y=0.0, rot=0)
         pq = probe(key)
+        if len(pq.solids()) != 1:
+            raise SystemExit(f'Probe {key} besteht aus {len(pq.solids())} Koerpern')
         export_stl(pq, str(OUT / f'probe-{key}.stl'))
         export_step(pq, str(OUT / f'probe-{key}.step'))
         env = envelope(q)
