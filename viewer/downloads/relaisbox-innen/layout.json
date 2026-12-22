@@ -409,10 +409,10 @@
    "size": [
     70.2,
     39.6,
-    9.3
+    9.6
    ],
-   "volume_cm3": 6.6,
-   "text": "Die ULN-Platine hat keine Löcher. Halter nach den Maßen und Vorgaben des Users (2026-12-22): 2 Rasthaken an den Stirnseiten im 12-mm-Streifen der Widerstandsseite, Schiene an der Widerstandsseite (Anschlag beim Einstecken), Leiste unter den seitlich herausstehenden Steckern (bündig mit der Platinenoberseite), Ecke mit Lippe in den 3,9 mm neben dem weißen COM-Kabel. Einsetzen: Steckerecke schräg unter die Lippe, dann die Widerstandsseite in die Haken drücken. „Platine einblenden“ zeigt die gebaute Platine mit Chips, JST-Steckern und COM-Adern.",
+   "volume_cm3": 6.8,
+   "text": "Die ULN-Platine hat keine Löcher. Halter nach den Maßen und Vorgaben des Users (2026-12-22): 2 Rasthaken an den Stirnseiten im 12-mm-Streifen der Widerstandsseite, Schiene an der Widerstandsseite (Anschlag beim Einstecken), Leiste unter den seitlich herausstehenden Steckern (bündig mit der Platinenoberseite), Ecke mit Lippe in den 3,9 mm neben dem weißen COM-Kabel, am anderen Ende (Chip C, Stecker bündig) eine feste Wand vom Haken um die Ecke bis zur Leiste, nur bis Oberkante Platine. Einsetzen: Steckerecke schräg unter die Lippe, dann die Widerstandsseite in die Haken drücken. „Platine einblenden“ zeigt die gebaute Platine mit Chips, JST-Steckern und COM-Adern.",
    "rows": [
     [
      "Platine (gemessen User 2026-12-22)",
@@ -432,6 +432,11 @@
     [
      "Frei an der Steckerecke neben COM (User)",
      "3,9 mm, Ecke 3,5 mm breit",
+     false
+    ],
+    [
+     "Schlitz an den Haken (Kante gemessen 1,8 mm, User)",
+     "2,0 mm",
      false
     ],
     [
@@ -460,6 +465,7 @@
     "Widerstandsseite rastet in beide Haken, Platine klappert nicht",
     "Stecker liegen auf der Leiste auf, Gegenstecker lassen sich voll einstecken",
     "Lötstellen unten stoßen nicht auf (4 mm Luft, Auflage nur 0,8 mm unter den Kanten)",
+    "Ecke am Chip-C-Ende: Platine liegt an, Stecker C steht frei darüber",
     "Platine lässt sich durch Aufbiegen eines Hakens wieder lösen"
    ],
    "labels": [
@@ -483,6 +489,13 @@
      "v": 14.7,
      "z": 14.0,
      "c": "#9fd4ff"
+    },
+    {
+     "t": "Neue Ecke (nur Platinenhöhe)",
+     "u": -32.2,
+     "v": 14.7,
+     "z": 14.0,
+     "c": "#ffd27f"
     },
     {
      "t": "Leiste unter den Steckern",

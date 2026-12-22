@@ -96,7 +96,7 @@ SCREW25 = dict(d=2.5, pilot=2.0, boss=6.0, bite=5.0)   # 2.5 mm screw into PETG,
 # other long side (resistor half, -v). 3.9 mm free at the corner of the plug side next to the white COM wire (+u end).
 # Frame u along the board (+u = chip B end), v across (+v = plug side). Under-board gap = Hypothese.
 ULN = dict(l=62.4, w=29.4, w_min=28.8, t=1.6, under=4.0, clr=0.3, plug_out=4.6, plug_in=5.2, plug_h=6.0,
-           band=12.0, corner=3.9)
+           band=12.0, corner=3.9, edge=1.8, slot_clr=0.2)   # edge: board edge swollen to 1.8 (User 2026-12-22, probe print)
 CLIP = dict(arm=1.6, lip=0.8, w=10.0, shelf=0.8)  # snap hooks: arm, lip overhang, width; shelf under the edges (Hypothese PETG)
 # chips on the built board (centre u, from the plug-free 3.9 mm at the B end: JST B housing ends 3.9 mm before the
 # board end, XH housing = pins + 2 x 2.45). Chip v and heights = Hypothese.
@@ -361,17 +361,20 @@ def clip(p, z0):
     - 2 snap hooks at the short ends, inside the 12-mm strip from the resistor side (-v), each with a shelf underneath,
     - rail along the resistor side: shelf under the edge + wall up to the board top (stop when plugs are pushed in),
     - ledge under the overhanging plugs, top flush with the board top (plugs rest on it, side stop for the board),
-    - corner at the +u end of the plug side (3.9 mm free): post with a lip over the board edge."""
+    - corner at the +u end of the plug side (3.9 mm free): post with a lip over the board edge,
+    - corner at the -u end (JST C flush with the board end): rigid wall from the hook round the corner into the ledge,
+      only up to the board top (User 2026-12-22), no lip."""
     b, c = p['clip'], CLIP
     l2, w2 = b['l'] / 2, b['w'] / 2
     zb = z0 + b['under']                   # board bottom
     zt = zb + b['t']                       # board top
+    zs = zb + b['edge'] + b['slot_clr']     # lip underside: slot fits the swollen edge (User 2026-12-22)
     local = []
     vb = -w2 + b['band'] / 2               # hook centre in the clamp strip
     for su in (-1, 1):
         e = l2 + b['clr']
-        pts = [(e, z0), (e + c['arm'], z0), (e + c['arm'], zt + 0.1 + 1.6), (e, zt + 0.1 + 1.6), (e - c['lip'], zt + 0.1 + 0.6),
-               (e - c['lip'], zt + 0.1), (e, zt + 0.1), (e, zb), (e - c['shelf'] - b['clr'], zb), (e - c['shelf'] - b['clr'], z0)]
+        pts = [(e, z0), (e + c['arm'], z0), (e + c['arm'], zs + 1.6), (e, zs + 1.6), (e - c['lip'], zs + 0.6),
+               (e - c['lip'], zs), (e, zs), (e, zb), (e - c['shelf'] - b['clr'], zb), (e - c['shelf'] - b['clr'], z0)]
         if su < 0:
             pts = [(-a, zz) for a, zz in pts][::-1]
         local.append(Pos(0, vb, 0) * extrude(Plane.XZ * Polygon(*pts, align=None), amount=c['w'] / 2, both=True))
@@ -386,8 +389,12 @@ def clip(p, z0):
     # corner at the +u end of the plug side: post outside the end, lip over the board edge (only within the 3.9 mm)
     cw = b['corner'] - 0.4
     e = l2 + b['clr']
-    local.append(box(c['arm'], cw + b['clr'] + lw, zt + 1.6 - z0, e + c['arm'] / 2, w2 - cw + (cw + b['clr'] + lw) / 2, z0))
-    local.append(box(c['lip'] + 0.01, cw, 1.0, e - c['lip'] / 2, w2 - cw / 2, zt + 0.1 + 0.5))
+    local.append(box(c['arm'], cw + b['clr'] + lw, zs + 1.6 - z0, e + c['arm'] / 2, w2 - cw + (cw + b['clr'] + lw) / 2, z0))
+    local.append(box(c['lip'] + 0.01, cw, 1.0, e - c['lip'] / 2, w2 - cw / 2, zs))
+    # corner at the -u end: wall 1 mm away from the hook (hook must still flex), round the corner to the ledge front
+    v0, v1 = vb + c['w'] / 2 + 1.0, w2 + b['clr'] + lw
+    local.append(box(c['arm'], v1 - v0, zt - z0, -e - c['arm'] / 2, (v0 + v1) / 2, z0))
+    local.append(box(c['arm'] + b['clr'] + 0.01, lw, zt - z0, -e - (c['arm'] - b['clr']) / 2, w2 + b['clr'] + lw / 2, z0))
     x, y = p['x'], p['y']
     return [Pos(x, y, 0) * s.rotate(Axis.Z, p['rot']) for s in local], []
 
@@ -744,13 +751,15 @@ def probe_info(q, solid):
                 text='Die ULN-Platine hat keine Löcher. Halter nach den Maßen und Vorgaben des Users (2026-12-22): '
                      '2 Rasthaken an den Stirnseiten im 12-mm-Streifen der Widerstandsseite, Schiene an der Widerstandsseite '
                      '(Anschlag beim Einstecken), Leiste unter den seitlich herausstehenden Steckern (bündig mit der '
-                     'Platinenoberseite), Ecke mit Lippe in den 3,9 mm neben dem weißen COM-Kabel. Einsetzen: Steckerecke '
+                     'Platinenoberseite), Ecke mit Lippe in den 3,9 mm neben dem weißen COM-Kabel, am anderen Ende (Chip C, Stecker '
+                     'bündig) eine feste Wand vom Haken um die Ecke bis zur Leiste, nur bis Oberkante Platine. Einsetzen: Steckerecke '
                      'schräg unter die Lippe, dann die Widerstandsseite in die Haken drücken. „Platine einblenden“ zeigt die '
                      'gebaute Platine mit Chips, JST-Steckern und COM-Adern.',
                 rows=[['Platine (gemessen User 2026-12-22)', f'{b["l"]:.1f} × {b["w"]:.1f}–{b["w_min"]:.1f} × {b["t"]:.1f} mm, schief geschnitten'.replace('.', ','), False],
                       ['Mit Steckern (gemessen)', '34,0–33,8 mm → Stecker stehen ca. 4,6 mm über', False],
                       ['Klemmstreifen ab der Widerstandsseite (User)', f'{b["band"]:.0f} mm, Haken {CLIP["w"]:.0f} mm breit darin', False],
                       ['Frei an der Steckerecke neben COM (User)', f'{b["corner"]:.1f} mm, Ecke {b["corner"] - 0.4:.1f} mm breit'.replace('.', ','), False],
+                      ['Schlitz an den Haken (Kante gemessen 1,8 mm, User)', f'{b["edge"] + b["slot_clr"]:.1f} mm'.replace('.', ','), False],
                       ['Spiel je Seite', f'{b["clr"]:.1f} mm, bei 28,8 mm Breite 0,6 mm mehr'.replace('.', ','), False],
                       ['Luft unter der Platine (Lötstellen)', f'{b["under"]:.0f} mm, Hypothese', True],
                       [f'Auflage unter den Kanten {CLIP["shelf"]:.1f} mm, Rasthaken {CLIP["arm"]:.1f} dick, Nase {CLIP["lip"]:.1f}'.replace('.', ','), 'Hypothese', True],
@@ -759,9 +768,11 @@ def probe_info(q, solid):
                         'Widerstandsseite rastet in beide Haken, Platine klappert nicht',
                         'Stecker liegen auf der Leiste auf, Gegenstecker lassen sich voll einstecken',
                         'Lötstellen unten stoßen nicht auf (4 mm Luft, Auflage nur 0,8 mm unter den Kanten)',
+                        'Ecke am Chip-C-Ende: Platine liegt an, Stecker C steht frei darüber',
                         'Platine lässt sich durch Aufbiegen eines Hakens wieder lösen'],
                 labels=[dict(t='Rasthaken', u=su * (b['l'] / 2 + 1), v=-b['w'] / 2 + b['band'] / 2, z=2 + b['under'] + 6, c='#9fd4ff') for su in (-1, 1)]
                        + [dict(t='Ecke mit Lippe', u=b['l'] / 2 + 1, v=b['w'] / 2, z=2 + b['under'] + 8, c='#9fd4ff'),
+                          dict(t='Neue Ecke (nur Platinenhöhe)', u=-b['l'] / 2 - 1, v=b['w'] / 2, z=2 + b['under'] + 8, c='#ffd27f'),
                           dict(t='Leiste unter den Steckern', u=-10, v=b['w'] / 2 + 3, z=2 + b['under'] + 2, c='#9fd4ff'),
                           dict(t='Schiene Widerstandsseite', u=0, v=-b['w'] / 2 - 2, z=2 + b['under'] + 2, c='#9fd4ff')])
 
