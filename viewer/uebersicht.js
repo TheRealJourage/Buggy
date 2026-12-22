@@ -165,7 +165,7 @@ export const BOX_PARTS = {
   bremsoder: { s: 'Brems-ODER', l: ['steuerseite.html'] },
   masse: { s: 'Masse', l: ['steuerseite.html'] },
   wandler: { s: '5 V', l: ['steuerseite.html'] },
-  kl15: { s: 'Kl. 15', l: ['steuerseite.html'] },
+  kl15: { s: 'Kl.-15-Kasten', l: ['steuerseite.html'] },
   fk: { s: 'FK1–5', l: ['steuerseite.html'] },
   anlasser: { s: 'Anlasser', l: ['steuerseite.html'] },
   luefter: { s: 'Lüfter', l: ['steuerseite.html'] },
