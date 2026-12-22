@@ -57,6 +57,7 @@ export const ZONES = [
       { f: 'relaistreiber.html', t: 'Relaistreiber ULN2003', d: 'Schaltplan Treiberplatine', k: 'kabel' },
       { f: 'uln-platine.html', t: 'ULN-Platine: Bestückung', d: 'Chips, Pins, Eingangsadern, JST-Stecker → Spule 85', k: 'kabel' },
       { f: 'nucleo-heck.html', t: 'Nucleo Relaisbox Lötplan', d: 'CN7-Steckplatine, Pins', k: 'kabel' },
+      { f: 'hw184-umbau.html', t: 'HW-184 als CAN-Transceiver', d: 'Notlösung: TJA1050 an 5 V, Nucleo 3,3 V', k: 'kabel' },
       { f: 'verkabelung.html', t: 'Speeduino Verkabelung', d: 'Speeduino sitzt in der Box: Pins zum Motor', k: 'kabel' },
       { f: 'relaisbox.html', t: 'Relaisbox-Gehäuse', d: 'Wanne, Deckel, Einbauraum', k: 'bau' },
       { f: 'relaisbox-blech.html', t: 'Relaisbox Blechteile', d: 'Biegemuster, DXF', k: 'bau' },

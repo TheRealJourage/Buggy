@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy – HW-184 als CAN-Transceiver am Nucleo (Notlösung)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #111; color: #eee; font-size: 16px; line-height: 1.4; max-width: 1000px; }
+  h1 { font-size: 21px; margin: 4px 0 6px; }
+  h2 { font-size: 18px; margin: 20px 0 8px; color: #8cf; border-bottom: 1px solid #333; padding-bottom: 4px; }
+  a { color: #8cf; }
+  .hint { color: #aaa; font-size: 14px; }
+  .hyp { color: #e8c547; }
+  .svgwrap { overflow-x: auto; background: #181818; border-radius: 8px; padding: 6px; }
+  svg { display: block; min-width: 760px; width: 100%; }
+  svg text { font-family: system-ui, sans-serif; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 6px 0; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #2a2a2a; vertical-align: top; }
+  th { color: #8cf; font-weight: 600; }
+  .v33 { color: #6cf; font-weight: 600; }
+  .v5 { color: #f6a04d; font-weight: 600; }
+  ol li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<p class="hint"><a href="uebersicht.html">← Übersicht</a> · <a href="nucleo-heck.html">Nucleo Relaisbox</a> · Stand 2026-12-22 · <b>Vorschlag Claude</b>, nicht festgelegt</p>
+<h1>HW-184 als CAN-Transceiver am Nucleo</h1>
+<p>Notlösung für Bench-Test 8d, solange kein Ersatz für die defekten WCMCU-230 da ist. Vom HW-184 wird nur der
+<b>TJA1050</b> benutzt, der MCP2515 bleibt drauf, wird aber vom Sendepfad getrennt.</p>
+<p><span class="v33">■ blau = 3,3-V-Seite (Nucleo)</span> &nbsp; <span class="v5">■ orange = 5-V-Seite (HW-184)</span></p>
+
+<div class="svgwrap">
+<svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ddd"/></marker>
+  </defs>
+  <!-- Nucleo -->
+  <rect x="20" y="40" width="200" height="330" rx="8" fill="#14283a" stroke="#6cf" stroke-width="2"/>
+  <text x="120" y="66" fill="#6cf" font-size="17" text-anchor="middle" font-weight="600">Nucleo-F446RE</text>
+  <text x="120" y="86" fill="#9bd" font-size="13" text-anchor="middle">Logik 3,3 V</text>
+  <g font-size="14" fill="#eee">
+    <text x="36" y="132">PA12 · CAN_TX</text><text x="36" y="148" fill="#9bd" font-size="12">gibt 3,3 V aus</text>
+    <text x="36" y="202">PA11 · CAN_RX</text><text x="36" y="218" fill="#9bd" font-size="12">FT-Pin, verträgt 5 V</text>
+    <text x="36" y="272">+5 V</text><text x="36" y="288" fill="#9bd" font-size="12">Morpho CN7-18 (UM1724)</text>
+    <text x="36" y="342">GND</text>
+  </g>
+  <circle cx="220" cy="128" r="5" fill="#6cf"/><circle cx="220" cy="198" r="5" fill="#6cf"/>
+  <circle cx="220" cy="268" r="5" fill="#f6a04d"/><circle cx="220" cy="338" r="5" fill="#aaa"/>
+
+  <!-- HW-184 -->
+  <rect x="420" y="40" width="320" height="330" rx="8" fill="#2e1f0e" stroke="#f6a04d" stroke-width="2"/>
+  <text x="580" y="66" fill="#f6a04d" font-size="17" text-anchor="middle" font-weight="600">HW-184</text>
+  <text x="580" y="86" fill="#e9b27a" font-size="13" text-anchor="middle">Versorgung 5 V</text>
+  <!-- TJA1050 -->
+  <rect x="450" y="105" width="130" height="200" rx="4" fill="#222" stroke="#ccc"/>
+  <text x="515" y="125" fill="#eee" font-size="14" text-anchor="middle" font-weight="600">TJA1050</text>
+  <g font-size="13" fill="#ddd">
+    <text x="458" y="152">1 TXD</text>
+    <text x="458" y="202">4 RXD</text>
+    <text x="458" y="272">3 VCC</text>
+    <text x="458" y="292">2 GND</text>
+    <text x="574" y="232" text-anchor="end">7 CANH</text>
+    <text x="574" y="252" text-anchor="end">6 CANL</text>
+  </g>
+  <!-- MCP2515 -->
+  <rect x="610" y="105" width="110" height="110" rx="4" fill="#222" stroke="#777" stroke-dasharray="4 3"/>
+  <text x="665" y="128" fill="#aaa" font-size="14" text-anchor="middle">MCP2515</text>
+  <text x="665" y="146" fill="#888" font-size="12" text-anchor="middle">bleibt drauf,</text>
+  <text x="665" y="161" fill="#888" font-size="12" text-anchor="middle">ungenutzt</text>
+  <text x="616" y="180" fill="#888" font-size="11">TXCAN</text><text x="616" y="203" fill="#888" font-size="11">RXCAN</text>
+  <!-- cut trace MCP TXCAN -> TXD -->
+  <path d="M610,175 L596,175 L596,148 L580,148" stroke="#777" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+  <g stroke="#e05050" stroke-width="4"><line x1="588" y1="153" x2="604" y2="169"/><line x1="604" y1="153" x2="588" y2="169"/></g>
+  <text x="596" y="101" fill="#e05050" font-size="12" text-anchor="middle">getrennt</text>
+  <!-- RXCAN stays -->
+  <path d="M610,198 L580,198" stroke="#777" stroke-width="2" fill="none"/>
+  <!-- Terminal -->
+  <rect x="600" y="245" width="120" height="40" rx="4" fill="#1d3d1d" stroke="#7c7"/>
+  <text x="660" y="262" fill="#cfc" font-size="12" text-anchor="middle">Klemme H · L</text>
+  <text x="660" y="278" fill="#cfc" font-size="12" text-anchor="middle">J1 120 Ω stecken</text>
+  <path d="M580,228 L600,258" stroke="#7c7" stroke-width="2"/><path d="M580,248 L600,272" stroke="#7c7" stroke-width="2"/>
+  <text x="660" y="310" fill="#cfc" font-size="12" text-anchor="middle">→ J5 (CAN-Bus)</text>
+  <!-- header -->
+  <text x="440" y="340" fill="#e9b27a" font-size="12">Stiftleiste: VCC · GND (INT, SCK, SI, SO, CS frei)</text>
+
+  <!-- wires -->
+  <path d="M225,128 L380,128 L380,148 L450,148" stroke="#6cf" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+  <text x="300" y="120" fill="#6cf" font-size="13" text-anchor="middle">K16 · 3,3 V</text>
+  <text x="300" y="164" fill="#aaa" font-size="11" text-anchor="middle">TXD erkennt High ab 2,0 V → reicht</text>
+
+  <path d="M450,198 L225,198" stroke="#f6a04d" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+  <text x="330" y="190" fill="#f6a04d" font-size="13" text-anchor="middle">K17 · 5 V</text>
+  <text x="330" y="216" fill="#aaa" font-size="11" text-anchor="middle">PA11 ist FT → zulässig</text>
+
+  <path d="M225,268 L450,268" stroke="#f6a04d" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+  <text x="330" y="260" fill="#f6a04d" font-size="13" text-anchor="middle">+5 V Versorgung</text>
+  <text x="330" y="284" fill="#aaa" font-size="11" text-anchor="middle">nicht 3V3! (TJA1050: 4,75–5,25 V)</text>
+
+  <path d="M225,338 L400,338 L400,292 L450,292" stroke="#aaa" stroke-width="3" fill="none"/>
+  <text x="310" y="330" fill="#aaa" font-size="13" text-anchor="middle">GND gemeinsam</text>
+
+  <text x="380" y="405" fill="#e8c547" font-size="13" text-anchor="middle">Der 3V3-Platz der alten 6-poligen Modulbuchse bleibt frei.</text>
+</svg>
+</div>
+
+<h2>Warum 3,3 V und 5 V zusammenpassen</h2>
+<table>
+  <tr><th>Leitung</th><th>Richtung</th><th>Pegel</th><th>Warum ok</th></tr>
+  <tr><td>Versorgung</td><td>Nucleo → HW-184</td><td class="v5">5 V</td><td>TJA1050 braucht 4,75–5,25 V. An 3,3 V arbeitet er nicht. <span class="hyp">Am Bench per USB versorgt: Spannung am 5-V-Pin messen (Hypothese: knapp unter 5 V).</span></td></tr>
+  <tr><td>TX (K16)</td><td>PA12 → TJA1050 TXD</td><td class="v33">3,3 V</td><td>Der TXD-Eingang erkennt „High“ ab 2,0 V (Wert aus Relaisbox.md „CAN-Transceiver“). Kein Pegelwandler nötig.</td></tr>
+  <tr><td>RX (K17)</td><td>TJA1050 RXD → PA11</td><td class="v5">5 V</td><td>PA11 ist 5-V-tolerant (FT, DS10693 Tab. 10). PA4/PA5 wären es nicht.</td></tr>
+  <tr><td>CANH / CANL</td><td>Bus</td><td>–</td><td>Buspegel hängen nicht an 3,3/5 V. Gegenstelle Uno + HW-184 bleibt wie sie ist.</td></tr>
+</table>
+
+<h2>Umbau in 4 Schritten</h2>
+<ol>
+  <li>Am TJA1050 Pin 1 (Punkt-Markierung) suchen und mit dem Datenblatt abgleichen. <span class="hyp">Pinnummern aus dem Gedächtnis, vor dem Löten prüfen.</span></li>
+  <li>Pin 1 vom Pad abheben <b>oder</b> die Leiterbahn MCP2515 TXCAN → TJA1050 TXD durchtrennen. Danach Durchgang prüfen: kein Durchgang mehr.</li>
+  <li>Draht an Pin 1 (TXD) löten → K16. Draht an Pin 4 (RXD) → K17.</li>
+  <li>VCC der Stiftleiste an +5 V, GND an GND, H/L an J5, Jumper J1 stecken. Bus stromlos messen: H–L ≈ 60 Ω mit Gegenstelle.</li>
+</ol>
+<p class="hint">Danach TESTPLAN Test 8d (srcTest/RelayboxBench/TESTPLAN.md) wiederholen. Zum Vergleich: Bus des TJA1050 verträgt −27…+40 V, der SN65HVD230 −4…+16 V.</p>
+</body>
+</html>
