@@ -12,8 +12,9 @@ export const KINDS = {
 
 export const ZONES = [
   {
-    id: 'front', name: 'Front & Licht', short: 'Front', at: [1010, 1300, 2050],
-    region: [300, 950, 1750, 1750, 1450, 2240],
+    id: 'front', name: 'Front & Licht', short: 'Front', at: [1020, 1300, 2100],
+    region: [380, 940, 1790, 1660, 1300, 2240],
+    note: 'Lage von Scheinwerfern, ABS, Unterdruckpumpe und Front-Sicherungsblock ist nicht erfasst, daher nur der Vorbau markiert.',
     doc: 'Kabelbaum-Übersicht.md, Bordnetz-Konzept.md',
     pages: [
       { f: 'hochstrom-front.html', t: 'Front-Kabelbaum Hochstrom', d: 'X1/X2, Front-Sicherungsblock, Servo, Licht', k: 'kabel' },
@@ -22,8 +23,9 @@ export const ZONES = [
     ],
   },
   {
-    id: 'cockpit', name: 'Lenksäule & Armaturen', short: 'Lenksäule', at: [1010, 1520, 1450],
-    region: [600, 1250, 1300, 1420, 1650, 1600],
+    id: 'cockpit', name: 'Lenksäule & Armaturen', short: 'Lenksäule', at: [1020, 1660, 1250],
+    region: [780, 1330, 880, 1260, 1670, 1560], view: [0.25, 0.45, -1], dist: 1300,
+    note: 'Lenksäulen-Box aus lenkbox.js (Entwurf 2026-11-07). Lage im Rahmen, Lenkrad, Säule und Servo sind Hypothese.',
     doc: 'Kabelbaum-Übersicht.md (Lenksäulen-Box), SteeringControl.md, Werteliste.md',
     pages: [
       { f: 'nucleo-front.html', t: 'Front-Controller Lötplan', d: 'Nucleo-F446RE vorn, Steckplatinen, Pins', k: 'kabel' },
@@ -35,8 +37,9 @@ export const ZONES = [
     ],
   },
   {
-    id: 'pedal', name: 'Fußraum & Kupplung', short: 'Pedale', at: [1010, 1060, 1680],
-    region: [700, 950, 1550, 1320, 1200, 1800],
+    id: 'pedal', name: 'Fußraum & Kupplung', short: 'Pedale', at: [1020, 1150, 1640],
+    region: [860, 990, 1560, 1190, 1250, 1720], view: [1, 0.3, -0.45], dist: 1100,
+    note: 'Kupplungspedal links nach Hallenfoto (25 mm Rohr, 210 mm hoch, 30 mm über dem Boden). Bremse und Gas nur angedeutet.',
     doc: 'Druckluftanlage.md (Kupplungsschalter S1/S2)',
     pages: [
       { f: 'kupplung.html', t: 'Kupplungspedal: 2 Mikroschalter', d: 'Skizze nach Hallenfoto, Pedalwege', k: 'plan' },
@@ -190,3 +193,18 @@ export function linkInfo(href) {
   const f = query && new URLSearchParams(query).get('f');
   return { href, t: p ? p.t + (f ? ` (${LINK_SUFFIX[f] || f})` : '') : file, d: p ? p.d : '', k: p ? p.k : 'plan' };
 }
+
+// --- steering column and pedals in the STEP model (all placements are hypotheses, see zone notes)
+// lenkbox.js frame: u = forward from the driver-side front face, y = lateral (+ = left = +X here), z = up from the free-space bottom.
+export const STEER = {
+  origin: [1020, 1420, 1195],      // u = 0 / y = 0 / z = 0 in model mm, just ahead of the dashboard hoop (solids 94-101)
+  wheel: { at: [1020, 1475, 900], r: 160, tube: 14 },
+  columnEnd: [1020, 1455, 1560],
+  servo: { at: [1020, 1455, 1470], size: [150, 140, 170] },
+};
+const FLOOR_Y = 990;               // top of the floor tubes in the model
+export const PEDALS = [
+  { name: 'Kupplung', x: 1132, measured: true },
+  { name: 'Bremse', x: 1010, measured: false },
+  { name: 'Gas', x: 900, measured: false },
+].map((p) => ({ ...p, w: 25, y0: FLOOR_Y + 30, h: 210, z: 1660, lean: 12 }));
