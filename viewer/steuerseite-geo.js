@@ -23,7 +23,7 @@ export const TRAYS = [
 
 // parts placed by relaisbox_inner.py (centre x/y in the box frame, rot = angle of u)
 const PLACED = {
-  speeduino: { x: -179.5, y: -115.0, rot: -90 },   // 2026-12-22: 27 mm towards the outer wall (USB plug room)
+  speeduino: { x: -179.5, y: -131.0, rot: -90 },   // 2026-12-22: 43 mm towards the outer wall, no stud in tray S (USB cable room)
   nucleo: { x: -47.5, y: -104.0, rot: 90 },
   uln: { x: 0.0, y: -46.5, rot: 0 },         // 2026-12-22: plugs in front of the middle notch (relaisbox_inner.py)
   kleinrelais: { x: 72.0, y: -140.0, rot: 0 },

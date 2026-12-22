@@ -261,7 +261,7 @@ const addStl = (file, name, color, opacity, label) => stl.load(INNER + file, geo
 });
 fetch(INNER + 'layout.json').then(r => r.json()).then(L => {
   for (const t of L.trays) {
-    addStl(`wanne-${t.key}.stl`, `${t.name} (Wanne ${t.key}, PETG, ${t.size.join(' × ')} mm): steht auf Kufen, ${L.gap} mm Luftspalt darunter; Bolzen M5 im Langloch bei x ${t.stud[0]} (Option, User schweißt). STL/STEP: downloads/relaisbox-innen/wanne-${t.key}.*`, TRAY_COLOR[t.key] ?? 0xcccccc, undefined, { text: `Wanne ${t.key}`, low: true, color: '#9fd4ff', prio: 1 });
+    addStl(`wanne-${t.key}.stl`, `${t.name} (Wanne ${t.key}, PETG, ${t.size.join(' × ')} mm): steht auf Kufen, ${L.gap} mm Luftspalt darunter; ${t.stud ? `Bolzen M5 im Langloch bei x ${t.stud[0]} (Option, User schweißt).` : 'ohne Bolzen (User 2026-12-22).'} STL/STEP: downloads/relaisbox-innen/wanne-${t.key}.*`, TRAY_COLOR[t.key] ?? 0xcccccc, undefined, { text: `Wanne ${t.key}`, low: true, color: '#9fd4ff', prio: 1 });
     for (const p of t.parts)
       addStl(`huelle-${p.key}.stl`, `${p.name} · ${p.screw} · Domen ${p.standoff} mm · Oberkante ${p.top} mm, Luftweg bis Deckel ${(L.lid - p.top).toFixed(0)} mm${p.note ? ' · ' + p.note : ''}`, PART_COLOR[p.key] ?? 0x777777, undefined, { text: SHORT[p.key] ?? p.key, lift: { masse: 34, dioden: 14 }[p.key] ?? 6 });
     if (t.fan) {

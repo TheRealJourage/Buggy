@@ -155,7 +155,7 @@ PARTS['nucleo']['peg_idx'] = tuple(i for i, (u, v) in enumerate(PARTS['nucleo'][
 # tray order from the rear; 'parts' = (part key, x offset from the tray centre, absolute y). U = filler (length None)
 TRAYS = [
     dict(key='S', name='Wanne Speeduino', length=110.0, comb=12.0,
-         parts=[('speeduino', 0.0, -115.0)], free=[]),   # -88 -> -115 (User 2026-12-22: room for the USB plug)
+         parts=[('speeduino', 0.0, -131.0)], free=[], stud=False),   # -88 -> -131, no M5 stud (User 2026-12-22: room for the shielded USB cable)
     dict(key='N', name='Wanne Nucleo + ULN', length=161.0,   # 139 -> 161 (2026-12-22): ULN plugs in front of the notch at x = 0
          parts=[('nucleo', -4.0, -104.0), ('uln', 43.5, -46.5)], free=[]),
     dict(key='K', name='Wanne Kleinrelais / Dioden / Masse', length=69.0,
@@ -218,7 +218,7 @@ def layout():
         for key, dx, y in t['parts']:
             p = dict(PARTS[key], key=key, x=cx + dx, y=y)
             t['placed'].append(p)
-        t['stud'] = (cx, STUD['y'])
+        t['stud'] = (cx, STUD['y']) if t.get('stud', True) else None
         t['noses'] = (t['x0'] + NOSE['inset'], (t['body1'] if t.get('fan') else t['x1']) - NOSE['inset'])
         out.append(t)
         x = t['x1'] + CLR_JOINT
@@ -259,9 +259,10 @@ def build_tray(t):
     for ex in (x0 + WT / 2, x1 - WT / 2):
         cuts.append(box(WT + 2, 50.0, WH, ex, -110.0, MOUNT_Z + 3))
     # stud slot + boss (nut on top)
-    sx, sy = t['stud']
-    adds.append(Pos(sx, sy, MOUNT_Z) * extrude(Polygon(*slot_pts(0, 0, STUD['boss'] / 2, STUD['slot']), align=None), STUD['boss_h']))
-    cuts.append(Pos(sx, sy, FLOOR_Z - 1) * extrude(Polygon(*slot_pts(0, 0, STUD['d'] / 2, STUD['slot']), align=None), FT + STUD['boss_h'] + 2))
+    if t['stud']:
+        sx, sy = t['stud']
+        adds.append(Pos(sx, sy, MOUNT_Z) * extrude(Polygon(*slot_pts(0, 0, STUD['boss'] / 2, STUD['slot']), align=None), STUD['boss_h']))
+        cuts.append(Pos(sx, sy, FLOOR_Z - 1) * extrude(Polygon(*slot_pts(0, 0, STUD['d'] / 2, STUD['slot']), align=None), FT + STUD['boss_h'] + 2))
     # parts
     for p in t['placed']:
         a, c = bosses(p, MOUNT_Z)
@@ -562,8 +563,9 @@ def checks(trays, solids):
                 f'{t["key"]}/{key}: Grundriss x {fx0:.0f}..{fx1:.0f}, y {fy0:.0f}..{fy1:.0f} innerhalb der Wanne')
             tz = top(p)
             rep(tz <= LID_UNDER - 15, f'{t["key"]}/{key}: Oberkante {tz:.1f}, Luftweg bis Deckel {LID_UNDER - tz:.0f} mm (min. 15)')
-            sx, sy = t['stud']
-            rep(not (fx0 - 8 < sx < fx1 + 8 and fy0 - 8 < sy < fy1 + 8), f'{t["key"]}/{key}: Bolzen frei')
+            if t['stud']:
+                sx, sy = t['stud']
+                rep(not (fx0 - 8 < sx < fx1 + 8 and fy0 - 8 < sy < fy1 + 8), f'{t["key"]}/{key}: Bolzen frei')
         for i, (a, fa) in enumerate(boxes):
             for b, fb in boxes[i + 1:]:
                 rep(fa[1] <= fb[0] or fb[1] <= fa[0] or fa[3] <= fb[2] or fb[3] <= fa[2], f'{t["key"]}: {a} / {b} ueberschneiden sich nicht')
@@ -626,10 +628,11 @@ def checks(trays, solids):
                     fb = [bb.min.X, bb.max.X, bb.min.Y, bb.max.Y] if fb is None else [min(fb[0], bb.min.X), max(fb[1], bb.max.X), min(fb[2], bb.min.Y), max(fb[3], bb.max.Y)]
                 rep(fb[0] >= t['body0'] - 0.5 and fb[1] <= t['body1'] + 0.5 and fb[2] >= TY0 + WT - 0.01,
                     f'{t["key"]}/{p["key"]}: Seitenwaende x {fb[0]:.1f}..{fb[1]:.1f}, y {fb[2]:.1f}..{fb[3]:.1f} in der Wanne (an den Stirnwaenden angeschmolzen)')
-                sx, sy = t['stud']
-                rep(sy + STUD['boss'] / 2 + 1.0 <= fb[2] or sy - STUD['boss'] / 2 - 1.0 >= fb[3], f'{t["key"]}/{p["key"]}: Bolzen-Dom (y {sy:.0f}) {fb[2] - sy - STUD["boss"] / 2:.1f} mm neben der Aussenwand des Speeduino')
+                if t['stud']:
+                    sx, sy = t['stud']
+                    rep(sy + STUD['boss'] / 2 + 1.0 <= fb[2] or sy - STUD['boss'] / 2 - 1.0 >= fb[3], f'{t["key"]}/{p["key"]}: Bolzen-Dom (y {sy:.0f}) {fb[2] - sy - STUD["boss"] / 2:.1f} mm neben der Aussenwand des Speeduino')
                 usb = max(to_box(p, u, v)[1] for u in (MEGA_JACKS[0][0] - 50,) for v in (MEGA_JACKS[0][2] - 50, MEGA_JACKS[0][3] - 50))
-                rep(TY1 - WT - usb >= 25, f'{t["key"]}/{p["key"]}: vor der USB-B-Buchse {TY1 - WT - usb:.1f} mm bis zur Wannenwand, {CH_Y_IN - usb:.1f} mm bis zur Winkelwand (Winkelstecker, Hypothese)')
+                rep(TY1 - WT - usb >= 25, f'{t["key"]}/{p["key"]}: vor der USB-B-Buchse {TY1 - WT - usb:.1f} mm bis zur Wannenwand, {CH_Y_IN - usb:.1f} mm bis zur Winkelwand (Biegeradius des Kabels = Hypothese)')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
                 d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p.get('pilot', 3.0))
@@ -701,7 +704,7 @@ def layout_json(trays, solids):
     for t in trays:
         bb = solids[t['key']].bounding_box()
         out.append(dict(key=t['key'], name=t['name'], x0=round(t['x0'], 1), x1=round(t['x1'], 1),
-                        size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)], stud=[round(v, 1) for v in t['stud']],
+                        size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)], stud=[round(v, 1) for v in t['stud']] if t['stud'] else None,
                         fan=[round(v, 1) for v in t['fan_pos']] if t.get('fan') else None,
                         noses=[round(v, 1) for v in t['noses']],
                         parts=[dict(key=p['key'], name=p['name'], screw=p['screw'], note=p.get('note', ''), standoff=p['standoff'],
