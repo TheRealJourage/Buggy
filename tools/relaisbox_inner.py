@@ -127,7 +127,8 @@ PARTS = {
              (22.5, 39.5, -39.5, 11.5, 0, 12.0), (CN7_C[0] - 30, -35.0, CN7_C[1] - 40, CN7_C[1] - 15, 1.6, 21.6),
              (-35.0, 35.0, -41.25, 41.25, 10.9, 12.5), (-35.0, 35.0, -41.25, 41.25, 12.5, 23.5),
              (4.0, 12.0, 41.25, 72.0, 10.9, 19.0)],
-        vent=False, note='Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten'),
+        corners=dict(pts=[(-35.0, 41.25), (35.0, 41.25)], shelf=3.0, t=1.6, clr=0.4, above=1.5, post=7.0),
+        vent=False, note='Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten; Nucleo-Ecken oben auf 2 Eckstuetzen (User 2026-12-22)'),
     'uln': dict(
         name='ULN2003-Treiberplatine (gebaut, 62,4 x 29,4, gemessen 2026-12-22, keine Loecher)', rot=0,
         holes=[], standoff=ULN['under'], clip=ULN,
@@ -270,6 +271,8 @@ def build_tray(t):
         cuts += c
         if p.get('fence'):
             adds += fence(p, MOUNT_Z)
+        if p.get('corners'):
+            adds += corner_posts(p, MOUNT_Z)
         if p.get('vent'):
             cuts += vents(p)
     # free zones: M3 nut grid (trap underneath) + tie slots
@@ -424,6 +427,32 @@ def fence(p, z0):
     return [Pos(p['x'], p['y'], 0) * s.rotate(Axis.Z, p['rot']) for s in local]
 
 
+def corner_posts(p, z0):
+    """Corner supports for the Nucleo (User 2026-12-22: probe holes fit, support it at the corners where there is room).
+    Only the two corners at the ST-LINK end are free underneath (CN7 board below the lower left, CN10 strip below the
+    lower right; the lower tab already has its screw post). Each: post from the tray up to the Nucleo bottom with a
+    3 mm shelf under the corner, L-fence up to 1.5 mm above the Nucleo top. Nucleo underside free there = Hypothese."""
+    c = p['corners']
+    zb = z0 + p['standoff'] + p['stack']       # Nucleo bottom
+    local = []
+    for cu, cv in c['pts']:
+        su, sv = (1 if cu > 0 else -1), (1 if cv > 0 else -1)
+        o = c['clr'] + c['t']
+        # post under the corner: shelf part inside the outline + outer part
+        u0, u1 = sorted((cu - su * c['shelf'], cu + su * o))
+        v0, v1 = sorted((cv - sv * c['shelf'], cv + sv * o))
+        pu0, pu1 = sorted((cu + su * o, cu + su * o - su * c['post']))
+        pv0, pv1 = sorted((cv + sv * o, cv + sv * o - sv * c['post']))
+        local.append(box(pu1 - pu0, pv1 - pv0, zb - z0 - 0.01, (pu0 + pu1) / 2, (pv0 + pv1) / 2, z0))
+        # L-fence above the shelf, outside the outline
+        h = 1.6 + c['above']
+        fu = cu + su * (c['clr'] + c['t'] / 2)
+        fv = cv + sv * (c['clr'] + c['t'] / 2)
+        local.append(box(c['t'], c['post'], h, fu, cv + sv * o - sv * c['post'] / 2, zb))
+        local.append(box(c['post'], c['t'], h, cu + su * o - su * c['post'] / 2, fv, zb))
+    return [Pos(p['x'], p['y'], 0) * s.rotate(Axis.Z, p['rot']) for s in local]
+
+
 def upper_screw(p):
     up = p['upper']
     need = p.get('lug', 0.0) + 1.6 + up['bite']
@@ -462,6 +491,9 @@ def probe(key, t=2.0, bar=7.0):
         return solid
     pts = p['holes'] + [(h['u'], h['v']) for h in p.get('shield', [])]
     cu, cv = sum(h[0] for h in pts) / len(pts), sum(h[1] for h in pts) / len(pts)
+    if p.get('corners'):   # ladder also reaches the corner posts
+        c = p['corners']
+        pts = pts + [(u + (1 if u > 0 else -1) * (c['clr'] + c['t'] - c['post'] / 2), v + (c['clr'] + c['t'] - c['post'] / 2)) for u, v in c['pts']]
     ring = sorted(pts, key=lambda h: math.atan2(h[1] - cv, h[0] - cu))
     solid = None
     for a, b in zip(ring, ring[1:] + ring[:1]):
@@ -469,6 +501,8 @@ def probe(key, t=2.0, bar=7.0):
         seg = Pos((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, t / 2) * Box(math.dist(a, b), bar, t).rotate(Axis.Z, ang)
         solid = seg if solid is None else solid + seg
     adds, cuts = bosses(p, t)
+    if p.get('corners'):
+        adds += corner_posts(p, t)
     for a in adds:
         solid += a
     for c in cuts:
@@ -621,6 +655,14 @@ def checks(trays, solids):
                 pu = [to_box(p, su * b['l'] / 2, 0)[0] for su in (-1, 1)]
                 rep(any(nx - NOTCH_CUT / 2 <= min(pu) and max(pu) <= nx + NOTCH_CUT / 2 for nx in cut),
                     f'{t["key"]}/{p["key"]}: Platine mit Steckern x {min(pu):.1f}..{max(pu):.1f} liegt im Wandschnitt ({NOTCH_CUT:.0f}) und im Ausschnitt der Winkelwand (80)')
+            if p.get('corners'):
+                c = p['corners']
+                for cu, cv in c['pts']:
+                    su, sv = (1 if cu > 0 else -1), (1 if cv > 0 else -1)
+                    o = c['clr'] + c['t']
+                    pu = sorted((cu + su * o, cu + su * o - su * c['post'])); pv = sorted((cv + sv * o, cv + sv * o - sv * c['post']))
+                    gaps = [max(pu[0] - b[1], b[0] - pu[1], pv[0] - b[3], b[2] - pv[1]) for b in p['lower_rects']]
+                    rep(min(gaps) >= 1.0, f'{t["key"]}/{p["key"]}: Eckstuetze Nucleo ({cu:.0f}, {cv:.0f}) frei von CN7-Platine und CN10-Streifen: {min(gaps):.1f} mm')
             if p.get('fence'):
                 fb = None
                 for w in fence(p, MOUNT_Z):
@@ -664,12 +706,14 @@ def probe_info(q, solid):
                           [f'Nucleo: Schraube 3 × {L2} ins Kernloch Ø 2,5, Loch Ø 3,2 (KiCad-Vorlage, ST nennt keinen Ø)', 'Hypothese', True],
                           ['Domhöhe unter der CN7-Platine (Kabel und Lötstellen nach unten)', f'{q["standoff"]:.0f} mm, Hypothese', True],
                           ['Unterseite CN7-Platine → Unterseite Nucleo (9,3 frei, User 2026-11-20, + 1,6)', '10,9 mm', False],
-                          ['Lage Nucleo zur CN7-Platine aus dem Scan', '± 2 mm, Hypothese', True]],
+                          ['Lage Nucleo zur CN7-Platine aus dem Scan', '± 2 mm, Hypothese', True],
+                          ['Eckstützen an den 2 Nucleo-Ecken der ST-LINK-Seite (User 2026-12-22): 3 mm Auflage, Rand 1,5 mm über dem Nucleo', 'Unterseite frei = Hypothese', True]],
                     checks=['3 Schrauben treffen die Eckbohrungen der CN7-Platine und ziehen fest',
                             'Ecke unter dem Nucleo sitzt auf dem Stift',
                             'Kabel und Lötstellen unter der CN7-Platine stoßen nicht auf (20-mm-Dome)',
                             'Nucleo-Lappenloch trifft seinen Dom, Schraube zieht fest',
-                            'Nucleo wird weder hochgedrückt noch heruntergezogen'],
+                            'Nucleo wird weder hochgedrückt noch heruntergezogen',
+                            'Die 2 Eckstützen an der ST-LINK-Seite tragen die Nucleo-Ecken, unter den Ecken stößt nichts auf (3-mm-Auflage)'],
                     labels=labels)
     b = q['clip']
     return dict(key='probe-uln', title='Probe ULN-Klickhalter', file='probe-uln', hull='huelle-probe-uln.stl',

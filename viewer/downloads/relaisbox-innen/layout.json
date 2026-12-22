@@ -68,7 +68,7 @@
    "size": [
     161.0,
     184.5,
-    42.9
+    46.0
    ],
    "stud": [
     -43.5,
@@ -84,7 +84,7 @@
      "key": "nucleo",
      "name": "Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)",
      "screw": "CN7-Platine: 2,5-mm-Schrauben ins Kernloch an den 3 Ecken neben dem Nucleo, Ecke unter dem Nucleo auf Stift; Nucleo am Lappenloch geschraubt",
-     "note": "Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten",
+     "note": "Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten; Nucleo-Ecken oben auf 2 Eckstuetzen (User 2026-12-22)",
      "standoff": 20.0,
      "top": 57.0,
      "nut": null,
@@ -301,11 +301,11 @@
    "file": "probe-nucleo",
    "hull": "huelle-probe-nucleo.stl",
    "size": [
-    69.9,
-    82.2,
-    32.9
+    94.5,
+    102.6,
+    36.0
    ],
-   "volume_cm3": 7.0,
+   "volume_cm3": 11.2,
    "text": "Dome für den Nucleo-Stapel: die CN7-Platine wird an 3 Ecken geschraubt, die Ecke unter dem Nucleo steckt auf einem Stift; der Nucleo wird zusätzlich am Lappenloch auf einen eigenen Dom geschraubt. Keine Muttern.",
    "rows": [
     [
@@ -342,6 +342,11 @@
      "Lage Nucleo zur CN7-Platine aus dem Scan",
      "± 2 mm, Hypothese",
      true
+    ],
+    [
+     "Eckstützen an den 2 Nucleo-Ecken der ST-LINK-Seite (User 2026-12-22): 3 mm Auflage, Rand 1,5 mm über dem Nucleo",
+     "Unterseite frei = Hypothese",
+     true
     ]
    ],
    "checks": [
@@ -349,7 +354,8 @@
     "Ecke unter dem Nucleo sitzt auf dem Stift",
     "Kabel und Lötstellen unter der CN7-Platine stoßen nicht auf (20-mm-Dome)",
     "Nucleo-Lappenloch trifft seinen Dom, Schraube zieht fest",
-    "Nucleo wird weder hochgedrückt noch heruntergezogen"
+    "Nucleo wird weder hochgedrückt noch heruntergezogen",
+    "Die 2 Eckstützen an der ST-LINK-Seite tragen die Nucleo-Ecken, unter den Ecken stößt nichts auf (3-mm-Auflage)"
    ],
    "labels": [
     {
