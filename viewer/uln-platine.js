@@ -1,20 +1,20 @@
 // ULN2003 driver board (Treiberplatine): what sits on every pin of the three DIP-16 sockets, read from Box.harness.
 // Pure functions, no DOM: used by uln-platine.html and tests.
-// Built (User 2026-11-07): 3 sockets side by side, inputs IN1-7 in the colours below, pull-downs, GND/COM wires.
-// Plan User 2026-12-21: outputs on JST XH plugs A/B/C (6-pin) + OUT7 (3-pin). Chip order C-A-B and the JST
-// positions are Vorschlag Claude (same numbers as steuerseite-geo.js); pull-down positions are not recorded.
+// Built (User 2026-11-07): 3 sockets side by side on a stripboard, inputs IN1-7 in the colours below, pull-downs, GND/COM.
+// Festgelegt User 2026-12-22: strips run straight down from the chip pins; JST A/B/C sit directly below pins 16-11 of
+// their own chip (JST pin k on the strip of OUTk = pin 17-k); pin 10 (OUT7) of each chip as a single wire to an external
+// 3-pin plug off the board. Chip order and spacing are Vorschlag Claude (same as steuerseite-geo.js); pull-down
+// positions are not recorded.
 
 export const IN_COLORS = [['Lila', '#b05fd8'], ['Grün', '#3cb44b'], ['Orange', '#f58231'], ['Weiß', '#eeeeee'], ['Gelb', '#ffe119'], ['Blau', '#4a7dff'], ['Grau', '#9a9a9a']];
-export const CHIP_U = { C: -21, A: 0, B: 21 };                  // centre of each socket along the board (mm)
-// JST XH top-entry header: pitch 2.5, housing (n-1)*2.5 + 4.9 wide (JST XH catalogue, 6-pin 17.4, 3-pin 9.9).
-// Headers side by side C, A, B, OUT7 from the left with 0.6 mm gaps; pin 1 on the right (next to OUT1). Vorschlag Claude.
-export const JST_PINS = { C: 6, A: 6, B: 6, OUT7: 3 };
+// centre of each socket along the board (mm), seen from the component side with the inputs at the top. Mirror image of
+// the steuerseite frame (there u runs the other way), so C (u = -21 there) is on the right here.
+export const CHIP_U = { C: 20.32, A: 0, B: -20.32 };      // 8 holes apart (sockets 20.3 long): Vorschlag Claude
+// JST XH top-entry header: pitch 2.5 in 2.54 holes (0.2 mm over 6 pins, Hypothese), housing (n-1)*2.5 + 4.9 wide
+// (JST XH catalogue: 6-pin 17.4) and 5.75 deep.
 export const jstWidth = (n) => (n - 1) * 2.5 + 4.9;
-export const JST_X = (() => {
-  const out = {}; let u = -31.95;
-  for (const [name, n] of Object.entries(JST_PINS)) { out[name] = [u, u + jstWidth(n)]; u += jstWidth(n) + 0.6; }
-  return out;
-})();
+export const JST_V = 11.43;                                     // hole row 3 below the output row (3.81 + 3 x 2.54)
+export const OUT7_SOLDER_V = 6.35;                              // pin-10 wire: first hole below the socket (free strip)
 export const BOARD = { l: 65, w: 30 };                          // 'ca. 3 x 6,5 cm' (User 2026-11-07) = Hypothese
 
 // DIP-16 pin n -> position relative to the chip centre (mm), seen from the component side with the input row (1-8)
@@ -87,10 +87,14 @@ export function buildBoard(doc) {
 // mirror = view from the solder side (u flipped).
 export function geo(mirror = false) {
   const f = mirror ? -1 : 1;
+  const pin = (chip, n) => { const [du, dv] = dipPin(n); return [f * (CHIP_U[chip] + du), dv]; };
   return {
-    pin: (chip, n) => { const [du, dv] = dipPin(n); return [f * (CHIP_U[chip] + du), dv]; },
-    jst: (name, no) => [f * (JST_X[name][1] - 2.45 - (no - 1) * 2.5), 12],
-    jstBox: (name) => [f * JST_X[name][0], f * JST_X[name][1]].sort((a, b) => a - b),
+    pin,
+    jst: (name, no) => [pin(name, 17 - no)[0], JST_V],
+    jstBox: (name) => {
+      const a = pin(name, 16)[0], b = pin(name, 11)[0], m = (jstWidth(6) - 12.5) / 2;
+      return [Math.min(a, b) - m, Math.max(a, b) + m];
+    },
     chip: (chip) => [f * CHIP_U[chip], 0],
     f,
   };

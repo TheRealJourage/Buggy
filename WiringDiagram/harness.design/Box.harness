@@ -2406,7 +2406,7 @@
     },
     {
       "id": "HTZZzW",
-      "label": "Treiberplatine JST XH OUT7 (3-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)",
+      "label": "Treiberplatine JST XH OUT7 (3-pol, externer Stecker an Einzeladern von Pin 10, nicht auf der Platine, Festgelegt User 2026-12-22)",
       "schematicPosition": {
         "x": 2200,
         "y": -1500
@@ -2414,15 +2414,15 @@
       "cavities": [
         {
           "id": "lBQgND",
-          "signal": "1 A OUT7 (Pin 10, kurze Ader auf der Platine)"
+          "signal": "1 A OUT7 (Pin 10, Einzelader von der Platine)"
         },
         {
           "id": "dCPjVv",
-          "signal": "2 B OUT7 (Pin 10, kurze Ader auf der Platine)"
+          "signal": "2 B OUT7 (Pin 10, Einzelader von der Platine)"
         },
         {
           "id": "3FFQbp",
-          "signal": "3 C OUT7 (Pin 10, kurze Ader auf der Platine)"
+          "signal": "3 C OUT7 (Pin 10, Einzelader von der Platine)"
         }
       ]
     },

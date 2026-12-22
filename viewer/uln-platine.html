@@ -34,7 +34,7 @@
 </head>
 <body>
 <h1>ULN-Treiberplatine: Bestückung und JST-Stecker</h1>
-<p class="hint">Daten live aus <code>downloads/Box.harness</code>. <b>Gebaut (User 2026-11-07):</b> 3 gesockelte ULN2003AN, Eingangsadern, Pull-downs, GND/COM. <b>Plan User 2026-12-21:</b> JST-XH A/B/C (6-polig) + OUT7 (3-polig), Zuordnung je Leiste (Festgelegt User 2026-12-21). <span class="hyp">Gelb/gestrichelt = nicht erfasst oder Vorschlag Claude: Chip-Reihenfolge C-A-B, Lage der JST-Leisten, Lage der Pull-downs, Platinenmaß ca. 65 × 30 mm.</span> Pin- und Kanalzuordnung stimmen exakt mit dem Plan, die Lage auf der Platine nicht.</p>
+<p class="hint">Daten live aus <code>downloads/Box.harness</code>. <b>Gebaut (User 2026-11-07):</b> 3 gesockelte ULN2003AN, Eingangsadern, Pull-downs, GND/COM. <b>Festgelegt User 2026-12-22:</b> Streifenraster, Streifen laufen gerade von den Chip-Pins nach unten; JST A/B/C (6-polig) sitzen direkt unter Pin 16–11 ihres Chips (JST-Pin k auf dem Streifen von OUTk = Pin 17−k). Pin 10 (OUT7) je Chip als Einzelader zu einem <b>externen</b> 3-poligen Stecker, nicht auf der Platine. Kanalzuordnung je Leiste: Festgelegt User 2026-12-21. <span class="hyp">Gelb/gestrichelt = nicht erfasst oder Vorschlag Claude: Chip-Reihenfolge und Abstand (hier 8 Löcher), Lage der Pull-downs, Platinenmaß ca. 65 × 30 mm, Lötpunkt der Pin-10-Drähte.</span> <b style="color:#ff6060">Rot = Streifen unter dem Sockel getrennt</b> (sonst IN auf OUT und Pin 8 GND auf Pin 9 COM = 12 V auf Masse) – auf der gebauten Platine prüfen.</p>
 <p class="hint">Weitere Seiten: <a href="relaistreiber.html">Schaltplan ULN2003</a> · <a href="relaistraeger.html">Relaisträger</a> · <a href="steuerseite.html">Steuerseite</a> · <a href="uebersicht-relaisbox.html">Relaisbox-Übersicht</a></p>
 
 <div id="problems"></div>
@@ -49,11 +49,11 @@
 <h2>Kanäle (je Chip, Eingang gegenüber Ausgang)</h2>
 <table id="tab"><thead><tr><th>Chip</th><th>IN (Pin)</th><th>Ader</th><th>Nucleo</th><th>OUT (Pin)</th><th>JST</th><th>Ziel (Spule 85)</th><th>Ader zum Relais</th></tr></thead><tbody></tbody></table>
 
-<h2>JST-Stecker, Draufsicht der Reihe nach</h2>
+<h2>JST-Stecker A/B/C (Platine) und OUT7 (extern)</h2>
 <table id="jsttab"><thead><tr><th>Stecker</th><th>Kontakt</th><th>von</th><th>Ziel</th></tr></thead><tbody></tbody></table>
 
 <script type="module">
-import { buildBoard, geo, BOARD, IN_COLORS, NOTCH_U } from './uln-platine.js';
+import { buildBoard, geo, BOARD, IN_COLORS, NOTCH_U, JST_V, OUT7_SOLDER_V } from './uln-platine.js';
 
 const doc = await (await fetch('downloads/Box.harness', { cache: 'no-store' })).json();
 const B = buildBoard(doc);
@@ -79,28 +79,38 @@ function draw() {
   let s = '';
   const L = BOARD.l / 2, W = BOARD.w / 2;
   s += `<rect x="${-L}" y="${-W}" width="${BOARD.l}" height="${BOARD.w}" rx="1" fill="#16361f" stroke="#e8c547" stroke-dasharray="1 0.6" stroke-width="0.25"/>`;
-  s += `<text x="${-L}" y="${-W - 22}" font-size="1.8" fill="#aaa">↑ Kante zum Nucleo: Eingangsadern (Bündel A/B/C, gebaut) · ${mirror ? 'Lötseite (gespiegelt)' : 'Bauteilseite'}</text>`;
-  s += `<text x="${-L}" y="${W + 33}" font-size="1.6" fill="#aaa">↓ Kante zur Winkelwand: JST-XH-Stiftleisten (Plan), Adern zu Spule 85</text>`;
-  // perfboard dots
-  for (let u = -L + 1.27; u < L; u += 2.54) for (let v = -W + 1.27; v < W; v += 2.54) s += `<circle cx="${u.toFixed(2)}" cy="${v.toFixed(2)}" r="0.25" fill="#2c5a38"/>`;
+  s += `<text x="${-L}" y="${-W - 22}" font-size="1.8" fill="#aaa">↑ Nucleo-Seite: Eingangsadern (gebaut) · ${mirror ? 'Lötseite (gespiegelt)' : 'Bauteilseite'}</text>`;
+  s += `<text x="${-L}" y="${W + 40}" font-size="1.6" fill="#aaa">↓ Kante zur Winkelwand: JST A/B/C auf der Platine, OUT7 extern</text>`;
+  // stripboard: copper strips run across the board (along v), one per hole column; holes every 2.54
+  const cols = [], rows = [];
+  for (let u = -31.75; u <= 31.76; u += 2.54) cols.push(u);
+  for (let v = -13.97; v <= 13.98; v += 2.54) rows.push(v);
+  for (const u of cols) s += `<rect x="${(u - 1).toFixed(2)}" y="${-W + 0.4}" width="2" height="${BOARD.w - 0.8}" fill="${mirror ? '#b87333' : '#1f4a2a'}" opacity="${mirror ? 0.75 : 1}"/>`;
+  for (const u of cols) for (const v of rows) s += `<circle cx="${u.toFixed(2)}" cy="${v.toFixed(2)}" r="0.35" fill="#0b1a10"/>`;
 
-  // GND and COM cables (built): from pin 8 / pin 9 of each chip leaving at the side
+  // GND and COM cables (built): from pin 8 / pin 9 of each chip
   for (const chip of ['C', 'A', 'B']) {
     const [cu] = g.chip(chip);
     const p8 = g.pin(chip, 8), p9 = g.pin(chip, 9);
     s += `<path d="M${S(...p8)} L${S(p8[0], -W - 3)}" stroke="#777" stroke-width="0.5" fill="none" stroke-dasharray="0.8 0.5"/>`;
     s += `<text x="${p8[0] + 0.6}" y="${-W - 3.5}" font-size="1.2" fill="#aaa">GND</text>`;
-    s += `<path d="M${S(...p9)} L${S(p9[0] + g.f * 1.6, p9[1] + 1.6)}" stroke="#e8a33d" stroke-width="0.5" fill="none"/>`;
-    s += `<text x="${p9[0] + g.f * 1.8}" y="${p9[1] + 2.6}" font-size="1" text-anchor="middle" fill="#e8a33d">COM</text>`;
-    // socket + chip
-    s += `<rect x="${cu - 10.6}" y="-6" width="21.2" height="12" rx="0.6" fill="#222" stroke="#666" stroke-width="0.25"/>`;
-    s += `<rect x="${cu - 9.8}" y="-3.2" width="19.6" height="6.4" rx="0.4" fill="#0c0c0c" stroke="#444" stroke-width="0.2"/>`;
+    s += `<path d="M${S(...p9)} L${S(p9[0], 8.89)}" stroke="#e8a33d" stroke-width="0.5" fill="none"/>`;
+    s += `<text transform="translate(${p9[0] - 0.35},9.4) rotate(90)" font-size="1" fill="#e8a33d">COM</text>`;
+    // socket + chip (component side only; drawn translucent from below)
+    const op = mirror ? 0.35 : 1;
+    s += `<rect x="${cu - 10.15}" y="-6" width="20.3" height="12" rx="0.6" fill="#222" stroke="#666" stroke-width="0.25" opacity="${op}"/>`;
+    s += `<rect x="${cu - 9.8}" y="-3.2" width="19.6" height="6.4" rx="0.4" fill="#0c0c0c" stroke="#444" stroke-width="0.2" opacity="${op}"/>`;
     const nu = cu + g.f * NOTCH_U;
     s += `<path d="M${S(nu, -1)} A1 1 0 0 ${mirror ? 1 : 0} ${S(nu, 1)}" fill="none" stroke="#888" stroke-width="0.25"/>`;
     s += `<text x="${cu}" y="0.8" font-size="2.4" font-weight="700" text-anchor="middle" fill="#fff">${chip}</text>`;
     s += `<text x="${cu}" y="2.6" font-size="0.9" text-anchor="middle" fill="#888">ULN2003AN</text>`;
   }
-  // inputs (built): coloured wire from pin k up to the board edge and out, pull-down symbol (position not recorded)
+  // strip cuts (on the solder side; drawn over the sockets) under every socket: separates pin k from pin 17-k (IN from OUT, and GND pin 8 from COM pin 9)
+  for (const chip of ['C', 'A', 'B']) for (let n = 1; n <= 8; n++) {
+    const [u] = g.pin(chip, n);
+    s += `<path d="M${S(u - 1.2, -1.27)} L${S(u + 1.2, -1.27)}" stroke="#ff4040" stroke-width="0.45" opacity="${mirror ? 1 : 0.7}"/>`;
+  }
+  // inputs (built): coloured wire from the input strip up and out, pull-down symbol (position not recorded)
   for (const chip of ['C', 'A', 'B']) for (let k = 1; k <= 7; k++) {
     const p = B.chips[chip].pins[k];
     if (!p) continue;
@@ -109,18 +119,26 @@ function draw() {
     s += `<rect x="${u - 0.45}" y="-11.3" width="0.9" height="2.8" fill="none" stroke="#e8c547" stroke-width="0.18" stroke-dasharray="0.4 0.25"/>`;
     s += `<text transform="translate(${u + 0.45},${-W - 4.6}) rotate(-90)" font-size="1.25">${p.mcu} · ${p.cn}</text>`;
   }
-  // outputs (plan): pin 17-k -> JST pin
+  // outputs: the strip itself joins pin 17-k and JST pin k (highlighted); OUT7 = single wire from the pin-10 strip
   for (const j of Object.values(B.jst)) for (const p of j.pins) {
     if (!p.chip) continue;
-    const a = g.pin(p.chip, 17 - p.out), b = g.jst(j.name, p.no);
-    const midV = j.name === 'OUT7' ? 7.6 + 'ABC'.indexOf(p.chip) * 0.6 : 4.4 + p.no * 0.45;
-    s += `<path d="M${S(...a)} L${S(a[0], midV)} L${S(b[0], midV)} L${S(...b)}" stroke="#8cf" stroke-width="0.3" fill="none" ${j.name === 'OUT7' ? 'stroke-dasharray="0.7 0.4"' : ''}/>`;
+    const a = g.pin(p.chip, 17 - p.out);
+    if (j.name === 'OUT7') {
+      s += `<circle cx="${a[0]}" cy="${OUT7_SOLDER_V}" r="0.55" fill="#ccc" stroke="#000" stroke-width="0.12"/>`;
+      s += `<path d="M${S(a[0], a[1])} L${S(a[0], OUT7_SOLDER_V)}" stroke="#8cf" stroke-width="0.6" fill="none"/>`;
+      s += `<path d="M${S(a[0], OUT7_SOLDER_V)} L${S(a[0], W + 8)}" stroke="#bbb" stroke-width="0.45" stroke-dasharray="0.9 0.5" fill="none"/>`;
+      s += `<text transform="translate(${a[0] + 0.45},${W + 8.6}) rotate(90)" font-size="1.25" ${p.target ? '' : 'fill="#777"'}>${p.chip}7 → OUT7/${p.no} extern → ${p.target ? short(p.target) : 'frei'}</text>`;
+      continue;
+    }
+    const b = g.jst(j.name, p.no);
+    s += `<path d="M${S(...a)} L${S(...b)}" stroke="#8cf" stroke-width="0.6" fill="none"/>`;
   }
-  // JST headers
+  // JST headers A/B/C on the board, directly below pins 16-11 of their chip
   for (const j of Object.values(B.jst)) {
+    if (j.name === 'OUT7') continue;
     const [u0, u1] = g.jstBox(j.name);
-    s += `<rect x="${u0}" y="9.6" width="${u1 - u0}" height="5.75" fill="#f2f0e6" stroke="#e8c547" stroke-dasharray="0.6 0.4" stroke-width="0.2" opacity="0.95"/>`;
-    s += `<text x="${(u0 + u1) / 2}" y="14.9" font-size="1.3" font-weight="700" text-anchor="middle" fill="#222">JST ${j.name}</text>`;
+    s += `<rect x="${u0}" y="${JST_V - 2.35}" width="${u1 - u0}" height="5.75" fill="#f2f0e6" stroke="#e8c547" stroke-dasharray="0.6 0.4" stroke-width="0.2" opacity="${mirror ? 0.45 : 0.95}"/>`;
+    s += `<text x="${(u0 + u1) / 2}" y="${JST_V + 2.9}" font-size="1.3" font-weight="700" text-anchor="middle" fill="#222">JST ${j.name}</text>`;
     for (const p of j.pins) {
       const [u, v] = g.jst(j.name, p.no);
       const k = p.chip ? chipOfJst(p) : null;
@@ -128,7 +146,7 @@ function draw() {
       s += `<text x="${u}" y="${v - 0.9}" font-size="0.9" text-anchor="middle" fill="#333">${p.no}</text>`;
       s += `<path d="M${S(u, v + 3.4)} L${S(u, W + 8)}" stroke="${p.target ? '#b05fd8' : '#444'}" stroke-width="0.5" fill="none"/>`;
       if (p.target) s += `<path d="M${S(u, v + 3.4)} L${S(u, W + 8)}" stroke="#fff" stroke-width="0.5" stroke-dasharray="0.5 0.7" fill="none"/>`;
-      s += `<text transform="translate(${u + 0.45},${W + 8.6}) rotate(90)" font-size="1.25" ${p.target ? '' : 'fill="#777"'}>${p.chip}${p.out} → ${p.target ? short(p.target) : 'frei'}</text>`;
+      s += `<text transform="translate(${u + 0.45},${W + 8.6}) rotate(90)" font-size="1.25" ${p.target ? '' : 'fill="#777"'}>${j.name}/${p.no} → ${p.target ? short(p.target) : 'frei'}</text>`;
     }
   }
   // chip pins (clickable), numbered
@@ -140,7 +158,7 @@ function draw() {
     s += `<text x="${u}" y="${v + (n <= 8 ? -1.2 : 2)}" font-size="0.85" text-anchor="middle" fill="#bbb">${n}</text>`;
   }
   const svg = document.getElementById('board');
-  svg.setAttribute('viewBox', `${-L - 4} ${-W - 26} ${BOARD.l + 8} ${BOARD.w + 61}`);
+  svg.setAttribute('viewBox', `${-L - 4} ${-W - 26} ${BOARD.l + 8} ${BOARD.w + 68}`);
   svg.innerHTML = s;
   svg.querySelectorAll('.pin').forEach((el) => el.addEventListener('click', () => select(el.dataset.k ?? null, el.dataset.j ?? null)));
   mark();

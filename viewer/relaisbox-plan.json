@@ -712,7 +712,7 @@
   {
    "a": [
     "Box",
-    "Treiberplatine JST XH OUT7 (3-pol, Stiftleiste auf der Platine, Plan User 2026-12-21)"
+    "Treiberplatine JST XH OUT7 (3-pol, externer Stecker an Einzeladern von Pin 10, nicht auf der Platine, Festgelegt User 2026-12-22)"
    ],
    "b": [
     "Box",
@@ -732,7 +732,7 @@
      21
     ]
    ],
-   "text": "JST OUT7: kurze Adern auf der Platine"
+   "text": "OUT7: Einzeladern von Pin 10 zum externen Stecker (nicht auf der Platine)"
   }
  ],
  "bridges": [

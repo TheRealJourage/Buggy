@@ -246,7 +246,8 @@ test('rule 1: a coil wire from the driver board straight to a relay (no plug) is
 test('plugs without gender are listed as offen', () => {
   const open = checks(model, side).filter((c) => c.level === 'offen' && c.text.startsWith('Stecker ohne Stift/Buchse'));
   assert.ok(open.some((c) => c.text.includes('Relaisbox-Nucleo J6')));
-  assert.ok(!open.some((c) => c.text.includes('Treiberplatine JST')), 'JST headers on the board are Stift');
+  assert.ok(!open.some((c) => /Treiberplatine JST XH [ABC]\b/.test(c.text)), 'JST headers on the board are Stift');
+  assert.ok(open.some((c) => c.text.includes('JST XH OUT7')), 'OUT7 plug off the board (User 2026-12-22): gender still open');
 });
 
 test('relayExits: Box exits only, deduplicated', () => {

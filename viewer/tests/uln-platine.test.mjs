@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildBoard, dipPin, geo, JST_PINS, JST_X } from '../uln-platine.js';
+import { buildBoard, dipPin, geo } from '../uln-platine.js';
 
 const doc = JSON.parse(readFileSync(new URL('../downloads/Box.harness', import.meta.url)));
 const B = buildBoard(doc);
@@ -19,10 +19,16 @@ test('DIP-16 seen from the component side counts counter-clockwise: pin 1 top ri
   assert.ok(dipPin(9)[0] < dipPin(16)[0] && dipPin(9)[1] > 0);
 });
 
-test('JST housings do not overlap and stay on the 65 mm board', () => {
-  const boxes = Object.keys(JST_PINS).map((n) => JST_X[n]);
-  for (let i = 1; i < boxes.length; i++) assert.ok(boxes[i][0] >= boxes[i - 1][1], `${i}`);
-  assert.ok(boxes[0][0] >= -32.5 && boxes.at(-1)[1] <= 32.5);
+test('JST A/B/C sit on the strips of pins 16-11 of their own chip (User 2026-12-22), housings apart and on the board', () => {
+  const g = geo(false);
+  for (const c of ['A', 'B', 'C']) for (let no = 1; no <= 6; no++) assert.equal(g.jst(c, no)[0], g.pin(c, 17 - no)[0], `${c}/${no}`);
+  const boxes = ['A', 'B', 'C'].map((c) => g.jstBox(c)).sort((p, q) => p[0] - q[0]);
+  for (let i = 1; i < 3; i++) assert.ok(boxes[i][0] > boxes[i - 1][1], 'housings overlap');
+  assert.ok(boxes[0][0] >= -32.5 && boxes[2][1] <= 32.5, 'housing off the board');
+  for (const c of ['A', 'B', 'C']) {
+    const [u10] = g.pin(c, 10), [b0, b1] = g.jstBox(c);
+    assert.ok(u10 < b0 || u10 > b1 || Math.abs(u10 - b0) < 0.2 || Math.abs(u10 - b1) < 0.2, `pin 10 of ${c} not under the housing`);
+  }
 });
 
 test('JST A/B/C carry the relay rows as fixed by the User 2026-12-21', () => {

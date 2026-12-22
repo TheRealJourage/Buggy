@@ -52,11 +52,14 @@ export const morpho = (cn, n) => {
 };
 
 // ULN board (65 x 30): chips C, A, B from the rear (Vorschlag: C = outer chip and its bundle leaves CN10 at the top), inputs IN1-7 at the edge towards the Nucleo,
-// JST XH (pitch 2.5) and COM/GND at the edge towards the angle wall (Plan User 2026-12-21: JST on the board)
-const ULN_CHIP = { C: -21, A: 0, B: 21 };
+// JST XH and COM/GND at the edge towards the angle wall. Festgelegt User 2026-12-22: stripboard, strips straight down from
+// the chip pins, JST A/B/C directly below pins 16-11 of their own chip (JST pin k on the strip of OUTk = pin 17-k);
+// OUT7 (pin 10) of each chip as single wires to an external 3-pin plug off the board (position here = Vorschlag Claude).
+const ULN_CHIP = { C: -20.32, A: 0, B: 20.32 };          // 8 holes apart on the stripboard (Vorschlag Claude)
 const ulnIn = (chip, k) => partXY('uln', ULN_CHIP[chip] - 8.89 + (k - 1) * 2.54, -13);
-const JST_U0 = { C: -26, A: -11.5, B: 3, OUT7: 18.5 };
-const ulnJst = (name, k) => partXY('uln', JST_U0[name] + (k - 1) * 2.5, 12);
+const ulnJst = (name, k) => name === 'OUT7'
+  ? partXY('uln', -36 - (k - 1) * 2.5, 12)
+  : partXY('uln', ULN_CHIP[name] - 8.89 + (k - 1) * 2.54, 12);
 
 // small relay board (60 x 40, Wanne K): coordinates u (along the box) / v, Vorschlag Claude 2026-12-21
 const KR = {
