@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy – Übersicht aller Seiten</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111316; color: #ddd; font: 14px system-ui, sans-serif; overflow: hidden; }
+  a { color: inherit; }
+  #bar { position: fixed; top: 10px; left: 10px; right: 390px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; z-index: 3; pointer-events: none; }
+  #bar > * { pointer-events: auto; }
+  #bar h1 { font-size: 17px; margin: 0 8px 0 2px; color: #fff; text-shadow: 0 1px 3px #000; }
+  button, input { font: inherit; }
+  .chip { background: #23262b; color: #ccc; border: 1px solid #3a3e45; border-radius: 14px; padding: 4px 11px; cursor: pointer; }
+  .chip.on { background: #e6e6e6; color: #111; border-color: #e6e6e6; }
+  .chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  #q { background: #1b1d21; color: #ddd; border: 1px solid #3a3e45; border-radius: 14px; padding: 4px 11px; width: 150px; }
+  #cams { position: fixed; left: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 3; }
+  #note { position: fixed; left: 10px; bottom: 46px; color: #888; font-size: 12px; max-width: 520px; z-index: 3; text-shadow: 0 1px 2px #000; }
+  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: 370px; background: #181a1ee8; border-left: 1px solid #2c2f35; overflow-y: auto; z-index: 4; box-sizing: border-box; padding: 12px 14px 30px; }
+  #panel h2 { font-size: 15px; margin: 18px 0 6px; color: #fff; display: flex; justify-content: space-between; align-items: baseline; cursor: pointer; }
+  #panel h2 small { color: #888; font-weight: 400; font-size: 12px; }
+  #panel h2.sel { color: #ffd479; }
+  #panel .doc { color: #888; font-size: 12px; margin: -2px 0 6px; }
+  #panel .warn { color: #d9a95a; font-size: 12px; margin: 0 0 6px; }
+  .pg { display: block; text-decoration: none; padding: 7px 9px; margin: 4px 0; border-radius: 6px; background: #22252a; border-left: 4px solid #555; }
+  .pg:hover { background: #2c3036; }
+  .pg b { display: block; color: #eee; font-weight: 600; }
+  .pg span { color: #9a9ea6; font-size: 12.5px; }
+  #back { display: none; }
+  .lbl { position: fixed; transform: translate(-50%, -100%); z-index: 2; cursor: pointer; white-space: nowrap; padding: 4px 9px 4px 8px; background: #1e2126ee; border: 1px solid #4a4f58; border-radius: 13px; color: #eee; font-size: 13px; user-select: none; }
+  .lbl::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 1px; height: 7px; background: #9aa; }
+  .lbl:hover, .lbl.sel { background: #ffd479; color: #111; border-color: #ffd479; }
+  .lbl.dim { opacity: .3; }
+  .lbl .dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 3px; }
+  #err { position: fixed; left: 20px; top: 70px; color: #f88; z-index: 3; }
+  @media (max-width: 760px) {
+    #bar { right: 10px; }
+    #bar h1 { width: 100%; }
+    #panel { top: auto; left: 0; width: auto; height: 46%; border-left: 0; border-top: 1px solid #2c2f35; }
+    #cams { bottom: calc(46% + 8px); }
+    #note { display: none; }
+    .lbl { font-size: 12px; padding: 3px 7px; }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+  <h1>Buggy – Übersicht</h1>
+  <span id="kinds"></span>
+  <input id="q" type="search" placeholder="Suchen …">
+</div>
+<div id="cams">
+  <button class="chip" data-cam="iso">Schräg</button>
+  <button class="chip" data-cam="side">Seite</button>
+  <button class="chip" data-cam="top">Oben</button>
+</div>
+<div id="note">Modell: frühes grobes STEP (2022). Zonen sind nur Wegweiser, keine Maße. Zone anklicken → Seiten rechts.</div>
+<div id="err"></div>
+<aside id="panel">
+  <button class="chip" id="back">← alle Bereiche</button>
+  <div id="list"></div>
+</aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { ZONES, WHOLE, KINDS, matches } from './uebersicht.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const zoneParam = new URLSearchParams(location.search).get('zone');
+const state = { zone: ZONES.some((z) => z.id === zoneParam) ? zoneParam : '', kind: '', q: '' };
+
+// --- filter chips
+$('kinds').innerHTML = `<button class="chip on" data-k="">Alle</button> ` + Object.entries(KINDS)
+  .map(([k, v]) => `<button class="chip" data-k="${k}"><i style="background:${v.color}"></i>${v.label}</button>`).join(' ');
+for (const b of $('kinds').querySelectorAll('button')) b.onclick = () => {
+  state.kind = b.dataset.k;
+  $('kinds').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  render();
+};
+$('q').oninput = () => { state.q = $('q').value.trim(); render(); };
+$('back').onclick = () => select('');
+
+// --- page list
+const pageHtml = (p) => `<a class="pg" href="${p.f}" style="border-left-color:${KINDS[p.k].color}">
+  <b>${esc(p.t)}</b><span>${esc(p.d)}</span></a>`;
+function groupHtml(g, id) {
+  const ps = g.pages.filter((p) => matches(p, state.kind, state.q));
+  if (!ps.length) return '';
+  return `<h2 data-z="${id}" class="${state.zone === id ? 'sel' : ''}">${esc(g.name)} <small>${ps.length} Seite${ps.length > 1 ? 'n' : ''}</small></h2>
+    ${g.doc ? `<div class="doc">Vault: ${esc(g.doc)}</div>` : ''}${g.note ? `<div class="warn">${esc(g.note)}</div>` : ''}${ps.map(pageHtml).join('')}`;
+}
+function render() {
+  const groups = state.zone ? ZONES.filter((z) => z.id === state.zone) : [...ZONES, { ...WHOLE, id: 'whole', doc: 'Kabelbaum-Übersicht.md' }];
+  $('list').innerHTML = groups.map((g) => groupHtml(g, g.id)).join('') || '<p style="color:#888">Keine Seite passt zum Filter.</p>';
+  $('back').style.display = state.zone ? 'inline-block' : 'none';
+  for (const h of $('list').querySelectorAll('h2[data-z]')) if (h.dataset.z !== 'whole') h.onclick = () => select(h.dataset.z);
+  for (const z of ZONES) {
+    const n = z.pages.filter((p) => matches(p, state.kind, state.q)).length;
+    const el = labels[z.id];
+    el.classList.toggle('dim', n === 0);
+    el.classList.toggle('sel', state.zone === z.id);
+    el.querySelector('.n').textContent = n;
+  }
+  for (const [id, m] of Object.entries(boxes)) m.visible = id === state.zone;
+}
+function select(id) {
+  state.zone = state.zone === id ? '' : id;
+  const u = new URL(location); state.zone ? u.searchParams.set('zone', state.zone) : u.searchParams.delete('zone');
+  history.replaceState(null, '', u);
+  render(); $('panel').scrollTop = 0;
+  if (state.zone) focusZone(ZONES.find((z) => z.id === state.zone)); else setCam('iso');
+}
+
+// --- 3D scene
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x111316);
+const camera = new THREE.PerspectiveCamera(40, 1, 10, 50000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3000, 5000, 2000); scene.add(sun);
+const grid = new THREE.GridHelper(6000, 30, 0x3a3d42, 0x26292d); grid.position.set(1010, 940, 300); scene.add(grid);
+
+const CENTER = new THREE.Vector3(1010, 1300, 300);
+const boxes = {}, labels = {};
+for (const z of ZONES) {
+  const [x0, y0, z0, x1, y1, z1] = z.region;
+  const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffd479, transparent: true, opacity: 0.18, depthWrite: false }));
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0xffd479 })));
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.visible = false; scene.add(m); boxes[z.id] = m;
+  const kinds = [...new Set(z.pages.map((p) => p.k))];
+  const el = document.createElement('div'); el.className = 'lbl';
+  el.title = z.name;
+  el.innerHTML = `${esc(z.short)} · <span class="n"></span><span class="dots">${kinds.map((k) => `<i style="background:${KINDS[k].color}"></i>`).join('')}</span>`;
+  el.onclick = () => select(z.id);
+  document.body.append(el); labels[z.id] = el;
+  z.v = new THREE.Vector3(...z.at);
+}
+
+try {
+  const data = await (await fetch('data/cad-full.json')).json();
+  const mats = {
+    solid: new THREE.MeshStandardMaterial({ color: 0x7d8a7d, metalness: 0.2, roughness: 0.7, side: THREE.DoubleSide }),
+    shell: new THREE.MeshStandardMaterial({ color: 0xa8784a, metalness: 0.3, roughness: 0.6, side: THREE.DoubleSide }),
+  };
+  for (const p of data) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p.V, 3)); g.setIndex(p.F); g.computeVertexNormals();
+    scene.add(new THREE.Mesh(g, mats[p.kind] || mats.solid));
+  }
+} catch (e) {
+  $('err').textContent = 'CAD-Modell nicht geladen (data/cad-full.json) – die Liste rechts funktioniert trotzdem.';
+}
+
+const VIEWS = { iso: [4000, 2900, 3600], side: [6200, 1500, 300], top: [1010, 7600, 301] };
+function setCam(k) { camera.position.set(...VIEWS[k]); controls.target.copy(CENTER); controls.update(); }
+function focusZone(z) {
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(z.v); camera.position.copy(z.v).addScaledVector(dir, innerWidth <= 760 ? 4600 : 3400); controls.update();
+}
+for (const b of document.querySelectorAll('[data-cam]')) b.onclick = () => setCam(b.dataset.cam);
+
+// click on a highlighted region in the model (not after a drag)
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ZONES.map((z) => {
+    const [x0, y0, z0, x1, y1, z1] = z.region;
+    const p = ray.ray.intersectBox(new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)), new THREE.Vector3());
+    return p ? [p.distanceTo(camera.position), z.id] : null;
+  }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+  if (hits.length) select(hits[0][1]);
+});
+
+function resize() {
+  const narrow = innerWidth <= 760;
+  const w = narrow ? innerWidth : innerWidth - 370, h = narrow ? innerHeight * 0.54 : innerHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const tmp = new THREE.Vector3();
+function placeLabels() {
+  const r = renderer.domElement.getBoundingClientRect();
+  const placed = [];
+  for (const z of ZONES) {
+    tmp.copy(z.v).project(camera);
+    const el = labels[z.id], vis = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
+    el.style.display = vis ? '' : 'none';
+    if (vis) placed.push({ el, x: r.left + (tmp.x + 1) / 2 * r.width, y: r.top + (1 - tmp.y) / 2 * r.height - 6, w: el.offsetWidth, h: el.offsetHeight });
+  }
+  // push overlapping labels upwards so every zone stays clickable
+  placed.sort((a, b) => b.y - a.y);
+  for (let i = 0; i < placed.length; i++) {
+    const a = placed[i];
+    for (let j = 0; j < i; j++) {
+      const b = placed[j];
+      if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4 && a.y > b.y - b.h - 3 && a.y - a.h < b.y + 3) { a.y = b.y - b.h - 4; j = -1; }
+    }
+    a.el.style.left = a.x + 'px'; a.el.style.top = a.y + 'px';
+  }
+}
+
+setCam('iso');
+render();
+if (state.zone) focusZone(ZONES.find((z) => z.id === state.zone) || ZONES[0]);
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); placeLabels(); });
+</script>
+</body>
+</html>
