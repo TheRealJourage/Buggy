@@ -34,7 +34,7 @@
 </head>
 <body>
 <h1>ULN-Treiberplatine: Bestückung und JST-Stecker</h1>
-<p class="hint">Daten live aus <code>downloads/Box.harness</code>. <b>Gebaut (User 2026-11-07):</b> 3 gesockelte ULN2003AN, Eingangsadern, Pull-downs, GND/COM. <b>Gebaut (User 2026-12-22, so gelötet wie hier gezeigt):</b> Streifenraster, Streifen gerade von den Chip-Pins nach unten, Chip-Abstand 8 Löcher, Reihenfolge wie gezeichnet; JST A/B/C (6-polig) direkt unter Pin 16–11 ihres Chips (JST-Pin k auf dem Streifen von OUTk = Pin 17−k); Pin 10 (OUT7) je Chip als Einzelader, angelötet im ersten Loch unter dem Sockel, zu einem <b>externen</b> 3-poligen Stecker (noch nicht dran). Kanalzuordnung je Leiste: Festgelegt User 2026-12-21. <span class="hyp">Gelb/gestrichelt = nicht erfasst: Lage der Pull-downs, Platinenmaß ca. 65 × 30 mm, Stecktyp OUT7.</span> <b style="color:#ff6060">Rot = Streifen unter dem Sockel getrennt</b> (sonst IN auf OUT und Pin 8 GND auf Pin 9 COM = 12 V auf Masse) – <b>Durchgangsprüfung Pin 8 ↔ Pin 9 je Chip noch offen.</b></p>
+<p class="hint">Daten live aus <code>downloads/Box.harness</code>. <b>Gebaut (User 2026-11-07):</b> 3 gesockelte ULN2003AN, Eingangsadern, Pull-downs, GND/COM. <b>Gebaut (User 2026-12-22, so gelötet wie hier gezeigt):</b> Streifenraster, Streifen gerade von den Chip-Pins nach unten, Chip-Abstand 8 Löcher, Reihenfolge wie gezeichnet; JST A/B/C (6-polig) direkt unter Pin 16–11 ihres Chips (JST-Pin k auf dem Streifen von OUTk = Pin 17−k); Pin 10 (OUT7) je Chip als Einzelader, angelötet im ersten Loch unter dem Sockel, zu einem <b>externen</b> 3-poligen Stecker (noch nicht dran). Kanalzuordnung je Leiste: Festgelegt User 2026-12-21. <span class="hyp">Gelb/gestrichelt = nicht erfasst: Lage der Pull-downs, Lage der Chips auf der Platine (aus den 3,9 mm abgeleitet), Tiefe der JST-Gehäuse auf der Platine, Stecktyp OUT7. Platine gemessen 62,4 × 29,4–28,8 mm, JST gewinkelt, stehen 4,6 mm über (User 2026-12-22).</span> <b style="color:#ff6060">Rot = Streifen unter dem Sockel getrennt</b> (sonst IN auf OUT und Pin 8 GND auf Pin 9 COM = 12 V auf Masse) – <b>Durchgangsprüfung Pin 8 ↔ Pin 9 je Chip noch offen.</b></p>
 <p class="hint">Weitere Seiten: <a href="relaistreiber.html">Schaltplan ULN2003</a> · <a href="relaistraeger.html">Relaisträger</a> · <a href="steuerseite.html">Steuerseite</a> · <a href="uebersicht-relaisbox.html">Relaisbox-Übersicht</a></p>
 
 <div id="problems"></div>
@@ -53,7 +53,7 @@
 <table id="jsttab"><thead><tr><th>Stecker</th><th>Kontakt</th><th>von</th><th>Ziel</th></tr></thead><tbody></tbody></table>
 
 <script type="module">
-import { buildBoard, geo, BOARD, IN_COLORS, NOTCH_U, JST_V, OUT7_SOLDER_V } from './uln-platine.js';
+import { buildBoard, geo, BOARD, IN_COLORS, NOTCH_U, JST_V, OUT7_SOLDER_V, PLUG } from './uln-platine.js';
 
 const doc = await (await fetch('downloads/Box.harness', { cache: 'no-store' })).json();
 const B = buildBoard(doc);
@@ -83,8 +83,9 @@ function draw() {
   s += `<text x="${-L}" y="${W + 40}" font-size="1.6" fill="#aaa">↓ Kante zur Winkelwand: JST A/B/C auf der Platine, OUT7 extern</text>`;
   // stripboard: copper strips run across the board (along v), one per hole column; holes every 2.54
   const cols = [], rows = [];
-  for (let u = -31.75; u <= 31.76; u += 2.54) cols.push(u);
-  for (let v = -13.97; v <= 13.98; v += 2.54) rows.push(v);
+  const ref = g.pin('A', 1)[0];   // strips line up with the chip pins (chips 8 holes apart)
+  for (let u = ref - Math.floor((ref + L - 0.6) / 2.54) * 2.54; u <= L - 0.6; u += 2.54) cols.push(u);
+  for (let v = -13.97; v <= W - 0.6; v += 2.54) rows.push(v);
   for (const u of cols) s += `<rect x="${(u - 1).toFixed(2)}" y="${-W + 0.4}" width="2" height="${BOARD.w - 0.8}" fill="${mirror ? '#b87333' : '#1f4a2a'}" opacity="${mirror ? 0.75 : 1}"/>`;
   for (const u of cols) for (const v of rows) s += `<circle cx="${u.toFixed(2)}" cy="${v.toFixed(2)}" r="0.35" fill="#0b1a10"/>`;
 
@@ -137,15 +138,15 @@ function draw() {
   for (const j of Object.values(B.jst)) {
     if (j.name === 'OUT7') continue;
     const [u0, u1] = g.jstBox(j.name);
-    s += `<rect x="${u0}" y="${JST_V - 2.35}" width="${u1 - u0}" height="5.75" fill="#f2f0e6" stroke="#e8c547" stroke-dasharray="0.6 0.4" stroke-width="0.2" opacity="${mirror ? 0.45 : 0.95}"/>`;
-    s += `<text x="${(u0 + u1) / 2}" y="${JST_V + 2.9}" font-size="1.3" font-weight="700" text-anchor="middle" fill="#222">JST ${j.name}</text>`;
+    s += `<rect x="${u0}" y="${W - PLUG.in}" width="${u1 - u0}" height="${PLUG.in + PLUG.out}" fill="#f2f0e6" stroke="#e8c547" stroke-dasharray="0.6 0.4" stroke-width="0.2" opacity="${mirror ? 0.45 : 0.95}"/>`;
+    s += `<text x="${(u0 + u1) / 2}" y="${W + 2.9}" font-size="1.3" font-weight="700" text-anchor="middle" fill="#222">JST ${j.name}</text>`;
     for (const p of j.pins) {
       const [u, v] = g.jst(j.name, p.no);
       const k = p.chip ? chipOfJst(p) : null;
       s += `<rect class="pin" data-j="${j.name}${p.no}" ${k ? `data-k="${k}"` : ''} x="${u - 0.6}" y="${v - 0.6}" width="1.2" height="1.2" fill="#c9a227" stroke="#333" stroke-width="0.15"/>`;
       s += `<text x="${u}" y="${v - 0.9}" font-size="0.9" text-anchor="middle" fill="#333">${p.no}</text>`;
-      s += `<path d="M${S(u, v + 3.4)} L${S(u, W + 8)}" stroke="${p.target ? '#b05fd8' : '#444'}" stroke-width="0.5" fill="none"/>`;
-      if (p.target) s += `<path d="M${S(u, v + 3.4)} L${S(u, W + 8)}" stroke="#fff" stroke-width="0.5" stroke-dasharray="0.5 0.7" fill="none"/>`;
+      s += `<path d="M${S(u, W + PLUG.out)} L${S(u, W + 8)}" stroke="${p.target ? '#b05fd8' : '#444'}" stroke-width="0.5" fill="none"/>`;
+      if (p.target) s += `<path d="M${S(u, W + PLUG.out)} L${S(u, W + 8)}" stroke="#fff" stroke-width="0.5" stroke-dasharray="0.5 0.7" fill="none"/>`;
       s += `<text transform="translate(${u + 0.45},${W + 8.6}) rotate(90)" font-size="1.25" ${p.target ? '' : 'fill="#777"'}>${j.name}/${p.no} → ${p.target ? short(p.target) : 'frei'}</text>`;
     }
   }

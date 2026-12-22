@@ -16,19 +16,19 @@ const r2 = (v) => Math.round(v * 100) / 100;
 // trays from relaisbox_inner.py layout(): x0/x1 in the box frame -> Y in the drawing
 export const TRAYS = [
   { key: 'S', name: 'Wanne S – Speeduino', x0: -246.5, x1: -124.5 },
-  { key: 'N', name: 'Wanne N – Nucleo + ULN', x0: -124.0, x1: 15.0 },
-  { key: 'K', name: 'Wanne K – Kleinrelais, Dioden, Masse', x0: 15.5, x1: 84.5 },
-  { key: 'U', name: 'Wanne U – Wandler + Erweiterung', x0: 85.0, x1: 246.5, fan: 33 },
+  { key: 'N', name: 'Wanne N – Nucleo + ULN', x0: -124.0, x1: 37.0 },
+  { key: 'K', name: 'Wanne K – Kleinrelais, Dioden, Masse', x0: 37.5, x1: 106.5 },
+  { key: 'U', name: 'Wanne U – Wandler + Erweiterung', x0: 107.0, x1: 246.5, fan: 33 },
 ].map((t) => ({ ...t, y0: t.x0 + 250, y1: t.x1 + 250 }));
 
 // parts placed by relaisbox_inner.py (centre x/y in the box frame, rot = angle of u)
 const PLACED = {
   speeduino: { x: -179.5, y: -88.0, rot: -90 },
   nucleo: { x: -47.5, y: -104.0, rot: 90 },
-  uln: { x: -23.5, y: -44.5, rot: 0 },
-  kleinrelais: { x: 50.0, y: -140.0, rot: 0 },
-  dioden: { x: 50.0, y: -62.0, rot: 0 },
-  masse: { x: 50.0, y: -38.0, rot: 0 },
+  uln: { x: 0.0, y: -46.5, rot: 0 },         // 2026-12-22: plugs in front of the middle notch (relaisbox_inner.py)
+  kleinrelais: { x: 72.0, y: -140.0, rot: 0 },
+  dioden: { x: 72.0, y: -62.0, rot: 0 },
+  masse: { x: 72.0, y: -38.0, rot: 0 },
 };
 export function partXY(key, u, v) {
   const p = PLACED[key], a = (p.rot * Math.PI) / 180;
@@ -55,11 +55,11 @@ export const morpho = (cn, n) => {
 // JST XH and COM/GND at the edge towards the angle wall. Festgelegt User 2026-12-22: stripboard, strips straight down from
 // the chip pins, JST A/B/C directly below pins 16-11 of their own chip (JST pin k on the strip of OUTk = pin 17-k);
 // OUT7 (pin 10) of each chip as single wires to an external 3-pin plug off the board (position here = Vorschlag Claude).
-const ULN_CHIP = { C: -20.32, A: 0, B: 20.32 };          // 8 holes apart on the stripboard (built, User 2026-12-22)
+const ULN_CHIP = { C: -19.6, A: 0.72, B: 21.04 };        // built, 8 holes apart; board position from the measurements 2026-12-22 (relaisbox_inner.py)
 const ulnIn = (chip, k) => partXY('uln', ULN_CHIP[chip] - 8.89 + (k - 1) * 2.54, -13);
 const ulnJst = (name, k) => name === 'OUT7'
-  ? partXY('uln', -36 - (k - 1) * 2.5, 12)
-  : partXY('uln', ULN_CHIP[name] - 8.89 + (k - 1) * 2.54, 12);
+  ? partXY('uln', -36 - (k - 1) * 2.5, 19)
+  : partXY('uln', ULN_CHIP[name] - 8.89 + (k - 1) * 2.54, 19);   // mating plug at the front of the right-angled header
 
 // small relay board (60 x 40, Wanne K): coordinates u (along the box) / v, Vorschlag Claude 2026-12-21
 const KR = {
@@ -67,12 +67,12 @@ const KR = {
   Parkmodus: { 30: [9, -7], 87: [21, -7], 86: [9, 3], 85: [21, 3] },
 };
 
-// parts of the Wanne U (Vorschlag Claude 2026-12-21; sizes = Hypothese, nothing measured), drawing mm
+// parts of the Wanne U (Vorschlag Claude 2026-12-21, moved +20 mm on 2026-12-22 with tray U; sizes = Hypothese), drawing mm
 export const U_PARTS = {
-  wandler: { rect: [125, 342, 185, 392], name: '5-V-Wandler XW1224 (Maße nicht gemessen)' },
+  wandler: { rect: [125, 362, 185, 412], name: '5-V-Wandler XW1224 (Maße nicht gemessen)' },
   fk: { rect: [33, 398, 117, 424], name: 'FK-Block FK1–FK5' },
   fa: { rect: [33, 430, 85, 446], name: 'FA Anlasser' },
-  anlasser: { rect: [125, 404, 165, 446], name: 'Anlasser-Relais (Hella)' },
+  anlasser: { rect: [125, 414, 165, 456], name: 'Anlasser-Relais (Hella)' },
 };
 
 // 6-way fuse box Kl. 15 on the load side, upright (36 x 85 footprint), fuses facing the angle wall: rect = relaisbox-plan.json
@@ -105,7 +105,7 @@ export function outlines() {
   add(partRect('nucleo', 4, 12, 41.25, 47), 'USB', 'usb', 'nucleo');
   add(partRect('nucleo', -34.12, -29.04, 9.7 - 18 * 2.54 - 1.27, 9.7 + 1.27), 'CN7', 'header', 'nucleo');
   add(partRect('nucleo', 29.04, 34.12, 9.7 - 18 * 2.54 - 1.27, 9.7 + 1.27), 'CN10', 'header', 'nucleo');
-  add(partRect('uln', -32.5, 32.5, -15, 15), 'Treiberplatine 3 × ULN2003AN', 'board', 'uln');
+  add(partRect('uln', -31.2, 31.2, -14.7, 14.7), 'Treiberplatine 3 × ULN2003AN (62,4 × 29,4)', 'board', 'uln');
   for (const [chip, cu] of Object.entries(ULN_CHIP)) add(partRect('uln', cu - 9.9, cu + 9.9, -3.3, 3.3), `ULN ${chip}`, 'chip', 'uln');
   add(partRect('kleinrelais', -30, 30, -20, 20), 'Kleinrelais-Platine (Vorschlag)', 'board', 'klein');
   for (const [nm, cu] of [['Hilfsrelais', -15], ['Parkmodus-Relais', 15]]) add(partRect('kleinrelais', cu - 9, cu + 9, -10, 6), nm, 'chip', 'klein');

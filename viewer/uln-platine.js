@@ -9,13 +9,16 @@
 export const IN_COLORS = [['Lila', '#b05fd8'], ['Grün', '#3cb44b'], ['Orange', '#f58231'], ['Weiß', '#eeeeee'], ['Gelb', '#ffe119'], ['Blau', '#4a7dff'], ['Grau', '#9a9a9a']];
 // centre of each socket along the board (mm), seen from the component side with the inputs at the top. Mirror image of
 // the steuerseite frame (there u runs the other way), so C (u = -21 there) is on the right here.
-export const CHIP_U = { C: 20.32, A: 0, B: -20.32 };      // 8 holes apart: built (User 2026-12-22)
+// 8 holes apart (built); offset from the board centre derived from the 3.9 mm free at the B end (measured 2026-12-22)
+export const CHIP_U = { C: 19.6, A: -0.72, B: -21.04 };
 // JST XH top-entry header: pitch 2.5 in 2.54 holes (0.2 mm over 6 pins, Hypothese), housing (n-1)*2.5 + 4.9 wide
 // (JST XH catalogue: 6-pin 17.4) and 5.75 deep.
 export const jstWidth = (n) => (n - 1) * 2.5 + 4.9;
 export const JST_V = 11.43;                                     // hole row 3 below the output row (3.81 + 3 x 2.54)
 export const OUT7_SOLDER_V = 6.35;                              // pin-10 wire: first hole below the socket (built 2026-12-22)
-export const BOARD = { l: 65, w: 30 };                          // 'ca. 3 x 6,5 cm' (User 2026-11-07) = Hypothese
+export const BOARD = { l: 62.4, w: 29.4, wMin: 28.8 };          // measured by the user 2026-12-22 (cut askew 29.4..28.8)
+// right-angled XH headers, opening sideways: overhang 4.6 (34.0 - 29.4, measured), part on the board 5.2 (Hypothese)
+export const PLUG = { out: 4.6, in: 5.2 };
 
 // DIP-16 pin n -> position relative to the chip centre (mm), seen from the component side with the input row (1-8)
 // at the top (v < 0, towards the Nucleo). Pins count counter-clockwise from the top, so pin 1 and the notch are at the

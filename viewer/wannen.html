@@ -34,6 +34,7 @@
   <b>Steuerseite: Wannen drucken</b>
   <span id="items"></span>
   <label><input id="parts" type="checkbox" checked> Module</label>
+  <label id="ulnlbl" style="display:none"><input id="uln" type="checkbox" checked> ULN-Platine einblenden</label>
   <label><input id="foam" type="checkbox" checked> Moosgummi</label>
   <label><input id="labels" type="checkbox" checked> Beschriftung</label>
   <label><input id="clip" type="checkbox"> Schnitt bei z <input id="clipv" type="range" min="0" max="100" step="0.1" value="50"> <span id="clipz"></span></label>
@@ -64,6 +65,12 @@ const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness:
 const loader = new STLLoader();
 const group = new THREE.Group(); scene.add(group);
 const partsG = new THREE.Group(); group.add(partsG);
+const ulnG = new THREE.Group(); group.add(ulnG);
+// built ULN board (tools/relaisbox_inner.py uln_model): board green, sockets/chips black, JST white, COM wires white
+const ULN_MAT = { board: 0x2e7d46, chips: 0x18181a, jst: 0xf2f0e6, wires: 0xfafafa };
+async function loadUln(prefix) {
+  for (const name of L.uln_model || []) await loadStl(`${prefix}${name}.stl`, mat(ULN_MAT[name] ?? 0x888888, { clippingPlanes: [clipPlane] }), ulnG);
+}
 const foamG = new THREE.Group(); group.add(foamG);
 const labels = [];
 
@@ -98,7 +105,8 @@ async function show(id) {
   current = id;
   document.querySelectorAll('#items button').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
   history.replaceState(null, '', '#' + id);
-  clear(group); clear(partsG); clear(foamG); clearLabels();
+  clear(group); clear(partsG); clear(foamG); clear(ulnG); clearLabels();
+  document.getElementById('ulnlbl').style.display = id === 'probe-uln' || id === 'N' ? '' : 'none';
   document.getElementById('panel').innerHTML = '<i>Lädt …</i>';
   const trayMat = mat(0xd9d4c7, { clippingPlanes: [clipPlane] });
   const partMat = (k) => mat(PART_COLOR[k] ?? 0x777777, { transparent: true, opacity: 0.45, depthWrite: false, clippingPlanes: [clipPlane] });
@@ -118,14 +126,21 @@ async function show(id) {
   } else if (id.startsWith('probe-')) {
     const P = L.probes.find((x) => x.key === id);
     main = await loadStl(P.file + '.stl', trayMat, group);
-    await loadStl(P.hull, partMat(id === 'probe-nucleo' ? 'nucleo' : 'uln'), partsG);
+    if (id === 'probe-uln') await loadUln('uln-modell-probe-');
+    else await loadStl(P.hull, partMat('nucleo'), partsG);
     for (const l of P.labels) label(l.t, new THREE.Vector3(l.u, l.v, l.z), l.c);
   } else if (id === 'schott') {
     main = await loadStl('schott.stl', trayMat, group);
   } else {
     const t = L.trays.find((x) => x.key === id);
     main = await loadStl(`wanne-${id}.stl`, trayMat, group);
+    if (id === 'N') {
+      await loadUln('uln-modell-');
+      const bb = new THREE.Box3().setFromObject(ulnG);
+      label('ULN-Platine (Stecker zum Ausschnitt der Winkelwand)', new THREE.Vector3((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.max.z + 6));
+    }
     for (const p of t.parts) {
+      if (p.key === 'uln') continue;
       const m = await loadStl(`huelle-${p.key}.stl`, partMat(p.key), partsG);
       if (m) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; label(SHORT[p.key] ?? p.key, new THREE.Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z + 6)); }
     }
@@ -254,6 +269,7 @@ function setClip() {
 document.getElementById('clip').onchange = setClip;
 document.getElementById('clipv').oninput = () => { document.getElementById('clip').checked = true; setClip(); };
 document.getElementById('parts').onchange = (e) => { partsG.visible = e.target.checked; };
+document.getElementById('uln').onchange = (e) => { ulnG.visible = e.target.checked; };
 document.getElementById('foam').onchange = (e) => { foamG.visible = e.target.checked; };
 const lblBox = document.getElementById('labels');
 

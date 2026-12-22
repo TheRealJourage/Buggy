@@ -28,6 +28,7 @@ T_SHEET = 1.5
 TUB_L, TUB_W, TUB_H = 500.0, 430.0, 105.4
 FLANGE, WEB = 25.0, 50.0
 NOTCH_X = (-150.0, 0.0, 150.0)  # cable notches 80 x 40 at the bottom of the angle wall
+NOTCH_CUT = 70.0                # cut in the tray's inner wall at each notch (was 60; ULN plugs need 62 at x = 0)
 RIVNUT_SHANK = 10.0             # hypothesis: M5 rivet nut body below flange / web
 FLOOR = T_SHEET
 CH_X = TUB_L / 2 - T_SHEET                      # 248.5
@@ -89,9 +90,18 @@ CN7_HOLE = (27.5, 37.6)         # 6 x 8 perfboard corner holes 55.0 x 75.2, D2.9
 NUCLEO_OUT = (-35.0, 35.0, -41.25, 41.25)
 NUCLEO_STACK = 10.9             # CN7 board bottom -> Nucleo bottom = 9.3 free height (User 2026-11-20) + 1.6 PCB
 SCREW25 = dict(d=2.5, pilot=2.0, boss=6.0, bite=5.0)   # 2.5 mm screw into PETG, pilot = Kenntnisstand
-# ULN board: no holes (User 2026-12-22) -> snap-in holder. Size 'ca. 65 x 30 x 10' (User 2026-11-07) = Hypothese
-ULN = dict(l=65.0, w=30.0, t=1.6, under=4.0, clr=0.3)
-CLIP = dict(arm=1.6, lip=0.8, w=10.0)  # snap hooks: arm thickness, lip overhang, width (Hypothese PETG)
+# ULN board: no holes (User 2026-12-22) -> snap-in holder. Measured by the user 2026-12-22: 62.4 long, 29.4..28.8 wide
+# (cut askew), 34.0..33.8 with the white JST plugs. Plugs are right-angled, opening sideways, on the long side towards the
+# angle wall (+v); that side stays free. Clamp left/right at the short ends inside the 12-mm strip measured from the
+# other long side (resistor half, -v). 3.9 mm free at the corner of the plug side next to the white COM wire (+u end).
+# Frame u along the board (+u = chip B end), v across (+v = plug side). Under-board gap = Hypothese.
+ULN = dict(l=62.4, w=29.4, w_min=28.8, t=1.6, under=4.0, clr=0.3, plug_out=4.6, plug_in=5.2, plug_h=6.0,
+           band=12.0, corner=3.9)
+CLIP = dict(arm=1.6, lip=0.8, w=10.0, shelf=0.8)  # snap hooks: arm, lip overhang, width; shelf under the edges (Hypothese PETG)
+# chips on the built board (centre u, from the plug-free 3.9 mm at the B end: JST B housing ends 3.9 mm before the
+# board end, XH housing = pins + 2 x 2.45). Chip v and heights = Hypothese.
+ULN_CHIPS = {'C': -19.6, 'A': 0.72, 'B': 21.04}
+ULN_CHIP_V = 3.0
 PARTS = {
     'speeduino': dict(
         name='Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)', rot=-90,
@@ -118,10 +128,12 @@ PARTS = {
              (4.0, 12.0, 41.25, 72.0, 10.9, 19.0)],
         vent=False, note='Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten'),
     'uln': dict(
-        name='ULN2003-Treiberplatine (gebaut 2026-11-07, ca. 65 x 30 x 10, Loecher unbekannt)', rot=0,
-        holes=[], standoff=ULN['under'], clip=ULN, screw='eingeklickt: 4 Rasthaken an den Laengsseiten, 2 Anschlaege an den Enden (keine Loecher, User 2026-12-22)',
-        env=[(-32.5, 32.5, -15.0, 15.0, 0, 11.0)],
-        vent=True, note='am mittleren Wandausschnitt (x = 0): kurze Buendel A/B/C zum Relaistraeger; NTC hier'),
+        name='ULN2003-Treiberplatine (gebaut, 62,4 x 29,4, gemessen 2026-12-22, keine Loecher)', rot=0,
+        holes=[], standoff=ULN['under'], clip=ULN,
+        screw='eingeklickt: 2 Rasthaken an den Stirnseiten im 12-mm-Streifen der Widerstandsseite, Ecke mit Lippe an der Steckerseite (3,9 mm frei), Leiste unter den Steckern (User 2026-12-22)',
+        env=[(-31.2, 31.2, -14.7, 14.7, 0, 1.6), (-31.2, 31.2, -14.7, 14.7 - 5.2, 1.6, 10.1),
+             (-31.2, 31.2, 14.7 - 5.2, 14.7 + 4.6, 1.6, 7.6)],
+        vent=True, note='Stecker vor dem mittleren Wandausschnitt (x = 0), seitlich heraus durch die Winkelwand zum Relaistraeger'),
     'kleinrelais': dict(
         name='Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut, Flaeche 60 x 40)', rot=0,
         holes=[(-26, -16), (26, -16), (-26, 16), (26, 16)], nut='M3', pcb=1.6, standoff=6.0,
@@ -143,13 +155,13 @@ PARTS['nucleo']['peg_idx'] = tuple(i for i, (u, v) in enumerate(PARTS['nucleo'][
 TRAYS = [
     dict(key='S', name='Wanne Speeduino', length=110.0, comb=12.0,
          parts=[('speeduino', 0.0, -88.0)], free=[]),
-    dict(key='N', name='Wanne Nucleo + ULN', length=139.0,
-         parts=[('nucleo', 7.0, -104.0), ('uln', 31.0, -44.5)], free=[]),
+    dict(key='N', name='Wanne Nucleo + ULN', length=161.0,   # 139 -> 161 (2026-12-22): ULN plugs in front of the notch at x = 0
+         parts=[('nucleo', -4.0, -104.0), ('uln', 43.5, -46.5)], free=[]),
     dict(key='K', name='Wanne Kleinrelais / Dioden / Masse', length=69.0,
          parts=[('kleinrelais', 0.0, -140.0), ('dioden', 0.0, -62.0), ('masse', 0.0, -38.0)], free=[]),
     dict(key='U', name='Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn', length=None, fan=True,
-         parts=[], free=[('Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)', -45.0, -70.0, 50, 60),
-                         ('Erweiterung', 10.0, -130.0, 100, 90)]),   # ZL180 -> load side (Plan User 2026-11-25)
+         parts=[], free=[('Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)', -25.0, -70.0, 50, 60),
+                         ('Erweiterung', 0.0, -130.0, 100, 90)]),   # ZL180 -> load side (Plan User 2026-11-25)
 ]
 
 
@@ -242,7 +254,7 @@ def build_tray(t):
     # cable notches: inner wall at each angle-wall notch inside the tray, both end walls in the middle
     for nx in NOTCH_X:
         if x0 + 15 < nx < x1 - 15:
-            cuts.append(box(60.0, WT + 2, WH, nx, TY1 - WT / 2, MOUNT_Z + 2))
+            cuts.append(box(NOTCH_CUT, WT + 2, WH, nx, TY1 - WT / 2, MOUNT_Z + 2))
     for ex in (x0 + WT / 2, x1 - WT / 2):
         cuts.append(box(WT + 2, 50.0, WH, ex, -110.0, MOUNT_Z + 3))
     # stud slot + boss (nut on top)
@@ -333,28 +345,60 @@ def bosses(p, z0):
 
 
 def clip(p, z0):
-    """Snap-in holder for a board without holes: 4 corner pads (solder side free), 2 end stops, 4 snap hooks on the
-    long sides (lip over the board edge, lead-in chamfer on top)."""
+    """Snap-in holder for the ULN board (no holes), User 2026-12-22. Plug side (+v) stays free above the board:
+    - 2 snap hooks at the short ends, inside the 12-mm strip from the resistor side (-v), each with a shelf underneath,
+    - rail along the resistor side: shelf under the edge + wall up to the board top (stop when plugs are pushed in),
+    - ledge under the overhanging plugs, top flush with the board top (plugs rest on it, side stop for the board),
+    - corner at the +u end of the plug side (3.9 mm free): post with a lip over the board edge."""
     b, c = p['clip'], CLIP
-    l2, w2 = b['l'] / 2 + b['clr'], b['w'] / 2 + b['clr']
-    zt = z0 + b['under'] + b['t'] + 0.1
+    l2, w2 = b['l'] / 2, b['w'] / 2
+    zb = z0 + b['under']                   # board bottom
+    zt = zb + b['t']                       # board top
     local = []
+    vb = -w2 + b['band'] / 2               # hook centre in the clamp strip
     for su in (-1, 1):
-        for sv in (-1, 1):
-            local.append(Pos(su * (b['l'] / 2 - 3), sv * (b['w'] / 2 - 3), z0 + b['under'] / 2) * Box(5, 5, b['under']))
-    for sv in (-1, 1):
-        for su in (-1, 1):
-            local.append(Pos(su * b['l'] / 4, sv * (w2 + 0.8), z0 + (zt + 1.0 - z0) / 2) * Box(12, 1.6, zt + 1.0 - z0))
-    # hooks at the two short ends (the long side towards the angle wall has no room to flex)
-    for su in (-1, 1):
-        e = l2
-        pts = [(e, z0), (e + c['arm'], z0), (e + c['arm'], zt + 1.6), (e, zt + 1.6), (e - c['lip'], zt + 0.6),
-               (e - c['lip'], zt), (e, zt)]
+        e = l2 + b['clr']
+        pts = [(e, z0), (e + c['arm'], z0), (e + c['arm'], zt + 0.1 + 1.6), (e, zt + 0.1 + 1.6), (e - c['lip'], zt + 0.1 + 0.6),
+               (e - c['lip'], zt + 0.1), (e, zt + 0.1), (e, zb), (e - c['shelf'] - b['clr'], zb), (e - c['shelf'] - b['clr'], z0)]
         if su < 0:
             pts = [(-a, zz) for a, zz in pts][::-1]
-        local.append(extrude(Plane.XZ * Polygon(*pts, align=None), amount=c['w'] / 2, both=True))
+        local.append(Pos(0, vb, 0) * extrude(Plane.XZ * Polygon(*pts, align=None), amount=c['w'] / 2, both=True))
+    # rail along the resistor side (-v), between the hooks
+    ru = l2 - 2.0
+    v_out = -w2 - b['clr'] - c['arm']
+    local.append(box(2 * ru, c['arm'], zt - z0, 0, v_out + c['arm'] / 2, z0))
+    local.append(box(2 * ru, c['shelf'] + b['clr'] + 0.01, b['under'], 0, -w2 - b['clr'] + (c['shelf'] + b['clr']) / 2, z0))
+    # ledge under the plugs (+v), flush with the board top, 0.6 short of the plug front
+    lw = b['plug_out'] - 0.6
+    local.append(box(2 * l2, lw, zt - z0, 0, w2 + b['clr'] + lw / 2, z0))
+    # corner at the +u end of the plug side: post outside the end, lip over the board edge (only within the 3.9 mm)
+    cw = b['corner'] - 0.4
+    e = l2 + b['clr']
+    local.append(box(c['arm'], cw + b['clr'] + lw, zt + 1.6 - z0, e + c['arm'] / 2, w2 - cw + (cw + b['clr'] + lw) / 2, z0))
+    local.append(box(c['lip'] + 0.01, cw, 1.0, e - c['lip'] / 2, w2 - cw / 2, zt + 0.1 + 0.5))
     x, y = p['x'], p['y']
     return [Pos(x, y, 0) * s.rotate(Axis.Z, p['rot']) for s in local], []
+
+
+def uln_model(z0):
+    """Built ULN board for the viewer, in the part frame (board bottom at z0): board, sockets + chips, JST housings,
+    white COM wires. Positions from the measurements of 2026-12-22, heights = Hypothese."""
+    b = ULN
+    zb, zt = z0, z0 + b['t']
+    board = box(b['l'], b['w'], b['t'], 0, 0, zb)
+    chips = []
+    for name, cu in ULN_CHIPS.items():
+        chips.append(box(20.3, 10.1, 4.2, cu, ULN_CHIP_V, zt))
+        chips.append(box(19.3, 6.4, 3.3, cu, ULN_CHIP_V, zt + 4.2))
+    jst = []
+    for name, cu in ULN_CHIPS.items():
+        u0, u1 = cu - 8.89 - 2.45, cu + 3.81 + 2.45
+        jst.append(box(u1 - u0, b['plug_in'] + b['plug_out'], b['plug_h'], (u0 + u1) / 2, b['w'] / 2 + (b['plug_out'] - b['plug_in']) / 2, zt))
+    wires = []
+    for cu in ULN_CHIPS.values():
+        x9 = cu + 8.89
+        wires.append(Pos(x9, b['w'] / 2 - 2, zt + 0.8) * Cylinder(0.8, 4.0).rotate(Axis.X, 90))
+    return dict(board=board, chips=sum(chips[1:], chips[0]), jst=sum(jst[1:], jst[0]), wires=sum(wires[1:], wires[0]))
 
 
 def upper_screw(p):
@@ -385,7 +429,10 @@ def probe(key, t=2.0, bar=7.0):
     p = dict(PARTS[key], key=key, x=0.0, y=0.0, rot=0)
     if p.get('clip'):
         b = p['clip']
-        solid = Pos(0, 0, t / 2) * Box(b['l'] + 2 * (b['clr'] + CLIP['arm']) + 4, b['w'] + 2 * (b['clr'] + 1.6) + 4, t)
+        ext = b['plug_out'] - 0.6
+        wy = b['w'] + 2 * b['clr'] + CLIP['arm'] + ext + 4
+        cy = (ext - CLIP['arm']) / 2
+        solid = Pos(0, cy, t / 2) * Box(b['l'] + 2 * (b['clr'] + CLIP['arm']) + 4, wy, t)
         solid -= Pos(0, 0, t / 2) * Box(b['l'] - 16, b['w'] - 12, t + 1)
         for a in clip(p, t)[0]:
             solid += a
@@ -488,7 +535,8 @@ def checks(trays, solids):
         boxes = [(p['key'], footprint(p)) for p in t['placed']]
         for key, (fx0, fx1, fy0, fy1) in boxes:
             p = next(q for q in t['placed'] if q['key'] == key)
-            rep(inner[0] - 0.01 <= fx0 and fx1 <= inner[1] + 0.01 and inner[2] - 0.01 <= fy0 and fy1 <= inner[3] + 0.01,
+            ymax = TY1 if p.get('clip') else inner[3]   # ULN plugs reach into the wall cut (checked below)
+            rep(inner[0] - 0.01 <= fx0 and fx1 <= inner[1] + 0.01 and inner[2] - 0.01 <= fy0 and fy1 <= ymax + 0.01,
                 f'{t["key"]}/{key}: Grundriss x {fx0:.0f}..{fx1:.0f}, y {fy0:.0f}..{fy1:.0f} innerhalb der Wanne')
             tz = top(p)
             rep(tz <= LID_UNDER - 15, f'{t["key"]}/{key}: Oberkante {tz:.1f}, Luftweg bis Deckel {LID_UNDER - tz:.0f} mm (min. 15)')
@@ -539,10 +587,16 @@ def checks(trays, solids):
                 rep(True, f'{t["key"]}/{p["key"]}: untere Platine {n} x 2,5 x {L} ins Kernloch, {len(p.get("peg_idx", ()))} Ecke(n) auf Stift')
             if p.get('clip'):
                 b = p['clip']
-                ys = [to_box(p, 0, sv * (b['w'] / 2 + b['clr'] + 1.6))[1] for sv in (-1, 1)]
+                y_in = to_box(p, 0, -(b['w'] / 2 + b['clr'] + CLIP['arm']))[1]
+                y_plug = to_box(p, 0, b['w'] / 2 + b['plug_out'])[1]
                 xs = [to_box(p, su * (b['l'] / 2 + b['clr'] + CLIP['arm']), 0)[0] for su in (-1, 1)]
                 rep(min(xs) >= t['body0'] + WT + 1 and max(xs) <= t['body1'] - WT - 1, f'{t["key"]}/{p["key"]}: Rasthaken frei von den Wannenwaenden (x {min(xs):.0f}..{max(xs):.0f})')
-                rep(max(ys) <= TY1 and min(ys) >= TY0 + WT, f'{t["key"]}/{p["key"]}: Anschlaege innerhalb der Wanne (y {min(ys):.1f}..{max(ys):.1f})')
+                rep(y_in >= TY0 + WT, f'{t["key"]}/{p["key"]}: Schiene Widerstandsseite innerhalb der Wanne (y {y_in:.1f})')
+                rep(y_plug <= TY1 + 0.5, f'{t["key"]}/{p["key"]}: Steckerfront y {y_plug:.1f} bis Wannenkante {TY1:.1f} (Gegenstecker kommt durch den Ausschnitt)')
+                cut = [nx for nx in NOTCH_X if t['body0'] < nx < t['body1']]
+                pu = [to_box(p, su * b['l'] / 2, 0)[0] for su in (-1, 1)]
+                rep(any(nx - NOTCH_CUT / 2 <= min(pu) and max(pu) <= nx + NOTCH_CUT / 2 for nx in cut),
+                    f'{t["key"]}/{p["key"]}: Platine mit Steckern x {min(pu):.1f}..{max(pu):.1f} liegt im Wandschnitt ({NOTCH_CUT:.0f}) und im Ausschnitt der Winkelwand (80)')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
                 d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p.get('pilot', 3.0))
@@ -584,17 +638,29 @@ def probe_info(q, solid):
     b = q['clip']
     return dict(key='probe-uln', title='Probe ULN-Klickhalter', file='probe-uln', hull='huelle-probe-uln.stl',
                 size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)], volume_cm3=round(solid.volume / 1000, 1),
-                text='Die ULN-Platine hat keine Löcher (User 2026-12-22). Sie wird eingeklickt: 2 Rasthaken an den '
-                     'Stirnseiten, 4 Anschläge an den Längsseiten, 4 Eckauflagen (Lötseite bleibt frei).',
-                rows=[['Platine (User 2026-11-07 „ca.“)', f'{b["l"]:.0f} × {b["w"]:.0f} × {b["t"]:.1f} mm'.replace('.', ','), True],
-                      ['Spiel je Seite', f'{b["clr"]:.1f} mm'.replace('.', ','), False],
+                text='Die ULN-Platine hat keine Löcher. Halter nach den Maßen und Vorgaben des Users (2026-12-22): '
+                     '2 Rasthaken an den Stirnseiten im 12-mm-Streifen der Widerstandsseite, Schiene an der Widerstandsseite '
+                     '(Anschlag beim Einstecken), Leiste unter den seitlich herausstehenden Steckern (bündig mit der '
+                     'Platinenoberseite), Ecke mit Lippe in den 3,9 mm neben dem weißen COM-Kabel. Einsetzen: Steckerecke '
+                     'schräg unter die Lippe, dann die Widerstandsseite in die Haken drücken. „Platine einblenden“ zeigt die '
+                     'gebaute Platine mit Chips, JST-Steckern und COM-Adern.',
+                rows=[['Platine (gemessen User 2026-12-22)', f'{b["l"]:.1f} × {b["w"]:.1f}–{b["w_min"]:.1f} × {b["t"]:.1f} mm, schief geschnitten'.replace('.', ','), False],
+                      ['Mit Steckern (gemessen)', '34,0–33,8 mm → Stecker stehen ca. 4,6 mm über', False],
+                      ['Klemmstreifen ab der Widerstandsseite (User)', f'{b["band"]:.0f} mm, Haken {CLIP["w"]:.0f} mm breit darin', False],
+                      ['Frei an der Steckerecke neben COM (User)', f'{b["corner"]:.1f} mm, Ecke {b["corner"] - 0.4:.1f} mm breit'.replace('.', ','), False],
+                      ['Spiel je Seite', f'{b["clr"]:.1f} mm, bei 28,8 mm Breite 0,6 mm mehr'.replace('.', ','), False],
                       ['Luft unter der Platine (Lötstellen)', f'{b["under"]:.0f} mm, Hypothese', True],
-                      [f'Rasthaken {CLIP["arm"]:.1f} dick, Nase {CLIP["lip"]:.1f}, {CLIP["w"]:.0f} breit'.replace('.', ','), 'Hypothese', True]],
-                checks=['Platine rastet ein und sitzt ohne Klappern',
-                        'Platine lässt sich durch Aufbiegen eines Hakens wieder lösen',
-                        'Lötstellen unten stoßen nicht auf',
-                        'Haken brechen nicht beim Einrasten'],
-                labels=[dict(t='Rasthaken', u=su * (b['l'] / 2 + 1), v=0, z=2 + b['under'] + 5, c='#9fd4ff') for su in (-1, 1)])
+                      [f'Auflage unter den Kanten {CLIP["shelf"]:.1f} mm, Rasthaken {CLIP["arm"]:.1f} dick, Nase {CLIP["lip"]:.1f}'.replace('.', ','), 'Hypothese', True],
+                      ['Lage der Chips auf der Platine, Höhe der JST-Gehäuse (6 mm)', 'aus den Maßen abgeleitet / Hypothese', True]],
+                checks=['Steckerecke geht unter die Lippe, die Lippe drückt kein Kabel',
+                        'Widerstandsseite rastet in beide Haken, Platine klappert nicht',
+                        'Stecker liegen auf der Leiste auf, Gegenstecker lassen sich voll einstecken',
+                        'Lötstellen unten stoßen nicht auf (4 mm Luft, Auflage nur 0,8 mm unter den Kanten)',
+                        'Platine lässt sich durch Aufbiegen eines Hakens wieder lösen'],
+                labels=[dict(t='Rasthaken', u=su * (b['l'] / 2 + 1), v=-b['w'] / 2 + b['band'] / 2, z=2 + b['under'] + 6, c='#9fd4ff') for su in (-1, 1)]
+                       + [dict(t='Ecke mit Lippe', u=b['l'] / 2 + 1, v=b['w'] / 2, z=2 + b['under'] + 8, c='#9fd4ff'),
+                          dict(t='Leiste unter den Steckern', u=-10, v=b['w'] / 2 + 3, z=2 + b['under'] + 2, c='#9fd4ff'),
+                          dict(t='Schiene Widerstandsseite', u=0, v=-b['w'] / 2 - 2, z=2 + b['under'] + 2, c='#9fd4ff')])
 
 
 def layout_json(trays, solids):
@@ -615,7 +681,7 @@ def layout_json(trays, solids):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in list(OUT.glob('platte-*')) + list(OUT.glob('huelle-*')):
+    for old in list(OUT.glob('platte-*')) + list(OUT.glob('huelle-*')) + list(OUT.glob('uln-modell-*')):
         old.unlink()
     trays = layout()
     solids = {t['key']: build_tray(t) for t in trays}
@@ -658,7 +724,17 @@ if __name__ == '__main__':
         export_stl(Pos(0, 0, 2.0 - MOUNT_Z) * sum(env[1:], env[0]), str(OUT / f'huelle-probe-{key}.stl'))
         bq = pq.bounding_box()
         print(f'Probe {key}: {bq.size.X:.1f} x {bq.size.Y:.1f} x {bq.size.Z:.1f} mm, Volumen {pq.volume / 1000:.1f} cm3')
-        lj['probes'].append(probe_info(q, pq))
+        info = probe_info(q, pq)
+        if key == 'uln':
+            # built board for the viewer: in the probe and at its place in tray N
+            n = next(p for t in trays for p in t['placed'] if p['key'] == 'uln')
+            info['model'] = []
+            for name, solid in uln_model(2.0 + ULN['under']).items():
+                export_stl(solid, str(OUT / f'uln-modell-probe-{name}.stl'))
+                export_stl(Pos(n['x'], n['y'], 0) * uln_model(MOUNT_Z + ULN['under'])[name], str(OUT / f'uln-modell-{name}.stl'))
+                info['model'].append(name)
+            lj['uln_model'] = info['model']
+        lj['probes'].append(info)
     (OUT / 'layout.json').write_text(json.dumps(lj, indent=1, ensure_ascii=False))
     print('ALLE PRUEFUNGEN OK' if ok else 'PRUEFUNG FEHLGESCHLAGEN')
     raise SystemExit(0 if ok else 1)
