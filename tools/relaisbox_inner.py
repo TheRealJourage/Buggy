@@ -54,7 +54,14 @@ SCREWS = (6, 8, 10, 12, 16, 20, 25)
 # the Speeduino shield is screwed at its own holes. Peg diameter vs. hole 3.2 = Hypothese, check on the probe.
 PEG = dict(d=2.8, h=2.6, chamfer=0.6)
 SHIELD_GAP = 11.0               # Mega PCB top -> shield PCB bottom, Hypothese (.research-relaisbox-mech.md 1.7), measure
-SHIELD_HOLES = []               # shield frame (0..100); v0.4.3d/v0.4.4d PCB files have none -> user measures his board
+# Shield screw points = component tab holes from v0.4.3d.kicad_pcb (shield frame), free towards the tray (User 2026-12-22,
+# marked on the scan): Q2 TO-220 tab, MAP sensor U5 right lug, regulator U8 tab. Q4 (1 mm from the Mega edge) and the
+# left MAP lug (above the Mega USB-B) are blocked. Screw goes through the part's tab + PCB into a nut in the post.
+SHIELD_HOLES = [dict(name='Q2', u=6.34, v=6.80, d=3.5), dict(name='MAP rechts', u=3.00, v=87.98, d=4.1, boss=8.0),
+                dict(name='U8', u=52.16, v=90.26, d=3.5)]
+SHIELD_LUG = 1.3                # TO-220 tab / MAP lug under the screw head, Hypothese
+MEGA_OUT = (-0.53, 101.07, 29.19, 82.53)   # Mega outline in the shield frame (.research-relaisbox-mech.md 1.3)
+MEGA_JACKS = [(-6.84, 8.91, 61.40, 73.20), (-2.30, 11.18, 32.50, 41.49)]  # USB-B, DC jack (shield frame)
 GAP = 8.0                       # air gap under the trays (runners)
 FT = 4.0                        # tray floor (4 mm: room for M3 nut traps)
 WT = 2.4                        # wall thickness (6 perimeters at 0.4)
@@ -78,6 +85,7 @@ PARTS = {
     'speeduino': dict(
         name='Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)', rot=-90,
         holes=[(hx - 50, hy - 50) for hx, hy in MEGA_HOLES], peg=True, pcb=1.6, standoff=6.0,
+        shield=[dict(h, u=h['u'] - 50, v=h['v'] - 50) for h in SHIELD_HOLES],
         pins=[(px - 50, py - 50) for px, py in MEGA_PINS],
         screw='Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)',
         env=[(-50.53, 51.07, -20.8, 32.54, 0, 1.6), (-56.84, -41.09, 11.4, 23.2, 1.6, 12.6),
@@ -295,7 +303,27 @@ def bosses(p, z0):
     for u, v in p.get('pins', []):
         x, y = to_box(p, u, v)
         cuts.append(cyl(2 * PIN_KEEP['r'], PIN_KEEP['h'] + 1, x, y, top - PIN_KEEP['h']))
+    # posts up to the shield underside, nut slot under the shield, open towards the board centre
+    n = NUTS['M3']
+    for h in p.get('shield', []):
+        st = top + p['pcb'] + SHIELD_GAP
+        x, y = to_box(p, h['u'], h['v'])
+        bd = h.get('boss', n['boss'])
+        adds.append(cyl(bd, st - z0, x, y, z0))
+        cuts.append(cyl(n['d'], st - z0 + 2, x, y, z0 - 1))
+        mx, my = to_box(p, 0.0, 0.0)
+        ang = math.degrees(math.atan2(my - y, mx - x))
+        sh = n['h'] + 0.3
+        r = bd / 2
+        cuts.append(Pos(x + r * math.cos(math.radians(ang)), y + r * math.sin(math.radians(ang)), st - NUT_CEIL - sh / 2)
+                    * Box(bd, n['af'] + 0.3, sh).rotate(Axis.Z, ang))
+        cuts.append(Pos(x, y, st - NUT_CEIL - sh) * extrude(hex_poly(n['af'] + 0.3), sh).rotate(Axis.Z, ang + 60))
     return adds, cuts
+
+
+def shield_screw():
+    need = SHIELD_LUG + 1.6 + NUT_CEIL + 0.3 + NUTS['M3']['h']
+    return next(L for L in SCREWS if L >= need + 1.0), need
 
 
 def hex_poly(af):
@@ -313,7 +341,7 @@ def probe(key, t=2.0, bar=7.0):
     """Quick test print: only the standoffs of one part on a thin ladder of bars (hole pattern, nut slots, pin
     relief, screw length checked on the real board before printing the whole tray)."""
     p = dict(PARTS[key], key=key, x=0.0, y=0.0, rot=0)
-    pts = p['holes']
+    pts = p['holes'] + [(h['u'], h['v']) for h in p.get('shield', [])]
     cu, cv = sum(h[0] for h in pts) / len(pts), sum(h[1] for h in pts) / len(pts)
     ring = sorted(pts, key=lambda h: math.atan2(h[1] - cv, h[0] - cu))
     solid = None
@@ -352,7 +380,8 @@ def vents(p):
     out = []
     for yy in frange(y0 + 10, y1 - 10, 8.0):
         for xx in frange(x0 + 14, x1 - 14, 26.0):
-            if all(math.dist((xx, yy), to_box(p, hx, hy)) > boss_d(p) / 2 + 14 for hx, hy in p['holes']):
+            pts = p['holes'] + [(h['u'], h['v']) for h in p.get('shield', [])]
+            if all(math.dist((xx, yy), to_box(p, hx, hy)) > boss_d(p) / 2 + 14 for hx, hy in pts):
                 out.append(box(20.0, 3.0, FT + 2, xx, yy, FLOOR_Z - 1))
     return out
 
@@ -444,6 +473,17 @@ def checks(trays, solids):
                 rep(p['standoff'] >= NUT_CEIL + n['h'] + 0.3 + 0.8, f'{t["key"]}/{p["key"]}: Mutterschlitz {p["nut"]} passt in den {p["standoff"]:.0f}-mm-Dom')
                 L, need = screw_len(p)
                 rep(True, f'{t["key"]}/{p["key"]}: Schraube {p["nut"]} x {L} (noetig {need:.1f} mm), {len(p["holes"])} Stueck + Muttern')
+            for h in p.get('shield', []):
+                su, sv = h['u'] + 50, h['v'] + 50
+                r = h.get('boss', NUTS['M3']['boss']) / 2
+                gaps = [max(su - r - b[1], b[0] - su - r, sv - r - b[3], b[2] - sv - r) for b in (MEGA_OUT, *MEGA_JACKS)]
+                rep(min(gaps) >= 1.0, f'{t["key"]}/{p["key"]}: Dom Speeduino {h["name"]} (O {2 * r:.0f}) frei von Mega, USB und DC-Buchse: {min(gaps):.1f} mm')
+                x, y = to_box(p, h['u'], h['v'])
+                inner = (t['body0'] + WT, t['body1'] - WT, TY0 + WT, TY1 - WT)
+                rep(inner[0] + r <= x <= inner[1] - r and inner[2] + r <= y <= inner[3] - r, f'{t["key"]}/{p["key"]}: Dom {h["name"]} innerhalb der Wanne')
+            if p.get('shield'):
+                L, need = shield_screw()
+                rep(True, f'{t["key"]}/{p["key"]}: Speeduino {len(p["shield"])} x M3 x {L} (noetig {need:.1f} mm mit Lasche {SHIELD_LUG} Hypothese) + Muttern; Domhoehe {p["standoff"] + p["pcb"] + SHIELD_GAP:.1f} (Spalt {SHIELD_GAP} Hypothese)')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
                 d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p['pilot'])
@@ -499,7 +539,8 @@ if __name__ == '__main__':
     lj = layout_json(trays, solids)
     lj['probe'] = dict(file='probe-speeduino', size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)],
                        volume_cm3=round(pr.volume / 1000, 1), plate=2.0, standoff=sp['standoff'], peg=PEG,
-                       n=len(sp['holes']), shield_holes=SHIELD_HOLES, shield_gap=SHIELD_GAP,
+                       n=len(sp['holes']), shield_holes=SHIELD_HOLES, shield_gap=SHIELD_GAP, shield_lug=SHIELD_LUG,
+                       shield_screw=shield_screw()[0], shield=[[round(h['u'], 2), round(h['v'], 2)] for h in sp['shield']],
                        holes=[[round(u, 2), round(v, 2)] for u, v in sp['holes']],
                        pins=[[round(u, 2), round(v, 2)] for u, v in sp['pins']])
     (OUT / 'layout.json').write_text(json.dumps(lj, indent=1, ensure_ascii=False))
