@@ -223,7 +223,7 @@ export const ROUTES = [
   {
     id: 'front', name: 'Box ↔ Front (X1B, X7, CAN, USB Tacho-Pi)', color: '#f2c14e', measured: 2.2,
     src: 'ein Kabelbaum Box → vorn (User 2026-12-17), ca. 2,20 m (gemessen 2026-12-13); Abzweige nach 40 und 100 cm (Halle 2026-12-18)',
-    guess: 'Weg am rechten Bodenrohr und Lage X1 an der Spritzwand angenommen',
+    guess: 'Weg am rechten Bodenrohr und Lage X1 an der Spritzwand angenommen; Front-Strang und Lage des Abzweig-Splitters stimmen laut User (2026-12-22) nicht ganz, bewusst so gelassen',
     pts: ['plug:d_x1b', [1205, F, -500], [735, F, -500], [735, F, 360], [795, F, 1165], [850, F, 1700], [920, 1060, 1735]],
     wires: [
       { n: 'X1B → X1 vorn (Licht, Blinker, Servo, Kl. 30)', f: 'Strang', re: /^X1B /, to: /^X1 Front/ },
@@ -306,7 +306,7 @@ export const ROUTES = [
   {
     id: 'x4', name: 'X4 Rückfahrkamera → Pi vorn (AV)', color: '#5ad1c8',
     src: 'Kamera am T-Punkt oben hinten, wo der Mittelsteg abzweigt; Kabel parallel zum oberen Heckkabelbaum, wie X3 die Seite runter, dann parallel zum Front-Strang nach vorn; Verwendung vorn offen (User 2026-12-22)',
-    guess: 'Ende vorn offen, dort am Front-Strang-Ende gezeichnet',
+    guess: 'Ende vorn offen, dort am Front-Strang-Ende gezeichnet; läuft laut User (2026-12-22) wahrscheinlich hoch mit in die Box, nicht eingezeichnet',
     pts: [[1020, 1800, -1250], [325, 1800, -1250], [655, 1372, -712], [668, 1060, -545], [712, F + 15, -520], [712, F + 15, 360], [772, F + 15, 1165], [827, F + 15, 1700]],
     marks: [{ i: 0, t: 'Rückfahrkamera (T-Punkt Mittelsteg)', kind: 'dev' }],
     extra: 'AV-Kabel, Steckertyp offen, in keiner .harness-Datei.',
