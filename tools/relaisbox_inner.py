@@ -1,12 +1,15 @@
 """Relay box, control side: printable PETG trays ("Wannen") that fill the channel, with an air gap underneath.
 
 Frame = viewer/relaisbox.html: x driving direction (+ front), y left (+), z up, origin = tub outer bottom centre, mm.
-Control side channel (stainless 1.5, Vault Buggy/Relaisbox.md): y from the angle wall (-25) to the side wall (-213.5),
-x between the end walls (+-248.5), floor top z = 1.5.
+Control side channel as built (measured by the user 2026-12-22, Vault Buggy/Relaisbox.md "Ist-Maße Stahlbox"): sheet 2.1,
+centre is a T (web 55 on top, wall below), opening 160 between flange edge (-187.5) and web edge (-27.5), mid wall face
+about -3 at the floor, side wall -210, x between the end walls (+-246.9), floor top z = 2.1, 106 to the flange underside.
 
 Concept (User 2026-11-25: trays fill the channel, no heat sinks, but an air gap):
-- Trays stand in a row between the end walls and lock each other lengthwise. Width <= opening (165), so each tray
-  drops in vertically; the 25 mm strip under the outer flange stays open as the cold down-draft along the side wall.
+- Trays stand in a row between the end walls and lock each other lengthwise. Width <= opening (160) - 3, so each tray
+  drops in vertically, then slides about 24 mm under the web against the mid wall (foam). Two bolts (Riegel, A2, User
+  2026-12-22) under the tray floor are then pushed out to the side wall and clamped with one M3 screw each from above;
+  the strip along the side wall stays open as the cold down-draft.
 - Each tray stands on runners (air gap GAP) so air circulates: up at the parts, along under the lid, down at the rear
   end and along the cold outer wall, forward through the gap, up through the fan chamber at the front.
 - Hold-down: one M5 stud per tray, welded in by the user (option offered 2026-11-25); slot in the tray allows +-SLOT.
@@ -24,18 +27,22 @@ from build123d import Axis, Box, Cone, Cylinder, Plane, Pos, export_step, export
 OUT = Path(__file__).resolve().parent.parent / 'viewer' / 'downloads' / 'relaisbox-innen'
 
 # --- tub (Vault Relaisbox.md, Maßblatt / Biegemuster; stainless result ~499.5 x 429.5 x 105.4) -------------
-T_SHEET = 1.5
-TUB_L, TUB_W, TUB_H = 500.0, 430.0, 105.4
-FLANGE, WEB = 25.0, 50.0
+T_SHEET = 2.1                   # measured 2026-12-22 (plan 1.5)
+TUB_L = 498.0                   # outside length, measured 2026-12-22
+FLANGE, WEB, OPEN_W = 22.5, 55.0, 160.0   # as built 2026-12-22: T centre piece, opening 160 on both sides
+CTRL_W = 207.0                  # control side at the floor, side wall -> mid wall, measured 2026-12-22
+H_IN = 106.0                    # floor -> flange underside at the edges (middle ~115, floor bulges down), 2026-12-22
 NOTCH_X = (-150.0, 0.0, 150.0)  # cable notches 80 x 40 at the bottom of the angle wall
 NOTCH_CUT = 70.0                # cut in the tray's inner wall at each notch (was 60; ULN plugs need 62 at x = 0)
 RIVNUT_SHANK = 10.0             # hypothesis: M5 rivet nut body below flange / web
 FLOOR = T_SHEET
-CH_X = TUB_L / 2 - T_SHEET                      # 248.5
-CH_Y_IN = -(WEB / 2)                            # angle wall face on the control side
-CH_Y_OUT = -(TUB_W / 2 - T_SHEET)               # -213.5
-OPEN_Y_OUT = -(TUB_W / 2 - FLANGE)              # -190, flange edge
-UNDER_FLANGE = TUB_H - T_SHEET
+CH_X = TUB_L / 2 - T_SHEET                      # 246.9
+OPEN_Y_IN = -(WEB / 2)                          # -27.5, web edge
+OPEN_Y_OUT = OPEN_Y_IN - OPEN_W                 # -187.5, flange edge
+CH_Y_OUT = OPEN_Y_OUT - FLANGE                  # -210, side wall face
+CH_Y_IN = CH_Y_OUT + CTRL_W                     # -3, mid wall face at the floor (wall not exactly centred, User 2026-12-22)
+UNDER_FLANGE = T_SHEET + H_IN                  # 108.1 (z of the flange / web underside)
+TUB_H = UNDER_FLANGE + T_SHEET
 LID_UNDER = TUB_H + 3.0                         # lid underside, gasket squeezed to 3
 
 # --- trays -------------------------------------------------------------------------------------------------
@@ -44,9 +51,18 @@ LID_UNDER = TUB_H + 3.0                         # lid underside, gasket squeezed
 FOAM = dict(t=3.0, gap=2.0)     # foam thickness / gap it fills (squeezed 3 -> 2); thickness = Vorschlag Claude
 CLR_END = FOAM['gap']           # row ends to the end walls (foam)
 CLR_JOINT = 0.5                 # between trays
-TY1 = CH_Y_IN - FOAM['gap']     # inner edge (angle wall side, foam)
-TY0 = OPEN_Y_OUT + 2.0          # outer edge stays inside the opening
-NOSE = dict(w=12.0, inset=15.0)  # outer noses under the flange to the side wall (foam on the tip): stop sideways drift
+TY1 = CH_Y_IN - FOAM['gap']     # inner edge: foam against the mid wall (tray slid under the web)
+TY0 = TY1 - (OPEN_W - 3.0)      # 157 wide: drops vertically through the 160 opening
+YS = TY1 - (-27.0)              # shift of all part / feature y values against the plan layout (inner edge was -27)
+SLIDE = TY1 - (OPEN_Y_IN - 1.5)  # tray drops in 1.5 from the web edge, then slides this far under the web
+# bolts (Riegel, option A2, User 2026-12-22) as quarter-turn levers under the tray floor, in the air gap. Pivot = one M3
+# screw from above in a fixed hole right inside the tray's outer wall (only there it is not under a module); nut captive
+# in the lever (pocket on top). Retracted the lever points forward (+x) under the tray; turning the screw clockwise takes it along
+# (thread friction) until its tip (foam) hits the side wall, then the screw clamps it to the floor. Counter-clockwise:
+# it loosens and swings back against a stop. Holds the tray against the mid wall foam. Sizes = Vorschlag Claude,
+# friction drive and clamp = Hypothese (fallback: push the lever out through the open strip with a screwdriver).
+NOSE = dict(w=11.0, inset=15.0)  # lever width (name kept for the viewer)
+RIEGEL = dict(h=7.0, screw=3.4, nut_af=5.5, nut_h=2.4, scr_in=3.5, back=6.0, access=3.5, stop=3.0)   # access = radius kept free above the screw (Allen key, head O 5.5)
 NUTS = {'M2': dict(d=2.4, af=4.0, h=1.6, boss=7.0), 'M3': dict(d=3.4, af=5.5, h=2.4, boss=9.0)}
 NUT_CEIL = 2.5                  # boss material between nut slot and PCB
 PIN_KEEP = dict(r=1.4, h=2.5)   # relief in a boss top around a through-hole pin of the board above (pin + solder, Hypothese)
@@ -70,9 +86,9 @@ WT = 2.4                        # wall thickness (6 perimeters at 0.4)
 WH = 12.0                       # wall height above the tray floor
 RUNNER_W = 3.0
 CHAMF = 4.0                     # corners towards the end walls (weld seam, relief hole)
-STUD = dict(y=-176.0, d=5.6, slot=10.0, boss=12.0, boss_h=4.0)   # M5 stud, welded by the user (option)
+STUD = dict(enabled=False, y=-176.0 + YS, d=5.6, slot=10.0, boss=12.0, boss_h=4.0)   # M5 stud, welded by the user (option)
 NUT_GRID = dict(pitch=20.0, hole=3.4, hex=6.4, depth=2.5)          # M3 nut trap underneath (6.4 across corners ~ 5.5 AF)
-FAN = dict(size=40.0, depth=10.0, hole=38.0, pitch=32.0, screw=3.4, chamber=30.0, wall_top=100.0)
+FAN = dict(size=40.0, depth=10.0, hole=38.0, pitch=32.0, screw=3.4, chamber=30.0, wall_top=96.0)
 FLOOR_Z = FLOOR + GAP           # tray floor underside
 MOUNT_Z = FLOOR + GAP + FT      # tray floor top
 
@@ -159,14 +175,14 @@ PARTS['nucleo']['peg_idx'] = tuple(i for i, (u, v) in enumerate(PARTS['nucleo'][
 # tray order from the rear; 'parts' = (part key, x offset from the tray centre, absolute y). U = filler (length None)
 TRAYS = [
     dict(key='S', name='Wanne Speeduino', length=110.0, comb=12.0,
-         parts=[('speeduino', 0.0, -131.0)], free=[], stud=False),   # -88 -> -131, no M5 stud (User 2026-12-22: room for the shielded USB cable)
+         parts=[('speeduino', 0.0, -120.0 + YS)], free=[], stud=False, nose_dx=(-25.0,)),   # one lever, clear of the shield side walls; -88 -> -131, no M5 stud (User 2026-12-22: room for the shielded USB cable)
     dict(key='N', name='Wanne Nucleo + ULN', length=161.0,   # 139 -> 161 (2026-12-22): ULN plugs in front of the notch at x = 0
-         parts=[('nucleo', -4.0, -104.0), ('uln', 43.5, -46.5)], free=[]),
+         parts=[('nucleo', -4.0, -111.0 + YS), ('uln', 43.5, -46.5 + YS)], free=[], nose_dx=(-70.0, -3.0)),   # Nucleo 7 mm further from the ULN (2026-12-22, 9 cm wires; bolt screw needs the outer strip)
     dict(key='K', name='Wanne Kleinrelais / Dioden / Masse', length=69.0,
-         parts=[('kleinrelais', 0.0, -140.0), ('dioden', 0.0, -62.0), ('masse', 0.0, -38.0)], free=[]),
-    dict(key='U', name='Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn', length=None, fan=True,
-         parts=[], free=[('Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)', -25.0, -70.0, 50, 60),
-                         ('Erweiterung', 0.0, -130.0, 100, 90)]),   # ZL180 -> load side (Plan User 2026-11-25)
+         parts=[('kleinrelais', 0.0, -140.0 + YS), ('dioden', 0.0, -62.0 + YS), ('masse', 0.0, -38.0 + YS)], free=[], nose_dx=(-24.0,)),
+    dict(key='U', name='Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn', length=None, fan=True, nose_dx=(-41.5, 19.5),
+         parts=[], free=[('Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)', -25.0, -70.0 + YS, 50, 60),
+                         ('Erweiterung', 0.0, -125.0 + YS, 100, 80)]),   # ZL180 -> load side (Plan User 2026-11-25)
 ]
 
 
@@ -222,8 +238,9 @@ def layout():
         for key, dx, y in t['parts']:
             p = dict(PARTS[key], key=key, x=cx + dx, y=y)
             t['placed'].append(p)
-        t['stud'] = (cx, STUD['y']) if t.get('stud', True) else None
-        t['noses'] = (t['x0'] + NOSE['inset'], (t['body1'] if t.get('fan') else t['x1']) - NOSE['inset'])
+        t['stud'] = (cx, STUD['y']) if t.get('stud', True) and STUD['enabled'] else None   # off since 2026-12-22 (slide 24 mm, slot would run under the modules)
+        t['noses'] = (tuple(cx + d for d in t['nose_dx']) if t.get('nose_dx') else
+                      (t['x0'] + NOSE['inset'], (t['body1'] if t.get('fan') else t['x1']) - NOSE['inset']))
         out.append(t)
         x = t['x1'] + CLR_JOINT
     return out
@@ -247,26 +264,34 @@ def build_tray(t):
     # open floor in the rear comb and in the fan chamber (air turns there); ribs keep the frame stiff
     for a, b in ((x0 + WT, b0), (b1, x1 - WT)):
         if b - a > 1:
-            for y0, y1 in ((TY0 + WT, -120.0), (-114.0, TY1 - WT)):
+            for y0, y1 in ((TY0 + WT, -120.0 + YS), (-114.0 + YS, TY1 - WT)):
                 cuts.append(box(b - a, y1 - y0, FT + 2, (a + b) / 2, (y0 + y1) / 2, FLOOR_Z - 1))
     # runners underneath, along x (air flows lengthwise)
-    for y in (TY0 + 6, -140.0, -80.0, TY1 - 6):
+    for y in (TY0 + 6, -140.0 + YS, -80.0 + YS, TY1 - 6):
         adds.append(box(x1 - x0 - 2 * CHAMF, RUNNER_W, GAP, (x0 + x1) / 2, y, FLOOR))
-    # outer noses under the flange, foam on the tip against the side wall
-    ny0 = CH_Y_OUT + FOAM['gap']
+    # levers (Riegel) under the floor: fixed screw hole, runner cut along the retracted lever and its sweep, stop block
+    r = riegel_geo()
+    w = NOSE['w']
     for nx in t['noses']:
-        adds.append(box(NOSE['w'], TY0 + 6 - ny0, GAP + FT, nx, (TY0 + 6 + ny0) / 2, FLOOR))
+        cuts.append(cyl(RIEGEL['screw'], FT + 2, nx, r['scr'], FLOOR_Z - 1))
+        x_a, x_b = nx - w / 2 - 1.5, nx + r['arm'] + 1.5
+        cuts.append(box(x_b - x_a, r['y1'] - TY0 + 2.0, GAP - 0.01, (x_a + x_b) / 2, (TY0 - 1 + r['y1'] + 1.0) / 2, FLOOR - 0.5))
+        sy = r['y1'] + 1.0 + RIEGEL['stop'] / 2     # stop: lever swings back against it (on the +y side when pointing +x)
+        adds.append(box(10.0, RIEGEL['stop'], GAP, nx + r['arm'] - 8.0, sy, FLOOR))
     # cable notches: inner wall at each angle-wall notch inside the tray, both end walls in the middle
     for nx in NOTCH_X:
         if x0 + 15 < nx < x1 - 15:
             cuts.append(box(NOTCH_CUT, WT + 2, WH, nx, TY1 - WT / 2, MOUNT_Z + 2))
     for ex in (x0 + WT / 2, x1 - WT / 2):
-        cuts.append(box(WT + 2, 50.0, WH, ex, -110.0, MOUNT_Z + 3))
-    # stud slot + boss (nut on top)
+        cuts.append(box(WT + 2, 50.0, WH, ex, -110.0 + YS, MOUNT_Z + 3))
+    # stud slot + boss (nut on top); slot also runs SLIDE towards +y: the tray drops in further out, then slides in
     if t['stud']:
         sx, sy = t['stud']
-        adds.append(Pos(sx, sy, MOUNT_Z) * extrude(Polygon(*slot_pts(0, 0, STUD['boss'] / 2, STUD['slot']), align=None), STUD['boss_h']))
-        cuts.append(Pos(sx, sy, FLOOR_Z - 1) * extrude(Polygon(*slot_pts(0, 0, STUD['d'] / 2, STUD['slot']), align=None), FT + STUD['boss_h'] + 2))
+        for yy in (sy, sy + SLIDE):
+            adds.append(Pos(sx, yy, MOUNT_Z) * extrude(Polygon(*slot_pts(0, 0, STUD['boss'] / 2, STUD['slot']), align=None), STUD['boss_h']))
+            cuts.append(Pos(sx, yy, FLOOR_Z - 1) * extrude(Polygon(*slot_pts(0, 0, STUD['d'] / 2, STUD['slot']), align=None), FT + STUD['boss_h'] + 2))
+        adds.append(box(STUD['slot'] + STUD['boss'], SLIDE, STUD['boss_h'], sx, sy + SLIDE / 2, MOUNT_Z))
+        cuts.append(box(STUD['slot'] + STUD['d'], SLIDE, FT + STUD['boss_h'] + 2, sx, sy + SLIDE / 2, FLOOR_Z - 1))
     # parts
     for p in t['placed']:
         a, c = bosses(p, MOUNT_Z)
@@ -538,6 +563,29 @@ def probe(key, t=2.0, bar=7.0):
     return solid
 
 
+def riegel_geo():
+    """Lever: pivot at y scr (fixed screw), tip extended at the side wall (+ foam), arm = pivot -> tip."""
+    r = RIEGEL
+    scr = TY0 + WT + r['scr_in']
+    tip_ext = CH_Y_OUT + FOAM['gap']
+    arm = scr - tip_ext
+    return dict(scr=scr, tip_ext=tip_ext, arm=arm, L=arm + r['back'], y0=scr - NOSE['w'] / 2, y1=scr + NOSE['w'] / 2)
+
+
+def riegel_solid(x=0.0, y=0.0, ang=0.0):
+    """One lever, lying flat (print as is): pivot at (x, y), arm along +x rotated by ang; through hole for the M3
+    screw and a hex pocket for the nut in the top face (nut turns with the lever; trapped by the 1 mm gap to the floor).
+    M3 x 10: floor 4 + gap 1 + nut 2.4 + 2.6 into the hole, end 2 mm above the lever bottom."""
+    r, g = RIEGEL, riegel_geo()
+    w = NOSE['w']
+    s = box(g['arm'] - w / 2, w, r['h'], (g['arm'] + w / 2) / 2, 0, 0) + cyl(w, r['h'], 0, 0, 0)
+    s -= cyl(r['screw'], r['h'] + 2, 0, 0, -1)
+    rr = r['nut_af'] / math.sqrt(3) + 0.15
+    pts = [(rr * math.cos(math.radians(30 + 60 * k)), rr * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
+    s -= Pos(0, 0, r['h'] - r['nut_h'] - 0.3) * extrude(Polygon(*pts, align=None), r['nut_h'] + 0.31)
+    return Pos(x, y, 0) * s.rotate(Axis.Z, ang)
+
+
 def hexagon(x, y, z, h):
     r = NUT_GRID['hex'] / 2
     pts = [(x + r * math.cos(math.radians(30 + 60 * k)), y + r * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
@@ -578,7 +626,7 @@ def fan_wall(t):
     xw = t['body1']
     h = FAN['wall_top'] - MOUNT_Z
     adds = [box(3.0, TY1 - TY0 - 2 * WT, h, xw + 1.5, (TY0 + TY1) / 2, MOUNT_Z)]
-    fz, fy = FAN['wall_top'] - 6 - FAN['size'] / 2, -100.0
+    fz, fy = FAN['wall_top'] - 6 - FAN['size'] / 2, -100.0 + YS
     cuts = [fan_hole(xw + 1.5, fy, fz)]
     for sy in (-1, 1):
         for sz in (-1, 1):
@@ -610,8 +658,23 @@ def checks(trays, solids):
         ok &= bool(flag)
         res.append(('OK  ' if flag else 'FAIL') + ' ' + text)
 
-    rep(TY1 - TY0 <= (CH_Y_IN - OPEN_Y_OUT) - 3, f'Wannenbreite {TY1 - TY0:.1f} mm < Oeffnung {CH_Y_IN - OPEN_Y_OUT:.0f} mm: senkrecht einsetzbar')
-    rep(abs(trays[-1]['x1'] - (CH_X - CLR_END)) < 0.05, f'Reihe fuellt den Kanal: letzte Wanne endet bei {trays[-1]["x1"]:.1f} (Stirnwand {CH_X:.1f} - {CLR_END})')
+    rep(TY1 - TY0 <= OPEN_W - 3, f'Wannenbreite {TY1 - TY0:.1f} mm < Oeffnung {OPEN_W:.0f} mm - 3: senkrecht einsetzbar')
+    rep(TY1 - SLIDE - 1.4 >= OPEN_Y_IN - 3 and TY0 - SLIDE >= OPEN_Y_OUT + 1.0,
+        f'Einsetzen: Wanne faellt bei y {TY0 - SLIDE:.1f}..{TY1 - SLIDE:.1f} durch die Oeffnung {OPEN_Y_OUT:.1f}..{OPEN_Y_IN:.1f}, dann {SLIDE:.1f} mm unter den Steg')
+    web_under = UNDER_FLANGE - RIVNUT_SHANK
+    hi = max(max(top(p) for p in t['placed']) if t['placed'] else MOUNT_Z + WH for t in trays)
+    rep(max(hi, FAN['wall_top']) <= web_under - 2, f'Unter den Steg schiebbar: hoechster Punkt {max(hi, FAN["wall_top"]):.1f} < Steg unten {web_under:.1f} (Nietmutter, Hypothese) - 2')
+    rg = riegel_geo()
+    rep(rg['y0'] >= TY0 - 0.01, f'Drehriegel eingefahren unter der Wanne (y {rg["y0"]:.1f}..{rg["y1"]:.1f}, Wannenkante {TY0:.1f}): faellt mit durch die Oeffnung')
+    rep(RIEGEL['h'] <= GAP - 0.8 and RIEGEL['nut_h'] + 0.3 + 2.0 <= RIEGEL['h'],
+        f'Drehriegel {NOSE["w"]:.0f} breit, Arm {rg["arm"]:.1f} mm (Schraube y {rg["scr"]:.1f} -> Spitze {rg["tip_ext"]:.1f} + Moosgummi), {RIEGEL["h"]:.0f} hoch im Luftspalt {GAP:.0f}')
+    for t in trays:
+        xs = sorted(t['noses'])
+        lo = t['x0'] if t.get('comb') else t['body0']
+        hi = t['x1'] - WT
+        fit = all(nx - NOSE['w'] / 2 - 1.5 >= lo + WT - 0.01 and nx + rg['arm'] + 1.5 <= hi + 0.01 for nx in xs)
+        fit &= all(b - NOSE['w'] / 2 - 1.5 >= a + rg['arm'] + 1.5 for a, b in zip(xs, xs[1:]))
+        rep(fit, f'Wanne {t["key"]}: {len(xs)} Drehriegel bei x {", ".join(f"{v:.0f}" for v in xs)} passen eingefahren unter die Wanne ({lo:.0f}..{hi:.0f})')
     for t in trays:
         bb = solids[t['key']].bounding_box()
         rep(bb.size.X <= 300 and bb.size.Y <= 280, f'Wanne {t["key"]}: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f} mm, Bett 310 x 290')
@@ -627,7 +690,11 @@ def checks(trays, solids):
             rep(tz <= LID_UNDER - 15, f'{t["key"]}/{key}: Oberkante {tz:.1f}, Luftweg bis Deckel {LID_UNDER - tz:.0f} mm (min. 15)')
             if t['stud']:
                 sx, sy = t['stud']
-                rep(not (fx0 - 8 < sx < fx1 + 8 and fy0 - 8 < sy < fy1 + 8), f'{t["key"]}/{key}: Bolzen frei')
+                rep(not (fx0 - 8 < sx < fx1 + 8 and fy0 - 8 < sy + SLIDE and sy < fy1 + 8), f'{t["key"]}/{key}: Bolzen + Langloch frei')
+            ac = RIEGEL['access']
+            for nx in t['noses']:   # screwdriver from above onto the bolt screw: no part over the screw
+                rep(not (fx0 - ac < nx < fx1 + ac and fy0 - ac < rg['scr'] < fy1 + ac),
+                    f'{t["key"]}/{key}: Riegelschraube x {nx:.0f} von oben erreichbar')
         for i, (a, fa) in enumerate(boxes):
             for b, fb in boxes[i + 1:]:
                 rep(fa[1] <= fb[0] or fb[1] <= fa[0] or fa[3] <= fb[2] or fb[3] <= fa[2], f'{t["key"]}: {a} / {b} ueberschneiden sich nicht')
@@ -635,21 +702,20 @@ def checks(trays, solids):
             fx, fy, fz = t['fan_pos']
             rep(fx + FAN['depth'] / 2 <= t['x1'] - WT and fz + FAN['size'] / 2 <= FAN['wall_top'],
                 f'Luefter 40 x 40 x 10 in der Kammer, Mitte z {fz:.0f}, vor der Stirnwand {t["x1"] - WT - fx - FAN["depth"] / 2:.0f} mm frei')
-    # foam concept (User 2026-12-22): tray loose in the box, foam at the ends, the angle wall and on the noses
-    ch_w = CH_Y_IN - CH_Y_OUT
-    w_all = TY1 - (CH_Y_OUT + FOAM['gap'])
-    h_tray = GAP + FT + WH
-    diag = max(w_all * math.cos(a) + h_tray * math.sin(a) for a in [math.radians(k / 10) for k in range(0, 900)])
-    rep(diag <= ch_w - 1.0, f'Wanne mit Nasen schraeg einsetzbar (ohne Module): groesste Breite beim Kippen {diag:.1f} mm < Kanal {ch_w:.1f} - 1')
+    # foam concept (User 2026-12-22): tray loose in the box, foam at the ends, the mid wall and on the bolt tips
     for t in trays:
         segs = [(t['x0'], t['x1'])]
         for nx in NOTCH_X:
             segs = [s for a, b in segs for s in ((a, min(b, nx - 40)), (max(a, nx + 40), b)) if s[1] - s[0] > 0]
         contact = sum(b - a for a, b in segs)
-        rep(contact >= 20, f'Wanne {t["key"]}: Moosgummi an der Winkelwand liegt auf {contact:.0f} mm an (Ausschnitte 80 mm abgezogen, min. 20)')
+        rep(contact >= 20, f'Wanne {t["key"]}: Moosgummi an der Mittelwand liegt auf {contact:.0f} mm an (Ausschnitte 80 mm abgezogen, min. 20)')
+        for nx in t['noses']:   # nothing printed above the bolt screw (bosses, fences, posts)
+            probe_cyl = cyl(2 * RIEGEL['access'], 60, nx, rg['scr'], MOUNT_Z + 0.3)
+            v = (solids[t['key']] & probe_cyl).volume
+            rep(v < 1.0, f'Wanne {t["key"]}: ueber der Riegelschraube x {nx:.0f} nichts gedruckt (O {2 * RIEGEL["access"]:.0f}, {v:.1f} mm3)')
         if t.get('fan'):
             bx = t['baffle_x']
-            rep(all(abs(nx - (bx + 8.5)) > NOSE['w'] / 2 + 10 + 1 for nx in t['noses']), f'Wanne {t["key"]}: Nasen frei vom Schott')
+            rep(all(abs(nx - (bx + 8.5)) > NOSE['w'] / 2 + 10 + 1 for nx in t['noses']), f'Wanne {t["key"]}: Riegel frei vom Schott')
         for p in t['placed']:
             if p.get('nut'):
                 n = NUTS[p['nut']]
@@ -702,7 +768,7 @@ def checks(trays, solids):
                     sx, sy = t['stud']
                     rep(sy + STUD['boss'] / 2 + 1.0 <= fb[2] or sy - STUD['boss'] / 2 - 1.0 >= fb[3], f'{t["key"]}/{p["key"]}: Bolzen-Dom (y {sy:.0f}) {fb[2] - sy - STUD["boss"] / 2:.1f} mm neben der Aussenwand des Speeduino')
                 usb = max(to_box(p, u, v)[1] for u in (MEGA_JACKS[0][0] - 50,) for v in (MEGA_JACKS[0][2] - 50, MEGA_JACKS[0][3] - 50))
-                rep(TY1 - WT - usb >= 25, f'{t["key"]}/{p["key"]}: vor der USB-B-Buchse {TY1 - WT - usb:.1f} mm bis zur Wannenwand, {CH_Y_IN - usb:.1f} mm bis zur Winkelwand (Biegeradius des Kabels = Hypothese)')
+                rep(TY1 - WT - usb >= 25, f'{t["key"]}/{p["key"]}: vor der USB-B-Buchse {TY1 - WT - usb:.1f} mm bis zur Wannenwand, {CH_Y_IN - usb:.1f} mm bis zur Mittelwand (Biegeradius des Kabels = Hypothese)')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
                 d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p.get('pilot', 3.0))
@@ -789,7 +855,11 @@ def layout_json(trays, solids):
                                     top=round(top(p), 1), nut=p.get('nut'), n=len(p['holes']),
                                     screw_len=screw_len(p)[0] if p.get('nut') else None) for p in t['placed']],
                         free=[dict(name=f[0], x=round((t['body0'] + t['body1']) / 2 + f[1], 1), y=f[2]) for f in t['free']]))
+    rg = riegel_geo()
     return dict(floor=FLOOR, gap=GAP, ft=FT, wh=WH, lid=LID_UNDER, ty=[TY0, TY1], ch=[CH_X, CH_Y_IN, CH_Y_OUT, OPEN_Y_OUT],
+                open_in=OPEN_Y_IN, under_flange=UNDER_FLANGE, slide=round(SLIDE, 1),
+                riegel=dict(w=NOSE['w'], h=RIEGEL['h'], arm=round(rg['arm'], 1), tip_ext=round(rg['tip_ext'], 1),
+                            scr=round(rg['scr'], 1), file='riegel'),
                 foam=FOAM, nose=NOSE, nut_ceil=NUT_CEIL, notches=NOTCH_X, trays=out)
 
 
@@ -813,6 +883,9 @@ if __name__ == '__main__':
             bf = baffle(t['baffle_x'])
             export_stl(bf, str(OUT / 'schott.stl'))
             export_step(bf, str(OUT / 'schott.step'))
+    rs = riegel_solid()
+    export_stl(rs, str(OUT / 'riegel.stl'))
+    export_step(rs, str(OUT / 'riegel.step'))
     pr = probe('speeduino')
     export_stl(pr, str(OUT / 'probe-speeduino.stl'))
     export_step(pr, str(OUT / 'probe-speeduino.step'))

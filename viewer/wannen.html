@@ -137,7 +137,7 @@ async function show(id) {
     if (id === 'N') {
       await loadUln('uln-modell-');
       const bb = new THREE.Box3().setFromObject(ulnG);
-      label('ULN-Platine (Stecker zum Ausschnitt der Winkelwand)', new THREE.Vector3((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.max.z + 6));
+      label('ULN-Platine (Stecker zum Ausschnitt der Mittelwand)', new THREE.Vector3((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.max.z + 6));
     }
     for (const p of t.parts) {
       if (p.key === 'uln') continue;
@@ -159,21 +159,24 @@ async function show(id) {
 }
 
 function drawFoam(t) {
-  // Moosgummi (Vorschlag Claude, 3 mm, squeezed into the 2 mm gaps): inner edge against the angle wall outside the
-  // cable notches, the tips of the outer noses, and the row ends at the end walls (first and last tray only)
+  // Moosgummi (Vorschlag Claude, 3 mm, squeezed into the 2 mm gaps): inner edge against the mid wall outside the
+  // cable notches, the tips of the levers (Drehriegel, shown turned out), and the row ends (first and last tray only)
   const fm = mat(0xff8c2a, { clippingPlanes: [clipPlane] });
   const g = L.foam.gap, zb = L.floor + L.gap, h = L.ft + L.wh, ty1 = L.ty[1];
   let segs = [[t.x0, t.x1]];
   for (const nx of L.notches) segs = segs.flatMap(([a, b]) => [[a, Math.min(b, nx - 40)], [Math.max(a, nx + 40), b]]).filter(([a, b]) => b - a > 0);
   for (const [a, b] of segs) box(b - a, g, h, (a + b) / 2, ty1 + g / 2, zb, fm, foamG);
-  const yTip = L.ch[2] + g;
-  for (const nx of t.noses) box(L.nose.w, g, L.gap + L.ft, nx, yTip - g / 2, L.floor, fm, foamG);
+  const R = L.riegel, yTip = R.tip_ext, rm = mat(0x8fa3b8, { clippingPlanes: [clipPlane] });
+  for (const nx of t.noses) {
+    box(R.w, g, R.h, nx, yTip - g / 2, L.floor, fm, foamG);
+    box(R.w, R.arm + R.w / 2, R.h, nx, yTip + (R.arm + R.w / 2) / 2, L.floor, rm, foamG);
+  }
   const first = t.key === L.trays[0].key, last = t.key === L.trays[L.trays.length - 1].key;
   const w = ty1 - L.ty[0];
   if (first) box(g, w, h, t.x0 - g / 2, (L.ty[0] + ty1) / 2, zb, fm, foamG);
   if (last) box(g, w, h, t.x1 + g / 2, (L.ty[0] + ty1) / 2, zb, fm, foamG);
   label('Moosgummi', new THREE.Vector3((segs[0][0] + segs[0][1]) / 2, ty1 + 4, zb + h + 4), '#ff9d4a');
-  label('Nase + Moosgummi', new THREE.Vector3(t.noses[0], yTip, L.floor + L.gap + L.ft + 4), '#ff9d4a');
+  label('Drehriegel (ausgedreht) + Moosgummi', new THREE.Vector3(t.noses[0], yTip + 10, L.floor + R.h + 4), '#ff9d4a');
   // channel walls as reference lines (box frame)
   const lm = new THREE.LineBasicMaterial({ color: 0x5f6b7a });
   const ln = (pts) => foamG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p))), lm));
@@ -181,7 +184,8 @@ function drawFoam(t) {
   ln([[t.x0, L.ch[1], L.floor], [t.x1, L.ch[1], L.floor], [t.x1, L.ch[1], zt], [t.x0, L.ch[1], zt], [t.x0, L.ch[1], L.floor]]);
   ln([[t.x0, L.ch[2], L.floor], [t.x1, L.ch[2], L.floor], [t.x1, L.ch[2], zt], [t.x0, L.ch[2], zt], [t.x0, L.ch[2], L.floor]]);
   ln([[t.x0, L.ch[3], zt], [t.x1, L.ch[3], zt], [t.x1, L.ch[2], zt]]);
-  label('Winkelwand', new THREE.Vector3((t.x0 + t.x1) / 2, L.ch[1], zt), '#8899aa');
+  ln([[t.x0, L.open_in, zt], [t.x1, L.open_in, zt], [t.x1, L.ch[1], zt]]);
+  label('Mittelwand (T-Stück), Steg oben', new THREE.Vector3((t.x0 + t.x1) / 2, L.ch[1], zt), '#8899aa');
   label('Außenwand, Flansch oben', new THREE.Vector3((t.x0 + t.x1) / 2, L.ch[2], zt), '#8899aa');
 }
 
@@ -232,7 +236,7 @@ function panel(id) {
   } else {
     const t = L.trays.find((x) => x.key === id);
     h += `<h2>${t.name}</h2><h3>Maße</h3><table>
-      <tr><td>Größe (L × B × H, mit Nasen)</td><td class="r">${t.size.map(fmt).join(' × ')} mm</td></tr>
+      <tr><td>Größe (L × B × H)</td><td class="r">${t.size.map(fmt).join(' × ')} mm</td></tr>
       <tr><td>Lage im Kanal (x ab Mitte, + = vorn)</td><td class="r">${fmt(t.x0)} … ${fmt(t.x1)}</td></tr>
       <tr><td>Luftspalt unter der Wanne</td><td class="r">${fmt(L.gap)} mm</td></tr>
       <tr class="vor"><td>Moosgummi ${fmt(L.foam.t)} mm in ${fmt(L.foam.gap)}-mm-Spalt (Vorschlag)</td><td class="r">orange</td></tr>
@@ -243,11 +247,13 @@ function panel(id) {
       h += '</table>';
     }
     if (t.free?.length) h += '<h3>Freiflächen</h3><div>' + t.free.map((f) => f.name).join(' · ') + ' — Raster 20 mm mit M3-Mutternfallen unten.</div>';
-    h += `<h3>Download</h3>${dl('wanne-' + id)}
+    h += `<h3>Download</h3>${dl('wanne-' + id)} · Drehriegel (${t.noses.length} ×): ${dl('riegel')}
       <h3>Einbau</h3><ol>
       <li>Muttern in die Schlitze der Dome schieben (Schlitz zeigt zur Platinenmitte).</li>
-      <li>Moosgummi aufkleben: Innenkante zur Winkelwand, Nasenspitzen${id === L.trays[0].key ? ', hintere Stirnseite' : ''}${id === L.trays[L.trays.length - 1].key ? ', vordere Stirnseite' : ''}.</li>
-      <li>Wanne <b>schräg</b> einsetzen: Nasen zuerst unter den Flansch, dann innen absenken (leer gerechnet: 186,1 mm größte Breite beim Kippen, Kanal 188,5 mm).</li>
+      <li>Moosgummi aufkleben: Innenkante zur Mittelwand, Spitze jedes Drehriegels${id === L.trays[0].key ? ', hintere Stirnseite' : ''}${id === L.trays[L.trays.length - 1].key ? ', vordere Stirnseite' : ''}.</li>
+      <li>${t.noses.length} Drehriegel unter den Boden: M3-Mutter in die Sechskanttasche oben im Riegel, Schraube M3 × 10 von oben durch das Loch an der Außenkante, nur anziehen bis der Riegel mitdreht; Riegel nach vorn (+x) an den Anschlag drehen.</li>
+      <li>Wanne <b>senkrecht</b> durch die Öffnung (${fmt(L.ty[1] - L.ty[0])} mm breit, Öffnung 160 mm), dann ${fmt(L.slide)} mm unter den Steg an die Mittelwand schieben.</li>
+      <li>Schrauben im Uhrzeigersinn drehen: Der Riegel schwenkt nach außen an die Seitenwand, dann zieht die Schraube fest. Dreht er nicht mit, mit dem Schraubendreher durch den offenen Streifen außen anschieben. Ausbauen: linksherum lösen, Riegel schwenkt zurück.</li>
       <li>Module erst in der Box aufschrauben${id === 'S' ? '; Mega zuerst verschrauben, dann das Shield aufstecken' : ''}.</li>
       </ol>`;
   }

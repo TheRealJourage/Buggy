@@ -1,25 +1,36 @@
 {
- "floor": 1.5,
+ "floor": 2.1,
  "gap": 8.0,
  "ft": 4.0,
  "wh": 12.0,
- "lid": 108.4,
+ "lid": 113.19999999999999,
  "ty": [
-  -188.0,
-  -27.0
+  -162.0,
+  -5.0
  ],
  "ch": [
-  248.5,
-  -25.0,
-  -213.5,
-  -190.0
+  246.9,
+  -3.0,
+  -210.0,
+  -187.5
  ],
+ "open_in": -27.5,
+ "under_flange": 108.1,
+ "slide": 24.0,
+ "riegel": {
+  "w": 11.0,
+  "h": 7.0,
+  "arm": 51.9,
+  "tip_ext": -208.0,
+  "scr": -156.1,
+  "file": "riegel"
+ },
  "foam": {
   "t": 3.0,
   "gap": 2.0
  },
  "nose": {
-  "w": 12.0,
+  "w": 11.0,
   "inset": 15.0
  },
  "nut_ceil": 2.5,
@@ -32,18 +43,17 @@
   {
    "key": "S",
    "name": "Wanne Speeduino",
-   "x0": -246.5,
-   "x1": -124.5,
+   "x0": -244.9,
+   "x1": -122.9,
    "size": [
     122.0,
-    184.5,
+    157.0,
     34.1
    ],
    "stud": null,
    "fan": null,
    "noses": [
-    -231.5,
-    -139.5
+    -202.9
    ],
    "parts": [
     {
@@ -52,7 +62,7 @@
      "screw": "Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)",
      "note": "IDC J4 + USB-B zur Winkelwand; seit 2026-12-22 27 mm Richtung Aussenwand (Platz fuer USB-Stecker + Bogen), Seitenwaende mit Kante an 3 Seiten",
      "standoff": 6.0,
-     "top": 58.4,
+     "top": 59.0,
      "nut": null,
      "n": 6,
      "screw_len": null
@@ -63,21 +73,18 @@
   {
    "key": "N",
    "name": "Wanne Nucleo + ULN",
-   "x0": -124.0,
-   "x1": 37.0,
+   "x0": -122.4,
+   "x1": 38.6,
    "size": [
     161.0,
-    184.5,
+    157.0,
     46.0
    ],
-   "stud": [
-    -43.5,
-    -176.0
-   ],
+   "stud": null,
    "fan": null,
    "noses": [
-    -109.0,
-    22.0
+    -111.9,
+    -44.9
    ],
    "parts": [
     {
@@ -86,7 +93,7 @@
      "screw": "CN7-Platine: 2,5-mm-Schrauben ins Kernloch an den 3 Ecken neben dem Nucleo, Ecke unter dem Nucleo auf Stift; Nucleo am Lappenloch geschraubt",
      "note": "Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten; Nucleo-Ecken oben auf 2 Eckstuetzen (User 2026-12-22)",
      "standoff": 20.0,
-     "top": 57.0,
+     "top": 57.6,
      "nut": null,
      "n": 4,
      "screw_len": null
@@ -97,7 +104,7 @@
      "screw": "eingeklickt: 2 Rasthaken an den Stirnseiten im 12-mm-Streifen der Widerstandsseite, Ecke mit Lippe an der Steckerseite (3,9 mm frei), Leiste unter den Steckern (User 2026-12-22)",
      "note": "Stecker vor dem mittleren Wandausschnitt (x = 0), seitlich heraus durch die Winkelwand zum Relaistraeger",
      "standoff": 4.0,
-     "top": 27.6,
+     "top": 28.2,
      "nut": null,
      "n": 0,
      "screw_len": null
@@ -108,21 +115,17 @@
   {
    "key": "K",
    "name": "Wanne Kleinrelais / Dioden / Masse",
-   "x0": 37.5,
-   "x1": 106.5,
+   "x0": 39.1,
+   "x1": 108.1,
    "size": [
     69.0,
-    184.5,
+    157.0,
     24.0
    ],
-   "stud": [
-    72.0,
-    -176.0
-   ],
+   "stud": null,
    "fan": null,
    "noses": [
-    52.5,
-    91.5
+    49.6
    ],
    "parts": [
     {
@@ -131,7 +134,7 @@
      "screw": "M3 (Annahme Lochraster D3)",
      "note": "Vorschlag",
      "standoff": 6.0,
-     "top": 39.5,
+     "top": 40.1,
      "nut": "M3",
      "n": 4,
      "screw_len": 8
@@ -142,7 +145,7 @@
      "screw": "M3",
      "note": "Vorschlag",
      "standoff": 6.0,
-     "top": 35.5,
+     "top": 36.1,
      "nut": "M3",
      "n": 2,
      "screw_len": 8
@@ -153,7 +156,7 @@
      "screw": "2 x M4 Einschmelzmutter (Loch D4)",
      "note": "Vorschlag",
      "standoff": 8.0,
-     "top": 35.5,
+     "top": 36.1,
      "nut": null,
      "n": 2,
      "screw_len": null
@@ -164,37 +167,34 @@
   {
    "key": "U",
    "name": "Universalwanne (fuellt den Rest, Mutterraster M3) + Luefterkammer vorn",
-   "x0": 107.0,
-   "x1": 246.5,
+   "x0": 108.6,
+   "x1": 244.9,
    "size": [
-    139.5,
-    184.5,
-    98.5
+    136.3,
+    157.0,
+    93.9
    ],
-   "stud": [
-    160.2,
-    -176.0
-   ],
+   "stud": null,
    "fan": [
-    221.5,
-    -100.0,
-    74.0
+    219.9,
+    -78.0,
+    70.0
    ],
    "noses": [
-    122.0,
-    198.5
+    118.8,
+    179.8
    ],
    "parts": [],
    "free": [
     {
      "name": "Kleiner 5-V-Wandler XW1224 (Masse nicht gemessen)",
      "x": 135.2,
-     "y": -70.0
+     "y": -48.0
     },
     {
      "name": "Erweiterung",
      "x": 160.2,
-     "y": -130.0
+     "y": -103.0
     }
    ]
   }
