@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy – Übersicht Relaisbox</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111316; color: #ddd; font: 14px system-ui, sans-serif; }
+  body { display: flex; }
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #top { padding: 10px 12px 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  #top h1 { font-size: 17px; margin: 0; color: #fff; }
+  #top a { color: #8cf; }
+  #hint { color: #888; font-size: 12px; padding: 0 12px; }
+  #draw { flex: 1; min-height: 0; padding: 4px 8px 8px; }
+  svg { width: 100%; height: 100%; display: block; user-select: none; }
+  svg text { font-family: system-ui, sans-serif; pointer-events: none; }
+  .area { cursor: pointer; }
+  .area:hover { fill-opacity: .22; }
+  .part { cursor: pointer; }
+  .part rect { stroke-width: 1.5; }
+  .part:hover rect, .part.sel rect { stroke: #ffd479; stroke-width: 3; }
+  .body { cursor: pointer; }
+  .body:hover, .body.sel { stroke: #ffd479; }
+  .area.sel { fill-opacity: .25; stroke: #ffd479; stroke-width: 2; }
+  #panel { width: 380px; background: #181a1e; border-left: 1px solid #2c2f35; overflow-y: auto; box-sizing: border-box; padding: 12px 14px 30px; }
+  #panel h2 { font-size: 16px; margin: 6px 0 4px; color: #fff; }
+  #panel h3 { font-size: 13px; margin: 16px 0 6px; color: #8ab; text-transform: uppercase; letter-spacing: .04em; }
+  .doc { color: #888; font-size: 12px; margin: 0 0 6px; }
+  .note { color: #bbb; font-size: 13px; margin: 6px 0; white-space: pre-wrap; }
+  .st { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 12px; color: #111; }
+  .pg { display: block; text-decoration: none; padding: 7px 9px; margin: 4px 0; border-radius: 6px; background: #22252a; border-left: 4px solid #555; color: inherit; }
+  .pg:hover { background: #2c3036; }
+  .pg b { display: block; color: #eee; font-weight: 600; }
+  .pg span { color: #9a9ea6; font-size: 12.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: #23262b; color: #ccc; border: 1px solid #3a3e45; border-radius: 12px; padding: 3px 9px; cursor: pointer; font: inherit; font-size: 13px; }
+  .chip:hover { border-color: #ffd479; }
+  .chip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  #legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #aaa; padding: 0 12px 8px; }
+  #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    #main { flex: none; height: 58%; }
+    #panel { width: auto; flex: 1; border-left: 0; border-top: 1px solid #2c2f35; }
+  }
+</style>
+</head>
+<body>
+<div id="main">
+  <div id="top">
+    <a href="uebersicht.html?zone=box">← Gesamtübersicht</a>
+    <h1>Relaisbox</h1>
+    <span id="stand" style="color:#888;font-size:12px"></span>
+  </div>
+  <div id="hint">Draufsicht, Heck oben. Bereich oder Bauteil antippen. Lage der Bauteile wie im Verkabelungsplan (relaisbox-plan.json).</div>
+  <div id="draw"></div>
+  <div id="legend"></div>
+</div>
+<aside id="panel"></aside>
+
+<script type="module">
+import { BOX_AREAS, BOX_PARTS, KINDS, linkInfo } from './uebersicht.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const STATUS = { gebaut: '#6fcf7a', festgelegt: '#7fb6f0', 'Plan User': '#7fb6f0', Vorschlag: '#c9c9c9', offen: '#f08a7f' };
+const stColor = (s) => STATUS[s] || '#c9c9c9';
+
+const plan = await (await fetch('relaisbox-plan.json', { cache: 'no-cache' })).json();
+const B = plan.box, comps = plan.components;
+$('stand').textContent = `Stand Verkabelungsplan ${plan.stand}`;
+$('legend').innerHTML = Object.entries({ gebaut: 'gebaut', festgelegt: 'festgelegt / Plan User', Vorschlag: 'Vorschlag', offen: 'offen' })
+  .map(([k, l]) => `<span><i style="background:${STATUS[k]}"></i>${l}</span>`).join('');
+
+// areas on the plan: control side = parts with side 'steuer', load side = 'last' (bounding boxes of their parts, padded)
+function areaRect(side) {
+  const r = comps.filter((c) => c.side === side).map((c) => c.rect);
+  const pad = 6;
+  return [Math.max(0, Math.min(...r.map((x) => x[0])) - pad), pad, Math.min(B.width, Math.max(...r.map((x) => x[2])) + pad), B.length - pad];
+}
+const AREA_RECT = { steuer: areaRect('steuer'), last: areaRect('last') };
+
+const svgNS = 'http://www.w3.org/2000/svg';
+const minY = Math.min(...comps.map((c) => c.rect[1])) - 30;
+const W = B.width, H = B.length;
+let svg = `<svg viewBox="${-30} ${minY} ${W + 60} ${H - minY + 56}" xmlns="${svgNS}">`;
+svg += `<rect class="body" data-area="body" x="0" y="0" width="${W}" height="${H}" fill="#1c1f24" stroke="#9aa3ad" stroke-width="10" rx="4"/>`;
+svg += `<rect class="area" data-area="aus" x="0" y="${minY + 22}" width="${W}" height="${-minY - 22}" fill="${BOX_AREAS.aus.color}" fill-opacity=".1" rx="4"/>`;
+for (const [side, r] of Object.entries(AREA_RECT)) {
+  const a = BOX_AREAS[side];
+  svg += `<rect class="area" data-area="${side}" x="${r[0]}" y="${r[1]}" width="${r[2] - r[0]}" height="${r[3] - r[1]}" fill="${a.color}" fill-opacity=".1" rx="6"/>`;
+}
+svg += `<text x="${W / 2}" y="${minY + 14}" fill="#888" font-size="13" text-anchor="middle">↑ Heck · Stecker an der Heckwand</text>`;
+svg += `<text x="${W / 2}" y="${H + 44}" fill="#888" font-size="13" text-anchor="middle">↓ Fahrtrichtung</text>`;
+for (const [side, r] of Object.entries(AREA_RECT)) {
+  svg += `<text x="${(r[0] + r[2]) / 2}" y="${H + 24}" fill="${BOX_AREAS[side].color}" font-size="14" font-weight="600" text-anchor="middle">${esc(BOX_AREAS[side].name)}</text>`;
+}
+for (const c of comps) {
+  const [x0, y0, x1, y1] = c.rect, w = x1 - x0, h = y1 - y0;
+  const label = BOX_PARTS[c.id]?.s || c.id;
+  const fs = Math.max(7, Math.min(13, (w - 4) / (label.length * 0.58), h * 0.45));
+  const fill = c.side === 'aus' ? '#2a2433' : '#262a31';
+  svg += `<g class="part" data-id="${c.id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="${stColor(c.status)}"/>`;
+  if (w > 60 && h > 80 && label.length > 18) {
+    const words = label.split(' '), lines = []; let cur = '';
+    for (const wd of words) { if ((cur + ' ' + wd).trim().length > 14) { lines.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); }
+    lines.push(cur);
+    lines.forEach((l, i) => { svg += `<text x="${x0 + w / 2}" y="${y0 + h / 2 + (i - (lines.length - 1) / 2) * 16 + 5}" fill="#eee" font-size="13" text-anchor="middle">${esc(l)}</text>`; });
+  } else {
+    svg += `<text x="${x0 + w / 2}" y="${y0 + h / 2 + fs * 0.35}" fill="#eee" font-size="${fs.toFixed(1)}" text-anchor="middle">${esc(label)}</text>`;
+  }
+  svg += `</g>`;
+}
+svg += `</svg>`;
+$('draw').innerHTML = svg;
+
+const linkHtml = (href) => {
+  const p = linkInfo(href);
+  return `<a class="pg" href="${esc(p.href)}" style="border-left-color:${KINDS[p.k].color}"><b>${esc(p.t)}</b>${p.d ? `<span>${esc(p.d)}</span>` : ''}</a>`;
+};
+const partChip = (c) => `<button class="chip" data-id="${c.id}"><i style="background:${stColor(c.status)}"></i>${esc(BOX_PARTS[c.id]?.s || c.name)}</button>`;
+
+function showStart() {
+  $('panel').innerHTML = `<h2>Relaisbox</h2><div class="doc">Außen ${B.length} × ${B.width} mm (Maßblatt v3, Vorschlag Claude), unter dem Beifahrersitz. Vault: Relaisbox.md</div>
+    ${Object.entries(BOX_AREAS).map(([id, a]) => `<h3 style="color:${a.color}">${esc(a.name)}</h3>
+      <div class="chips"><button class="chip" data-area="${id}">Seiten zum Bereich</button>${id === 'body' ? '' : comps.filter((c) => c.side === id).map(partChip).join('')}</div>`).join('')}`;
+  wire();
+}
+function showArea(id) {
+  const a = BOX_AREAS[id];
+  const parts = comps.filter((c) => c.side === id);
+  $('panel').innerHTML = `<button class="chip" data-back>← Relaisbox</button><h2 style="color:${a.color}">${esc(a.name)}</h2>
+    <div class="doc">Vault: ${esc(a.doc)}</div>${a.pages.map(linkHtml).join('')}
+    ${parts.length ? `<h3>Bauteile (${parts.length})</h3><div class="chips">${parts.map(partChip).join('')}</div>` : ''}`;
+  mark({ area: id }); wire();
+}
+function showPart(id) {
+  const c = comps.find((x) => x.id === id), p = BOX_PARTS[id] || { l: [] };
+  const hrefs = [`relaisbox-plan.html#c=${id}`, ...p.l];
+  $('panel').innerHTML = `<button class="chip" data-area="${c.side}">← ${esc(BOX_AREAS[c.side].name)}</button>
+    <h2>${esc(c.name)}</h2>
+    <span class="st" style="background:${stColor(c.status)}">${esc(c.status || '–')}</span>
+    ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
+    <h3>Seiten</h3>${hrefs.map((h) => h.startsWith('relaisbox-plan.html#') ? `<a class="pg" href="${h}" style="border-left-color:${KINDS.kabel.color}"><b>Im Verkabelungsplan zeigen</b><span>Bauteil markiert, Adern und Sicherungen dazu</span></a>` : linkHtml(h)).join('')}`;
+  mark({ part: id }); wire();
+}
+function mark({ area, part } = {}) {
+  document.querySelectorAll('[data-area].sel, .part.sel').forEach((e) => e.classList.remove('sel'));
+  if (area) document.querySelector(`svg [data-area="${area}"]`)?.classList.add('sel');
+  if (part) document.querySelector(`.part[data-id="${part}"]`)?.classList.add('sel');
+  const h = part ? `p=${part}` : area ? `a=${area}` : '';
+  history.replaceState(null, '', h ? `#${h}` : location.pathname);
+}
+function wire() {
+  for (const b of $('panel').querySelectorAll('[data-area]')) b.onclick = () => showArea(b.dataset.area);
+  for (const b of $('panel').querySelectorAll('.chip[data-id]')) b.onclick = () => showPart(b.dataset.id);
+  const back = $('panel').querySelector('[data-back]'); if (back) back.onclick = () => { mark(); showStart(); };
+}
+$('draw').addEventListener('click', (e) => {
+  const part = e.target.closest('.part'), area = e.target.closest('[data-area]');
+  if (part) showPart(part.dataset.id); else if (area) showArea(area.dataset.area);
+});
+
+const h = new URLSearchParams(location.hash.slice(1));
+if (h.get('p') && comps.some((c) => c.id === h.get('p'))) showPart(h.get('p'));
+else if (h.get('a') in BOX_AREAS) showArea(h.get('a'));
+else showStart();
+</script>
+</body>
+</html>

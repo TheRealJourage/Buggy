@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { ZONES, KINDS, allPages, matches, zonesOf } from '../uebersicht.js';
+import { ZONES, KINDS, allPages, matches, zonesOf, BOX_AREAS, BOX_PARTS, linkInfo } from '../uebersicht.js';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('every viewer page is reachable from the overview', () => {
   const listed = new Set(allPages().map((p) => p.f));
-  const missing = readdirSync(dir).filter((f) => f.endsWith('.html') && f !== 'uebersicht.html' && !listed.has(f));
+  const missing = readdirSync(dir).filter((f) => f.endsWith('.html') && !f.startsWith('uebersicht') && !listed.has(f));
   assert.deepEqual(missing, [], 'add new pages to uebersicht.js');
 });
 
@@ -35,4 +35,16 @@ test('filter by kind and text', () => {
   assert.ok(!matches(p, 'bau', ''));
   assert.ok(!matches(p, '', 'motor'));
   assert.deepEqual(zonesOf('verkabelung.html'), ['box', 'motor']);
+});
+
+test('relay box detail: every part of the wiring plan has a short label and links to existing pages', () => {
+  const plan = JSON.parse(readFileSync(join(dir, 'relaisbox-plan.json'), 'utf8'));
+  const ids = plan.components.map((c) => c.id);
+  assert.deepEqual(ids.filter((id) => !BOX_PARTS[id]), [], 'add new relay box parts to BOX_PARTS');
+  assert.deepEqual(Object.keys(BOX_PARTS).filter((id) => !ids.includes(id)), [], 'BOX_PARTS lists parts the plan no longer has');
+  for (const c of plan.components) assert.ok(c.side in BOX_AREAS, `${c.id}: side ${c.side}`);
+  const hrefs = [...Object.values(BOX_PARTS).flatMap((p) => p.l), ...Object.values(BOX_AREAS).flatMap((a) => a.pages)];
+  for (const h of hrefs) assert.ok(existsSync(join(dir, h.split('?')[0])), h);
+  assert.equal(linkInfo('strang.html?f=Box').t, 'Verkabelung: Farben, Längen, Stecker (Datei Relaisbox)');
+  assert.ok(ZONES.find((z) => z.id === 'box').detail && existsSync(join(dir, 'uebersicht-relaisbox.html')));
 });

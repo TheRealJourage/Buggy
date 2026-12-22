@@ -44,8 +44,8 @@ export const ZONES = [
     ],
   },
   {
-    id: 'box', name: 'Relaisbox (unter Beifahrersitz)', short: 'Relaisbox', at: [1010, 1080, -130],
-    region: [650, 950, -450, 1370, 1160, 200],
+    id: 'box', name: 'Relaisbox (unter Beifahrersitz)', short: 'Relaisbox', at: [1010, 1085, -190],
+    region: [795, 974, -441, 1225, 1089, 59], detail: 'uebersicht-relaisbox.html',
     doc: 'Relaisbox.md, Strombilanz.md',
     pages: [
       { f: 'relaisbox-plan.html', t: 'Verkabelungsplan Relaisbox', d: 'Bauteile anklicken, jede Ader vom Pin bis zur Lampe', k: 'kabel' },
@@ -60,8 +60,8 @@ export const ZONES = [
     ],
   },
   {
-    id: 'motor', name: 'Motor VR6 & Speeduino', short: 'Motor', at: [900, 1780, -1050],
-    region: [400, 950, -1450, 1750, 1800, -750],
+    id: 'motor', name: 'Motor VR6 & Speeduino', short: 'Motor', at: [900, 1650, -1000],
+    region: [485, 941, -1337, 1300, 1660, -674],
     doc: 'Speeduino/Verkabelung.md, Speeduino/Start-Tune.md, Ansaugung.md, Kühlkreislauf.md',
     pages: [
       { f: 'verkabelung.html', t: 'Speeduino Verkabelung', d: 'Pin-Verteilung, Sensoren, Aktoren', k: 'kabel' },
@@ -74,10 +74,10 @@ export const ZONES = [
     ],
   },
   {
-    id: 'shift', name: 'Getriebe & Schaltung', short: 'Schaltung', at: [1500, 1250, -1000],
-    region: [1150, 1000, -1300, 1750, 1500, -850],
+    id: 'shift', name: 'Getriebe & Schaltung', short: 'Schaltung', at: [1550, 1300, -1000],
+    region: [1300, 941, -1337, 1799, 1577, -674],
     doc: 'Druckluftanlage.md, Zylinderbox.md, Getriebe.md',
-    note: 'Einbauort der Zylinderbox noch offen, Marker nur am Getriebe.',
+    note: 'Einbauort der Zylinderbox noch offen. Welche Seite des Motorblocks im Modell das Getriebe ist, ist nicht geprüft.',
     pages: [
       { f: 'index.html', t: 'Pneumatische Schaltung 3D', d: 'Aufbau + Simulation der Schaltlogik', k: 'plan' },
       { f: 'auslegung.html', t: 'Auslegung Schaltzylinder', d: 'Neuberechnung 2026-10-24', k: 'plan' },
@@ -91,8 +91,8 @@ export const ZONES = [
     ],
   },
   {
-    id: 'rear', name: 'Heck, Abgas & Räder hinten', short: 'Heck', at: [1010, 1050, -1620],
-    region: [150, 950, -1640, 1900, 1500, -1450],
+    id: 'rear', name: 'Heck, Abgas & Räder hinten', short: 'Heck', at: [1010, 1050, -1600],
+    region: [150, 940, -1641, 1900, 1400, -1337],
     doc: 'Abgasanlage.md, ABS.md, Kabelbaum-Übersicht.md (X3, X8)',
     pages: [
       { f: 'abgas-heck.html', t: 'Abgasanlage hinter dem VR6', d: 'Bauraum nach Halle-Maßen', k: 'bau' },
@@ -127,4 +127,66 @@ export function matches(p, kind, query) {
   if (!query) return true;
   const q = query.toLowerCase();
   return (p.t + ' ' + p.d + ' ' + p.f).toLowerCase().includes(q);
+}
+
+// --- Relaisbox detail (uebersicht-relaisbox.html). Parts come from relaisbox-plan.json (same source as the wiring plan).
+// Placement in the STEP model: under the passenger seat where the model has a box (solid 172); box x = across, y = from the rear end.
+export const BOX_PLACE = { x0: 795, y0: 974, z0: -441, height: 115 };
+export const boxToModel = (x, y, h = 0) => [BOX_PLACE.x0 + x, BOX_PLACE.y0 + h, BOX_PLACE.z0 + y];
+
+export const BOX_AREAS = {
+  body: {
+    name: 'Gehäuse', color: '#9aa3ad', doc: 'Relaisbox.md (Gehäuse, Maßblatt, Deckel)',
+    pages: ['relaisbox.html', 'relaisbox-blech.html', 'relaisbox-blech3d.html'],
+  },
+  last: {
+    name: 'Lastseite (Leistung)', color: '#e0a030', doc: 'Relaisbox.md (Relaisbelegung), Strombilanz.md (Sicherungen)',
+    pages: ['relaistraeger.html', 'relaisbox-plan.html', 'strang.html?f=Box'],
+  },
+  steuer: {
+    name: 'Steuerseite (Elektronik)', color: '#5aa0e0', doc: 'Relaisbox.md (Steuerseite, Pinbelegung)',
+    pages: ['steuerseite.html', 'nucleo-heck.html', 'relaistreiber.html', 'verkabelung.html'],
+  },
+  aus: {
+    name: 'Stecker an der Heckwand', color: '#b58ad6', doc: 'Kabelbaum-Übersicht.md (Schnittstellen X1–X8)',
+    pages: ['strang.html?f=Box', 'strang.html?f=Strang', 'kabelbaum.html', 'hochstrom-front.html'],
+  },
+};
+
+// s = short label in the drawing, l = pages for this part (the wiring plan relaisbox-plan.html#c=<id> is always added)
+export const BOX_PARTS = {
+  schiene: { s: 'Kl.-30-Schiene', l: ['relaistraeger.html'] },
+  zl180: { s: 'ZL180 Kl. 15', l: ['relaistraeger.html'] },
+  traeger: { s: 'Relaisträger 20 Relais + 2 Sicherungskästen', l: ['relaistraeger.html'] },
+  speeduino: { s: 'Speeduino', l: ['verkabelung.html', 'handbuch.html', 'steuerseite.html'] },
+  nucleo: { s: 'Nucleo F446RE', l: ['nucleo-heck.html', 'steuerseite.html'] },
+  uln: { s: 'ULN', l: ['relaistreiber.html', 'steuerseite.html'] },
+  klein: { s: 'Kleinrelais', l: ['steuerseite.html'] },
+  bremsoder: { s: 'Brems-ODER', l: ['steuerseite.html'] },
+  masse: { s: 'Masse', l: ['steuerseite.html'] },
+  wandler: { s: '5 V', l: ['steuerseite.html'] },
+  kl15: { s: 'Kl. 15', l: ['steuerseite.html'] },
+  fk: { s: 'FK1–5', l: ['steuerseite.html'] },
+  anlasser: { s: 'Anlasser', l: ['steuerseite.html'] },
+  luefter: { s: 'Lüfter', l: ['steuerseite.html'] },
+  d_x1b: { s: 'X1B', l: ['strang.html?f=Strang', 'hochstrom-front.html'] },
+  d_x8: { s: 'X8', l: ['strang.html?f=Box'] },
+  d_x3: { s: 'X3', l: ['strang.html?f=Strang'] },
+  d_bat: { s: 'Bat', l: ['relaistraeger.html'] },
+  d_x2: { s: 'X2', l: ['hochstrom-front.html'] },
+  d_kl50: { s: 'Kl50', l: ['steuerseite.html'] },
+  d_mot: { s: 'Motor', l: ['relaistraeger.html'] },
+  d_gnd: { s: 'Masse', l: ['steuerseite.html'] },
+  d_x5: { s: 'X5', l: ['verkabelung.html'] },
+  d_x7: { s: 'X7', l: ['strang.html?f=Lenkbox', 'nucleo-front.html'] },
+  d_can: { s: 'CAN', l: ['nucleo-front.html', 'nucleo-heck.html'] },
+  d_sig: { s: 'Signale', l: ['steuerseite.html'] },
+};
+
+const LINK_SUFFIX = { Box: 'Datei Relaisbox', Strang: 'Datei Strang Box ↔ Front/Heck', Lenkbox: 'Datei Lenkbox' };
+export function linkInfo(href) {
+  const [file, query] = href.split('?');
+  const p = WHOLE.pages.find((x) => x.f === file) || allPages().find((x) => x.f === file);
+  const f = query && new URLSearchParams(query).get('f');
+  return { href, t: p ? p.t + (f ? ` (${LINK_SUFFIX[f] || f})` : '') : file, d: p ? p.d : '', k: p ? p.k : 'plan' };
 }
