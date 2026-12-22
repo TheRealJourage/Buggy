@@ -251,9 +251,9 @@ function panel(id) {
       <h3>Einbau</h3><ol>
       <li>Muttern in die Schlitze der Dome schieben (Schlitz zeigt zur Platinenmitte).</li>
       <li>Moosgummi aufkleben: Innenkante zur Mittelwand, Spitze jedes Drehriegels${id === L.trays[0].key ? ', hintere Stirnseite' : ''}${id === L.trays[L.trays.length - 1].key ? ', vordere Stirnseite' : ''}.</li>
-      <li>${t.noses.length} Drehriegel unter den Boden: M3-Mutter in die Sechskanttasche oben im Riegel, Schraube M3 × 10 von oben durch das Loch an der Außenkante, nur anziehen bis der Riegel mitdreht; Riegel nach vorn (+x) an den Anschlag drehen.</li>
       <li>Wanne <b>senkrecht</b> durch die Öffnung (${fmt(L.ty[1] - L.ty[0])} mm breit, Öffnung 160 mm), dann ${fmt(L.slide)} mm unter den Steg an die Mittelwand schieben.</li>
-      <li>Schrauben im Uhrzeigersinn drehen: Der Riegel schwenkt nach außen an die Seitenwand, dann zieht die Schraube fest. Dreht er nicht mit, mit dem Schraubendreher durch den offenen Streifen außen anschieben. Ausbauen: linksherum lösen, Riegel schwenkt zurück.</li>
+      <li>${t.noses.length} Drehriegel danach einlegen: M3-Mutter in die Sechskanttasche oben im Riegel, Riegel durch den offenen Streifen außen auf den Boden legen, Kopf schräg (Spitze nach vorn-außen) unter die Wannenkante bis unter das Loch schieben, Schraube M3 × 10 von oben locker eindrehen.</li>
+      <li>Riegel nach außen an die Seitenwand schwenken (Moosgummi an der Spitze), Schraube festziehen. Ausbauen: Schraube lösen, Riegel zurückschwenken und herausziehen.</li>
       <li>Module erst in der Box aufschrauben${id === 'S' ? '; Mega zuerst verschrauben, dann das Shield aufstecken' : ''}.</li>
       </ol>`;
   }
