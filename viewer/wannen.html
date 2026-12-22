@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy – Steuerseite: Wannen drucken</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font-family: system-ui, sans-serif; overflow: hidden; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; padding: 8px 12px; background: #151517e6; display: flex; gap: 8px 14px; align-items: center; font-size: 14px; z-index: 3; flex-wrap: wrap; }
+  #bar button { background: #26262b; color: #ddd; border: 1px solid #3a3a40; border-radius: 5px; padding: 5px 10px; font-size: 14px; cursor: pointer; }
+  #bar button.active { background: #2d5c8a; border-color: #4f8cc4; color: #fff; }
+  #bar .hint { color: #888; font-size: 12px; }
+  #panel { position: fixed; right: 8px; top: 60px; width: min(420px, calc(100vw - 32px)); background: #151517ee; padding: 10px 12px; border-radius: 6px; font-size: 13px; z-index: 2; max-height: calc(100vh - 80px); overflow: auto; line-height: 1.4; }
+  #panel h2 { font-size: 16px; margin: 0 0 6px; color: #9fd4ff; }
+  #panel h3 { font-size: 13px; margin: 10px 0 4px; color: #bbb; text-transform: uppercase; letter-spacing: .04em; }
+  #panel table { border-collapse: collapse; width: 100%; }
+  #panel td { padding: 2px 6px 2px 0; border-bottom: 1px solid #2a2a2e; vertical-align: top; }
+  #panel td.r { text-align: right; white-space: nowrap; }
+  #panel ol { margin: 0; padding-left: 20px; }
+  #panel li { margin: 2px 0; }
+  #panel a { color: #8cf; }
+  .hyp { color: #f0b54a; }
+  .vor { color: #c9a0ff; }
+  .chk label { display: block; margin: 3px 0; cursor: pointer; }
+  .lbl { position: absolute; font-size: 12px; color: #fff; background: #000a; padding: 1px 4px; border-radius: 3px; pointer-events: none; white-space: nowrap; transform: translate(-50%, -50%); z-index: 1; }
+  #clipv { width: 120px; vertical-align: middle; }
+  canvas { display: block; }
+  @media (max-width: 760px) { #panel { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 45vh; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+  <b>Steuerseite: Wannen drucken</b>
+  <span id="items"></span>
+  <label><input id="parts" type="checkbox" checked> Module</label>
+  <label><input id="foam" type="checkbox" checked> Moosgummi</label>
+  <label><input id="labels" type="checkbox" checked> Beschriftung</label>
+  <label><input id="clip" type="checkbox"> Schnitt bei z <input id="clipv" type="range" min="0" max="100" step="0.1" value="50"> <span id="clipz"></span></label>
+  <span class="hint">Maus: drehen · Rad: zoomen · rechts: verschieben · Schnitt zeigt die Mutterschlitze</span>
+</div>
+<div id="panel"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { STLLoader } from './vendor/STLLoader.js';
+
+const DIR = 'downloads/relaisbox-innen/';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.localClippingEnabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1a1c);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-200, -300, 500); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.9); fill.position.set(200, 300, -300); scene.add(fill);
+
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 50);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, side: THREE.DoubleSide, ...o });
+const loader = new STLLoader();
+const group = new THREE.Group(); scene.add(group);
+const partsG = new THREE.Group(); group.add(partsG);
+const foamG = new THREE.Group(); group.add(foamG);
+const labels = [];
+
+const PART_COLOR = { speeduino: 0x2f7d4f, nucleo: 0x3c6e9e, uln: 0x8a5a2b, kleinrelais: 0x7a4f8f, dioden: 0x9a7a2a, masse: 0x555555 };
+const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-Stapel', uln: 'ULN-Platine', kleinrelais: 'Kleinrelais (noch nicht gebaut)', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
+const PRINT = [
+  'PETG, nicht PLA: In der Box sind 50–60 °C möglich (Hypothese, gerechnet), PLA wird ab ca. 55 °C weich.',
+  '3–4 Wände, 20–30 % Gyroid (Kenntnisstand, nicht geprüft).',
+  'So drucken, wie es hier liegt: Kufen bzw. Platte nach unten aufs Bett.',
+  'Die Mutterschlitze überbrücken ca. 6 mm unter 2,5 mm Decke: ohne Stützmaterial gedacht (Hypothese).',
+  'Drucker Tronxy X5S: Maßhaltigkeit nicht vermessen; dafür gibt es die Probe.',
+];
+
+let L = null, current = null;
+const box = (w, d, h, x, y, z, m, g) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), m); b.position.set(x, y, z + h / 2); g.add(b); return b; };
+const label = (text, p, color) => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = text; if (color) d.style.color = color; document.body.appendChild(d); labels.push({ d, p }); };
+const clearLabels = () => { for (const l of labels) l.d.remove(); labels.length = 0; };
+const clear = (g) => { for (const c of [...g.children]) { if (c.isGroup) continue; g.remove(c); c.geometry?.dispose(); } };
+
+function loadStl(file, material, g) {
+  return new Promise((res) => loader.load(DIR + file, (geo) => { geo.computeVertexNormals(); const m = new THREE.Mesh(geo, material); g.add(m); res(m); }, undefined, () => res(null)));
+}
+
+function items() {
+  const list = [{ id: 'probe', t: 'Probe Speeduino' }];
+  for (const t of L.trays) list.push({ id: t.key, t: 'Wanne ' + t.key });
+  list.push({ id: 'schott', t: 'Schott' });
+  return list;
+}
+
+async function show(id) {
+  current = id;
+  document.querySelectorAll('#items button').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
+  history.replaceState(null, '', '#' + id);
+  clear(group); clear(partsG); clear(foamG); clearLabels();
+  document.getElementById('panel').innerHTML = '<i>Lädt …</i>';
+  const trayMat = mat(0xd9d4c7, { clippingPlanes: [clipPlane] });
+  const partMat = (k) => mat(PART_COLOR[k] ?? 0x777777, { transparent: true, opacity: 0.45, depthWrite: false, clippingPlanes: [clipPlane] });
+  let main;
+  if (id === 'probe') {
+    main = await loadStl(L.probe.file + '.stl', trayMat, group);
+    await loadStl('huelle-probe-speeduino.stl', partMat('speeduino'), partsG);
+    const P = L.probe, pcbZ = P.plate + P.standoff;
+    const pinMat = mat(0xd4a92a, { metalness: 0.8, roughness: 0.3 });
+    for (const [u, v] of P.pins) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 2), pinMat); c.rotation.x = Math.PI / 2; c.position.set(u, v, pcbZ - 1); partsG.add(c);
+      label('Header-Stift', new THREE.Vector3(u, v, pcbZ + 6), '#f0b54a');
+    }
+    P.holes.forEach(([u, v], i) => label(`Loch ${i + 1}`, new THREE.Vector3(u, v, pcbZ + 2), '#9fd4ff'));
+    label('Mega + Shield (Hülle)', new THREE.Vector3(0, 0, pcbZ + 42), '#8fd19e');
+  } else if (id === 'schott') {
+    main = await loadStl('schott.stl', trayMat, group);
+  } else {
+    const t = L.trays.find((x) => x.key === id);
+    main = await loadStl(`wanne-${id}.stl`, trayMat, group);
+    for (const p of t.parts) {
+      const m = await loadStl(`huelle-${p.key}.stl`, partMat(p.key), partsG);
+      if (m) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; label(SHORT[p.key] ?? p.key, new THREE.Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z + 6)); }
+    }
+    if (t.fan) await loadStl('huelle-luefter.stl', partMat('masse'), partsG);
+    drawFoam(t);
+  }
+  main.geometry.computeBoundingBox();
+  const bb = main.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
+  const r = Math.max(s.x, s.y, s.z, 40);
+  camera.position.set(c.x - r * 0.9, c.y - r * 1.4, c.z + r * 1.1);
+  controls.target.copy(c); controls.update();
+  const cv = document.getElementById('clipv');
+  cv.min = bb.min.z; cv.max = bb.max.z + 60; cv.value = id === 'probe' ? 4.4 : (L.floor + L.gap + L.ft + 3);
+  setClip();
+  panel(id);
+}
+
+function drawFoam(t) {
+  // Moosgummi (Vorschlag Claude, 3 mm, squeezed into the 2 mm gaps): inner edge against the angle wall outside the
+  // cable notches, the tips of the outer noses, and the row ends at the end walls (first and last tray only)
+  const fm = mat(0xff8c2a, { clippingPlanes: [clipPlane] });
+  const g = L.foam.gap, zb = L.floor + L.gap, h = L.ft + L.wh, ty1 = L.ty[1];
+  let segs = [[t.x0, t.x1]];
+  for (const nx of L.notches) segs = segs.flatMap(([a, b]) => [[a, Math.min(b, nx - 40)], [Math.max(a, nx + 40), b]]).filter(([a, b]) => b - a > 0);
+  for (const [a, b] of segs) box(b - a, g, h, (a + b) / 2, ty1 + g / 2, zb, fm, foamG);
+  const yTip = L.ch[2] + g;
+  for (const nx of t.noses) box(L.nose.w, g, L.gap + L.ft, nx, yTip - g / 2, L.floor, fm, foamG);
+  const first = t.key === L.trays[0].key, last = t.key === L.trays[L.trays.length - 1].key;
+  const w = ty1 - L.ty[0];
+  if (first) box(g, w, h, t.x0 - g / 2, (L.ty[0] + ty1) / 2, zb, fm, foamG);
+  if (last) box(g, w, h, t.x1 + g / 2, (L.ty[0] + ty1) / 2, zb, fm, foamG);
+  label('Moosgummi', new THREE.Vector3((segs[0][0] + segs[0][1]) / 2, ty1 + 4, zb + h + 4), '#ff9d4a');
+  label('Nase + Moosgummi', new THREE.Vector3(t.noses[0], yTip, L.floor + L.gap + L.ft + 4), '#ff9d4a');
+  // channel walls as reference lines (box frame)
+  const lm = new THREE.LineBasicMaterial({ color: 0x5f6b7a });
+  const ln = (pts) => foamG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p))), lm));
+  const zt = L.lid - 3;
+  ln([[t.x0, L.ch[1], L.floor], [t.x1, L.ch[1], L.floor], [t.x1, L.ch[1], zt], [t.x0, L.ch[1], zt], [t.x0, L.ch[1], L.floor]]);
+  ln([[t.x0, L.ch[2], L.floor], [t.x1, L.ch[2], L.floor], [t.x1, L.ch[2], zt], [t.x0, L.ch[2], zt], [t.x0, L.ch[2], L.floor]]);
+  ln([[t.x0, L.ch[3], zt], [t.x1, L.ch[3], zt], [t.x1, L.ch[2], zt]]);
+  label('Winkelwand', new THREE.Vector3((t.x0 + t.x1) / 2, L.ch[1], zt), '#8899aa');
+  label('Außenwand, Flansch oben', new THREE.Vector3((t.x0 + t.x1) / 2, L.ch[2], zt), '#8899aa');
+}
+
+const dl = (f) => `<a href="${DIR}${f}.stl" download>STL</a> · <a href="${DIR}${f}.step" download>STEP</a>`;
+const fmt = (v) => String(v).replace('.', ',');
+
+function checklist(key, items) {
+  const st = JSON.parse(localStorage.getItem('wannen-chk-' + key) || '{}');
+  return '<div class="chk" data-key="' + key + '">' + items.map((t, i) => `<label><input type="checkbox" data-i="${i}" ${st[i] ? 'checked' : ''}> ${t}</label>`).join('') + '</div>';
+}
+
+function panel(id) {
+  const el = document.getElementById('panel');
+  let h = '';
+  if (id === 'probe') {
+    const P = L.probe;
+    h += `<h2>Lochbild-Probe Speeduino</h2>
+      <div>Nur die ${P.n} Dome für den Mega auf einem Leiterrahmen. Prüft Lochbild, Mutterschlitz, Freistich und Schraube am echten Mega, <b>bevor</b> Wanne S gedruckt wird.</div>
+      <h3>Maße</h3><table>
+      <tr><td>Größe (L × B × H)</td><td class="r">${P.size.map(fmt).join(' × ')} mm</td></tr>
+      <tr><td>Volumen</td><td class="r">${fmt(P.volume_cm3)} cm³</td></tr>
+      <tr><td>Rahmen / Dom</td><td class="r">${fmt(P.plate)} / ${fmt(P.standoff)} mm</td></tr>
+      <tr><td>Schrauben</td><td class="r">${P.n} × ${P.nut} × ${P.screw_len} + ${P.n} Muttern</td></tr>
+      <tr class="hyp"><td>Lage der Header-Stifte D21 und A6 aus dem Rastermaß (SCL aus der Quelle)</td><td class="r">Hypothese</td></tr>
+      </table>
+      <h3>Download</h3>${dl(P.file)}
+      <h3>Am Mega prüfen</h3>` + checklist('probe', [
+        'Alle 6 Löcher fluchten mit den Mega-Löchern (Mega von unten auf die Dome legen)',
+        `Mutter ${P.nut} rutscht in jeden Schlitz und dreht sich nicht mit`,
+        'Header-Stifte unter dem Mega stoßen nicht auf (goldene Stifte, Freistiche oben in 3 Domen)',
+        `Schraube ${P.nut} × ${P.screw_len} greift voll in die Mutter`,
+        'Mega liegt plan auf allen 6 Domen',
+      ]) + '<div style="margin-top:6px">Was nicht passt, an Claude melden. Wanne S wird dann angepasst.</div>';
+  } else if (id === 'schott') {
+    h += `<h2>Schott</h2><div>Eigenes Druckteil unter dem Flansch in Höhe der Lüfterwand. Es verhindert, dass die Luft am Lüfter vorbei kurzschließt. Wird <b>vor</b> Wanne U eingesetzt, Fuß auf den Boden.</div><h3>Download</h3>${dl('schott')}`;
+  } else {
+    const t = L.trays.find((x) => x.key === id);
+    h += `<h2>${t.name}</h2><h3>Maße</h3><table>
+      <tr><td>Größe (L × B × H, mit Nasen)</td><td class="r">${t.size.map(fmt).join(' × ')} mm</td></tr>
+      <tr><td>Lage im Kanal (x ab Mitte, + = vorn)</td><td class="r">${fmt(t.x0)} … ${fmt(t.x1)}</td></tr>
+      <tr><td>Luftspalt unter der Wanne</td><td class="r">${fmt(L.gap)} mm</td></tr>
+      <tr class="vor"><td>Moosgummi ${fmt(L.foam.t)} mm in ${fmt(L.foam.gap)}-mm-Spalt (Vorschlag)</td><td class="r">orange</td></tr>
+      </table>`;
+    if (t.parts.length) {
+      h += '<h3>Module und Schrauben</h3><table>';
+      for (const p of t.parts) h += `<tr><td>${SHORT[p.key] ?? p.key}<br><span style="color:#999">${p.screw}</span></td><td class="r">${p.nut ? `${p.n} × ${p.nut} × ${p.screw_len}<br>+ ${p.n} Muttern` : '—'}<br>Dom ${fmt(p.standoff)} mm</td></tr>`;
+      h += '</table>';
+    }
+    if (t.free?.length) h += '<h3>Freiflächen</h3><div>' + t.free.map((f) => f.name).join(' · ') + ' — Raster 20 mm mit M3-Mutternfallen unten.</div>';
+    h += `<h3>Download</h3>${dl('wanne-' + id)}
+      <h3>Einbau</h3><ol>
+      <li>Muttern in die Schlitze der Dome schieben (Schlitz zeigt zur Platinenmitte).</li>
+      <li>Moosgummi aufkleben: Innenkante zur Winkelwand, Nasenspitzen${id === L.trays[0].key ? ', hintere Stirnseite' : ''}${id === L.trays[L.trays.length - 1].key ? ', vordere Stirnseite' : ''}.</li>
+      <li>Wanne <b>schräg</b> einsetzen: Nasen zuerst unter den Flansch, dann innen absenken (leer gerechnet: 186,1 mm größte Breite beim Kippen, Kanal 188,5 mm).</li>
+      <li>Module erst in der Box aufschrauben${id === 'S' ? '; Mega zuerst verschrauben, dann das Shield aufstecken' : ''}.</li>
+      </ol>`;
+  }
+  h += '<h3>Druck</h3><ul style="margin:0;padding-left:18px">' + PRINT.map((p) => `<li>${p}</li>`).join('') + '</ul>';
+  h += `<h3>Quelle</h3><div>Skript <code>tools/relaisbox_inner.py</code>, Vault <code>Buggy/Relaisbox.md</code> „Wannen mit Luftspalt“. Lage in der Box: <a href="relaisbox.html">Relaisbox-Gehäuse</a> („Steuerseite auf“) · Verdrahtung: <a href="steuerseite.html">Steuerseite</a>.<br>
+    <span class="vor">Gesamtentwurf = Vorschlag Claude</span>; festgelegt (User 2026-12-22) ist nur: Module fest verschraubt, Wanne locker mit Moosgummi, erst ohne Scan.</div>`;
+  el.innerHTML = h;
+  el.querySelectorAll('.chk input').forEach((cb) => cb.onchange = () => {
+    const key = cb.closest('.chk').dataset.key, st = JSON.parse(localStorage.getItem('wannen-chk-' + key) || '{}');
+    st[cb.dataset.i] = cb.checked; localStorage.setItem('wannen-chk-' + key, JSON.stringify(st));
+  });
+}
+
+function setClip() {
+  const on = document.getElementById('clip').checked, z = +document.getElementById('clipv').value;
+  clipPlane.constant = on ? z : 1e6;
+  document.getElementById('clipz').textContent = on ? fmt(z.toFixed(1)) + ' mm' : '';
+}
+document.getElementById('clip').onchange = setClip;
+document.getElementById('clipv').oninput = () => { document.getElementById('clip').checked = true; setClip(); };
+document.getElementById('parts').onchange = (e) => { partsG.visible = e.target.checked; };
+document.getElementById('foam').onchange = (e) => { foamG.visible = e.target.checked; };
+const lblBox = document.getElementById('labels');
+
+fetch(DIR + 'layout.json').then((r) => r.json()).then((data) => {
+  L = data;
+  const bar = document.getElementById('items');
+  for (const it of items()) {
+    const b = document.createElement('button'); b.textContent = it.t; b.dataset.id = it.id; b.onclick = () => show(it.id); bar.appendChild(b);
+  }
+  const want = location.hash.slice(1);
+  show(items().some((i) => i.id === want) ? want : 'probe');
+});
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight;
+  // wide screens: shift the picture left so the model is not under the info panel
+  if (innerWidth > 760) camera.setViewOffset(innerWidth, innerHeight, 215, 0, innerWidth, innerHeight); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (L && id !== current && items().some((i) => i.id === id)) show(id); });
+addEventListener('resize', resize); resize();
+const v = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  controls.update(); renderer.render(scene, camera);
+  for (const l of labels) {
+    v.copy(l.p).project(camera);
+    const vis = lblBox.checked && v.z < 1 && (!l.d.textContent.includes('Stift') || partsG.visible);
+    l.d.style.display = vis ? '' : 'none';
+    l.d.style.left = (v.x + 1) / 2 * innerWidth + 'px'; l.d.style.top = (1 - v.y) / 2 * innerHeight + 'px';
+  }
+});
+</script>
+</body>
+</html>

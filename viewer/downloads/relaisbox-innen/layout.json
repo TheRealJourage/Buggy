@@ -2,10 +2,31 @@
  "floor": 1.5,
  "gap": 8.0,
  "ft": 4.0,
+ "wh": 12.0,
  "lid": 108.4,
  "ty": [
   -188.0,
   -27.0
+ ],
+ "ch": [
+  248.5,
+  -25.0,
+  -213.5,
+  -190.0
+ ],
+ "foam": {
+  "t": 3.0,
+  "gap": 2.0
+ },
+ "nose": {
+  "w": 12.0,
+  "inset": 15.0
+ },
+ "nut_ceil": 2.5,
+ "notches": [
+  -150.0,
+  0.0,
+  150.0
  ],
  "trays": [
   {
@@ -23,6 +44,10 @@
     -176.0
    ],
    "fan": null,
+   "noses": [
+    -231.5,
+    -139.5
+   ],
    "parts": [
     {
      "key": "speeduino",
@@ -30,7 +55,10 @@
      "screw": "M3 in die Mega-Loecher (D3.2), Mutter seitlich im Dom; Mega vor dem Shield verschrauben",
      "note": "IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar",
      "standoff": 6.0,
-     "top": 58.5
+     "top": 58.5,
+     "nut": "M3",
+     "n": 6,
+     "screw_len": 8
     }
    ],
    "free": []
@@ -50,6 +78,10 @@
     -176.0
    ],
    "fan": null,
+   "noses": [
+    -109.0,
+    0.0
+   ],
    "parts": [
     {
      "key": "nucleo",
@@ -57,7 +89,10 @@
      "screw": "M2 in die Eckbohrungen der CN7-Platine (~D2, Scan), Mutter seitlich im Dom",
      "note": "Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten",
      "standoff": 20.0,
-     "top": 57.0
+     "top": 57.0,
+     "nut": "M2",
+     "n": 4,
+     "screw_len": 8
     },
     {
      "key": "uln",
@@ -65,7 +100,10 @@
      "screw": "Randfuehrung + 2 Kabelbinder",
      "note": "am mittleren Wandausschnitt (x = 0): kurze Buendel A/B/C zum Relaistraeger; NTC hier",
      "standoff": 3.0,
-     "top": 27.5
+     "top": 27.5,
+     "nut": null,
+     "n": 0,
+     "screw_len": null
     }
    ],
    "free": []
@@ -85,6 +123,10 @@
     -176.0
    ],
    "fan": null,
+   "noses": [
+    30.5,
+    69.5
+   ],
    "parts": [
     {
      "key": "kleinrelais",
@@ -92,7 +134,10 @@
      "screw": "M3 (Annahme Lochraster D3)",
      "note": "Vorschlag",
      "standoff": 6.0,
-     "top": 39.5
+     "top": 39.5,
+     "nut": "M3",
+     "n": 4,
+     "screw_len": 8
     },
     {
      "key": "dioden",
@@ -100,7 +145,10 @@
      "screw": "M3",
      "note": "Vorschlag",
      "standoff": 6.0,
-     "top": 35.5
+     "top": 35.5,
+     "nut": "M3",
+     "n": 2,
+     "screw_len": 8
     },
     {
      "key": "masse",
@@ -108,7 +156,10 @@
      "screw": "2 x M4 Einschmelzmutter (Loch D4)",
      "note": "Vorschlag",
      "standoff": 8.0,
-     "top": 35.5
+     "top": 35.5,
+     "nut": null,
+     "n": 2,
+     "screw_len": null
     }
    ],
    "free": []
@@ -132,6 +183,10 @@
     -100.0,
     74.0
    ],
+   "noses": [
+    100.0,
+    198.5
+   ],
    "parts": [],
    "free": [
     {
@@ -146,5 +201,59 @@
     }
    ]
   }
- ]
+ ],
+ "probe": {
+  "file": "probe-speeduino",
+  "size": [
+   91.5,
+   57.3,
+   8.0
+  ],
+  "volume_cm3": 4.9,
+  "plate": 2.0,
+  "standoff": 6.0,
+  "nut": "M3",
+  "n": 6,
+  "screw_len": 8,
+  "holes": [
+   [
+    -36.53,
+    -18.26
+   ],
+   [
+    -35.26,
+    30.0
+   ],
+   [
+    15.54,
+    -13.18
+   ],
+   [
+    15.54,
+    14.76
+   ],
+   [
+    39.67,
+    30.0
+   ],
+   [
+    46.02,
+    -18.26
+   ]
+  ],
+  "pins": [
+   [
+    -31.7,
+    30.0
+   ],
+   [
+    35.86,
+    30.0
+   ],
+   [
+    15.54,
+    -18.26
+   ]
+  ]
+ }
 }

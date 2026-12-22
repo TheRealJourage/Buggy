@@ -450,10 +450,13 @@ def layout_json(trays, solids):
         out.append(dict(key=t['key'], name=t['name'], x0=round(t['x0'], 1), x1=round(t['x1'], 1),
                         size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)], stud=[round(v, 1) for v in t['stud']],
                         fan=[round(v, 1) for v in t['fan_pos']] if t.get('fan') else None,
+                        noses=[round(v, 1) for v in t['noses']],
                         parts=[dict(key=p['key'], name=p['name'], screw=p['screw'], note=p.get('note', ''), standoff=p['standoff'],
-                                    top=round(top(p), 1)) for p in t['placed']],
+                                    top=round(top(p), 1), nut=p.get('nut'), n=len(p['holes']),
+                                    screw_len=screw_len(p)[0] if p.get('nut') else None) for p in t['placed']],
                         free=[dict(name=f[0], x=round((t['body0'] + t['body1']) / 2 + f[1], 1), y=f[2]) for f in t['free']]))
-    return dict(floor=FLOOR, gap=GAP, ft=FT, lid=LID_UNDER, ty=[TY0, TY1], trays=out)
+    return dict(floor=FLOOR, gap=GAP, ft=FT, wh=WH, lid=LID_UNDER, ty=[TY0, TY1], ch=[CH_X, CH_Y_IN, CH_Y_OUT, OPEN_Y_OUT],
+                foam=FOAM, nose=NOSE, nut_ceil=NUT_CEIL, notches=NOTCH_X, trays=out)
 
 
 if __name__ == '__main__':
@@ -481,6 +484,15 @@ if __name__ == '__main__':
     export_step(pr, str(OUT / 'probe-speeduino.step'))
     bb = pr.bounding_box()
     print(f'Probe Speeduino: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f} mm, Volumen {pr.volume / 1000:.1f} cm3')
-    (OUT / 'layout.json').write_text(json.dumps(layout_json(trays, solids), indent=1, ensure_ascii=False))
+    sp = dict(PARTS['speeduino'], key='speeduino', x=0.0, y=0.0, rot=0)
+    env = envelope(sp)
+    export_stl(Pos(0, 0, 2.0 - MOUNT_Z) * sum(env[1:], env[0]), str(OUT / 'huelle-probe-speeduino.stl'))
+    lj = layout_json(trays, solids)
+    lj['probe'] = dict(file='probe-speeduino', size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)],
+                       volume_cm3=round(pr.volume / 1000, 1), plate=2.0, standoff=sp['standoff'], nut=sp['nut'],
+                       n=len(sp['holes']), screw_len=screw_len(sp)[0],
+                       holes=[[round(u, 2), round(v, 2)] for u, v in sp['holes']],
+                       pins=[[round(u, 2), round(v, 2)] for u, v in sp['pins']])
+    (OUT / 'layout.json').write_text(json.dumps(lj, indent=1, ensure_ascii=False))
     print('ALLE PRUEFUNGEN OK' if ok else 'PRUEFUNG FEHLGESCHLAGEN')
     raise SystemExit(0 if ok else 1)
