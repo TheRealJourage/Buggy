@@ -125,7 +125,7 @@ function routesHtml() {
         <b>${esc(r.name)}</b><div class="len">${lenText(r)}</div>
         <div class="src">${esc(r.src)}</div>${r.guess ? `<div class="guess">Annahme: ${esc(r.guess)}</div>` : ''}</div>`;
     }).join('')}
-    <div class="doc" style="margin-top:10px">Batterie: ${esc(BATTERY.note)}. Nicht eingezeichnet, weil Lage offen: X6 ABS-Fühler hinten, Anlasser Kl. 50, Motor-Gruppe, Masseband. Strang anklicken (Liste oder 3D) → enthaltene Kabelbäume, Adern und Farben.</div>`;
+    <div class="doc" style="margin-top:10px">Weiße Walze = Stecker, dunkler Kasten = Gerät (Kamera, Winden-Box), hellgelb = Lampenkabel hinter dem Stecker. Batterie (rot umrandet): ${esc(BATTERY.note)}. Nicht eingezeichnet, weil Lage offen: X6 ABS-Fühler hinten, Anlasser Kl. 50, Motor-Gruppe, Masseband. Strang anklicken (Liste oder 3D) → enthaltene Kabelbäume, Adern und Farben.</div>`;
 }
 const short = (label) => parseConnector(label).name.replace(/\s*\(.*$/, '');
 const swatch = (w) => `<span class="sw" style="background:${COLOR_CSS[w.color] ?? '#666'}${w.stripeColor ? `;box-shadow:inset 0 -3px 0 ${COLOR_CSS[w.stripeColor] ?? '#666'}` : ''}"></span>`;
@@ -146,6 +146,7 @@ function routeDetailHtml(r) {
   return `<button class="chip" data-allroutes>← alle Kabelwege</button>
     <h2 style="border-left:5px solid ${r.color};padding-left:8px">${esc(r.name)}</h2>
     <div class="doc">${lenText(r)}</div><div class="doc">${esc(r.src)}</div>
+    ${(r.marks || []).map((m) => `<div class="doc">${m.kind === 'dev' ? '▪' : '◉'} ${esc(m.t)}</div>`).join('')}${r.tail ? `<div class="doc"><span class="sw" style="background:${r.tail.color}"></span>hinter dem Stecker: ${esc(r.tail.t)}</div>` : ''}
     ${r.guess ? `<div class="warn">Annahme: ${esc(r.guess)}</div>` : ''}${r.extra ? `<div class="doc">${esc(r.extra)}</div>` : ''}
     ${secs.length ? `<h3 style="font-size:13px;color:#8ab;margin:12px 0 4px">Enthalten (${secs.length})</h3>` : '<p class="doc">Keine Adern in den .harness-Dateien.</p>'}
     ${secs.map((s, i) => `<button class="sec ${s === open ? 'on' : ''}" data-sec="${i}"><b>${esc(s.name)}</b> <span style="color:#9a9ea6">· ${s.wires.length} Adern · ${esc(s.file)}.harness</span></button>
@@ -170,7 +171,7 @@ function render() {
   cableGroup.visible = state.cables;
   for (const [id, m] of Object.entries(routeMeshes)) {
     const dim = state.route ? id !== state.route : state.pick ? !state.pick.includes(id) : false;
-    m.material.opacity = dim ? 0.15 : 1; m.material.transparent = dim; m.material.depthWrite = !dim;
+    m.traverse((o) => { if (o.material) { o.material.opacity = dim ? 0.15 : 1; o.material.transparent = dim; o.material.depthWrite = !dim; } });
   }
   if (state.cables) {
     $('list').innerHTML = state.route && routes ? routeDetailHtml(routes[state.route]) : routesHtml();
@@ -278,11 +279,25 @@ try {
   await Promise.all([...new Set(ROUTES.flatMap((r) => (r.wires || []).map((w) => w.f)))].map(async (f) => {
     try { harness[f] = parseHarness(await (await fetch(`downloads/${f}.harness`, { cache: 'no-cache' })).json()); } catch { /* shown as "keine Adern" */ }
   }));
+  const tube = (pts, rad, color) => {
+    const path = new THREE.CurvePath();
+    for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i - 1]), new THREE.Vector3(...pts[i])));
+    return new THREE.Mesh(new THREE.TubeGeometry(path, 24 * pts.length, rad, 8, false), new THREE.MeshStandardMaterial({ color, roughness: 0.5, emissive: color, emissiveIntensity: 0.25 }));
+  };
   for (const r of Object.values(routes)) {
     const path = new THREE.CurvePath();
     for (let i = 1; i < r.points.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...r.points[i - 1]), new THREE.Vector3(...r.points[i])));
     const rad = r.id === 'winde' ? 11 : r.id === 'x2' || r.id === 'bat' ? 9 : 7;
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 24 * r.points.length, rad, 8, false), new THREE.MeshStandardMaterial({ color: r.color, roughness: 0.5, emissive: r.color, emissiveIntensity: 0.25 }));
+    const cut = r.tail ? r.tail.from : r.points.length - 1;
+    const mesh = new THREE.Group();
+    mesh.add(tube(r.points.slice(0, cut + 1), rad, r.color));
+    if (r.tail) mesh.add(tube(r.points.slice(cut), rad - 2, r.tail.color));
+    for (const m of r.marks || []) {
+      const at = r.points.at(m.i), dev = m.kind === 'dev';
+      const g = new THREE.Mesh(dev ? new THREE.BoxGeometry(90, 70, 70) : new THREE.CylinderGeometry(19, 19, 55, 16),
+        new THREE.MeshStandardMaterial({ color: dev ? 0x22262c : 0xf4f4f4, roughness: 0.4, emissive: dev ? r.color : 0x333333, emissiveIntensity: dev ? 0.35 : 1 }));
+      g.position.set(...at); mesh.add(g);
+    }
     cableGroup.add(mesh); routeMeshes[r.id] = mesh;
     const pick = new THREE.Mesh(new THREE.TubeGeometry(path, 8 * r.points.length, 45, 6, false), new THREE.MeshBasicMaterial({ visible: false }));
     pick.userData.route = r.id; cableGroup.add(pick); pickMeshes.push(pick);
@@ -295,8 +310,9 @@ try {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); sp.scale.set(520, 130, 1); sp.position.set(x, 960, z); cableGroup.add(sp);
   };
   word('LINKS', 2250, 0); word('RECHTS', -230, 0); word('FRONT ↑', 1010, 2500); word('HECK', 1010, -1950);
+  // battery = existing STEP box under the tank, only outlined here
   const [bx0, by0, bz0, bx1, by1, bz1] = BATTERY.region;
-  const bat = new THREE.Mesh(new THREE.BoxGeometry(bx1 - bx0, by1 - by0, bz1 - bz0), new THREE.MeshStandardMaterial({ color: 0x3a3f46, transparent: true, opacity: 0.8 }));
+  const bat = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(bx1 - bx0 + 12, by1 - by0 + 12, bz1 - bz0 + 12)), new THREE.LineBasicMaterial({ color: 0xff5a4f }));
   bat.position.set((bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2); cableGroup.add(bat);
 } catch (e) {
   $('err').textContent = 'Relaisbox-Plan nicht geladen: ' + e.message;

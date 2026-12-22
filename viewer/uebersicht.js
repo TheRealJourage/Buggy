@@ -214,7 +214,9 @@ export const PEDALS = [
 // Festgelegt (User 2026-12-22): all harnesses run on the right (passenger side); only the winch cables run left.
 // `wires`: sections shown when a route is clicked, taken from the .harness files (re = connector label, to = optional far end).
 // A point 'plug:<id>' is the box plug from relaisbox-plan.json. Everything not named in `src` is an assumption by Claude.
-export const BATTERY = { region: [1270, 990, -470, 1445, 1180, -190], note: 'links neben der Box, vor dem Motor (Kabelbaum-Übersicht.md); Maße und genaue Lage Annahme' };
+// `marks`: points along a route (i = index into points, negative from the end) drawn as plug or device; `tail`: from this index on the route is another cable, drawn in tail.color.
+export const BATTERY = { solid: 132, region: [1060, 990, -730, 1302, 1190, -555], note: 'quadratischer Kasten quer unter dem Alutank (User 2026-12-22), STEP-Teil 132' };
+const LAMP = '#fff4c2';
 const F = 1005;                     // cable height along the floor tubes
 export const ROUTES = [
   // measured = length the user measured on the vehicle, cable = length of a bought cable; both are shown next to the drawn length
@@ -234,11 +236,13 @@ export const ROUTES = [
   // Hoops in the STEP: hoop B behind the passenger at Z ≈ −535 (solids 116–119), hoop A behind the driver at Z ≈ 365 (105–108), right legs at X ≈ 643.
   { id: 'fern', name: 'Abzweig X1B/9 Zusatz-Fernlicht', color: '#f2c14e', branchOf: 'front', near: [643, F, -535], measuredAt: 0.4,
     src: 'Austritt nach 40 cm (Halle 2026-12-18); Fernlichter oben auf dem Bügel hinter dem Beifahrer, Kabel läuft dort nur hoch (User 2026-12-22)',
-    guess: 'Weg am rechten Bügelbein angenommen', abs: [[643, 1450, -535], [643, 1964, -535], [1020, 2111, -535]],
+    guess: 'Weg am rechten Bügelbein angenommen', abs: [[643, 1055, -535], [643, 1450, -535], [643, 1964, -535], [1020, 2111, -535]],
+    marks: [{ i: 1, t: 'Stecker Kabelbaum ↔ Lampenkabel, ca. 5 cm über dem Boden (User 2026-12-22)' }], tail: { from: 1, color: LAMP, t: 'Lampenkabel' },
     wires: [{ n: 'X1B/9 Zusatz-Fernlicht', f: 'Strang', re: /^X1B /, to: /Zusatz-Fern/ }] },
   { id: 'offroad', name: 'Abzweig X1B/10 Offroad Mitte', color: '#f2c14e', branchOf: 'front', near: [643, F, 365], measuredAt: 1.0,
     src: 'Austritt nach 100 cm (Halle 2026-12-18); Offroad-Scheinwerfer oben auf dem Bügel hinter dem Fahrer, eigenes Lampenkabel am rechten Bein runter bis zum Kabelbaum (User 2026-12-22)',
-    guess: '', abs: [[643, 1450, 365], [643, 1970, 365], [1020, 2111, 365]],
+    guess: '', abs: [[643, 1055, 365], [643, 1450, 365], [643, 1970, 365], [1020, 2111, 365]],
+    marks: [{ i: 1, t: 'Stecker Kabelbaum ↔ Lampenkabel, ca. 5 cm über dem Boden (User 2026-12-22)' }], tail: { from: 1, color: LAMP, t: 'Lampenkabel' },
     wires: [{ n: 'X1B/10 Offroad Mitte', f: 'Strang', re: /^X1B /, to: /Offroad Mitte/ }] },
   { id: 'lenk', name: 'Abzweig X7 + CAN → Lenksäulen-Box', color: '#f2c14e', branchOf: 'front', atZ: 1200,
     src: 'X7 und CAN enden an der Lenkbox (Kabelbaum-Übersicht.md)', guess: 'Abzweigpunkt angenommen', abs: [[1020, 1420, 1260]],
@@ -254,20 +258,21 @@ export const ROUTES = [
     src: 'ca. 1,4 m ab Box (gemessen 2026-12-19); von der Box hoch und schräg nach hinten oben, dort beginnt der Heckkabelbaum (User 2026-12-22)',
     guess: 'genauer Weg an der Schrägstrebe (STEP-Teil 62) angenommen',
     pts: ['plug:d_x3', [1172, F, -500], [700, F, -500], [643, 1060, -540], [630, 1390, -709], [300, 1830, -1265]],
+    marks: [{ i: -1, t: 'Stecker X3-Verlängerung ↔ Heckkabelbaum, oben hinten rechts (User 2026-12-22)' }],
     wires: [{ n: 'X3 Verlängerung Box → Heck', f: 'Strang', re: /^X3 Box/ }],
   },
   {
-    id: 'heck', name: 'Heckkabelbaum (verbaut)', color: '#4fb0e0',
-    src: 'verbaut; beginnt oben hinten, die Lichter sitzen oben, zwei untere Lichter über einen Mittelsteg von oben versorgt (User 2026-12-22)',
+    id: 'heck', name: 'Heckkabelbaum (verbaut)', color: '#f28db2',
+    src: 'verbaut; beginnt am Stecker oben hinten rechts, die Lichter sitzen oben, zwei untere Lichter über einen Mittelsteg von oben versorgt, unten verteilt nur nach rechts (User 2026-12-22)',
     guess: 'Lage der Lichter und des Mittelstegs angenommen (Mittelsteg fehlt im STEP)',
-    pts: [[300, 1830, -1265], [1790, 1830, -1265], [1020, 1830, -1265], [1020, 1300, -1615], [830, 1300, -1615], [1190, 1300, -1615]], noLength: true,
+    pts: [[300, 1830, -1265], [1790, 1830, -1265], [1020, 1830, -1265], [1020, 1300, -1615], [830, 1300, -1615]], noLength: true,
     wires: [{ n: 'Heckkabelbaum', f: 'Heck', re: /./ }],
   },
   {
     id: 'x8', name: 'X8 Anhängersteckdose → Box (eigener Kabelbaum)', color: '#8fd16a', cable: 2.0,
-    src: 'eigener Kabelbaum, 2-m-Kabel reicht bis zur Box (User 2026-12-20); AHK hinten mittig, Kabel am oberen Längsrohr von hinten nach vorn, am Knick runter zur Box (User 2026-12-22)',
+    src: 'eigener Kabelbaum, 2-m-Kabel reicht bis zur Box (User 2026-12-20); AHK hinten mittig, Kabel am oberen Längsrohr von hinten nach vorn, am Knick runter zur Box; hinten endet es mittig 5–10 cm über dem Boden (User 2026-12-22)',
     guess: 'oberes Längsrohr = STEP-Teil 50/76 (Y ≈ 1390) angenommen, Lage Steckdose angenommen',
-    pts: ['plug:d_x8', [1209, F + 20, -515], [700, F + 20, -515], [655, 1060, -560], [630, 1390, -709], [630, 1390, -1600], [1010, 1365, -1630], [1010, 1000, -1690]],
+    pts: ['plug:d_x8', [1209, F + 20, -515], [700, F + 20, -515], [655, 1060, -560], [630, 1390, -709], [630, 1390, -1600], [1010, 1365, -1630], [1010, 1070, -1690]],
     wires: [{ n: 'X8 an der Box (Box-Seite)', f: 'Box', re: /^X8 Pigtail/ }],
     extra: 'Der Anhänger-Kabelbaum selbst (Steckdose → X8) steht noch in keiner .harness-Datei.',
   },
@@ -286,21 +291,24 @@ export const ROUTES = [
   },
   {
     id: 'bat', name: 'Batterie Kl. 30 → Box', color: '#e05a4f',
-    src: 'Batterie links neben der Box (Kabelbaum-Übersicht.md)', guess: 'Pol-Lage angenommen',
-    pts: ['plug:d_bat', [1139, F, -500], [1290, 1100, -480]],
+    src: 'Batterie = quadratischer Kasten quer unter dem Alutank (User 2026-12-22)', guess: 'Pol-Lage angenommen',
+    pts: ['plug:d_bat', [1139, F, -500], [1180, 1150, -552]],
     wires: [{ n: 'Batterie-Zuleitung und Masseband', f: 'Box', re: /^(Durchfuehrung Batterie|Masseband)/ }],
   },
   {
     id: 'winde', name: 'Seilwinde → Batterie (2 dicke Kabel)', color: '#ff8a3d',
-    src: 'links rum um den Motor direkt zur Batterie, nicht durch die Box (Festgelegt User 2026-10-24)', guess: 'Lage der Winde am Heck angenommen',
-    pts: [[1010, 1050, -1660], [1780, 1050, -1600], [1820, 1050, -700], [1440, 1100, -480]],
+    src: 'links rum direkt zur Batterie, nicht durch die Box (Festgelegt User 2026-10-24); Winden-Elektrikbox innen hinten auf AHK-Höhe, Kabel hoch zur Mittelkante, dann spiegelbildlich zum Anhängerkabel am linken oberen Längsrohr nach vorn zur Batterie (User 2026-12-22)',
+    guess: 'Lage der Winden-Box und Anschluss an der Batterie angenommen',
+    pts: [[1060, 1100, -1585], [1040, 1365, -1625], [1410, 1390, -1600], [1410, 1390, -709], [1390, 1160, -650], [1305, 1160, -640]],
+    marks: [{ i: 0, t: 'Winden-Elektrikbox (im Fahrzeug, AHK-Höhe)', kind: 'dev' }],
     extra: 'Winden-Kabel stehen in keiner .harness-Datei. Die Winde bleibt links rum (Festlegung 2026-10-24).',
   },
   {
     id: 'x4', name: 'X4 Rückfahrkamera → Pi vorn (AV)', color: '#5ad1c8',
-    src: 'rechts rum nach vorn zum Pi (Skizze kabelbaum.html, 2026-10-19), läuft am DT-Stecker vorbei',
-    guess: 'Weg wie der Front-Strang, Kamera mittig am Heck angenommen',
-    pts: [[1010, 1250, -1640], [470, 1150, -1560], [470, 1030, -650], [720, F + 35, -520], [720, F + 35, 360], [780, F + 35, 1165], [1020, 1500, 1300]],
+    src: 'Kamera am T-Punkt oben hinten, wo der Mittelsteg abzweigt; Kabel parallel zum oberen Heckkabelbaum, wie X3 die Seite runter, dann parallel zum Front-Strang nach vorn; Verwendung vorn offen (User 2026-12-22)',
+    guess: 'Ende vorn offen, dort am Front-Strang-Ende gezeichnet',
+    pts: [[1020, 1800, -1250], [325, 1800, -1250], [655, 1372, -712], [668, 1060, -545], [712, F + 15, -520], [712, F + 15, 360], [772, F + 15, 1165], [827, F + 15, 1700]],
+    marks: [{ i: 0, t: 'Rückfahrkamera (T-Punkt Mittelsteg)', kind: 'dev' }],
     extra: 'AV-Kabel, Steckertyp offen, in keiner .harness-Datei.',
   },
 ];

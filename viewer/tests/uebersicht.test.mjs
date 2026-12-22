@@ -60,6 +60,11 @@ test('cable routes resolve against the relay box plan; lengths are comparable to
   assert.deepEqual(R.x3.points.at(-1), R.heck.points[0], 'X3 ends where the rear harness begins');
   assert.ok(R.offroad.at > R.fern.at, 'exit for Offroad Mitte lies further along the strand than the high beam exit');
   assert.equal(R.offroad.points[0][2] > R.fern.points[0][2], true, 'exit at 100 cm lies ahead of the exit at 40 cm');
+  for (const r of Object.values(R)) for (const m of r.marks || []) assert.ok(r.points.at(m.i), `${r.id}: mark ${m.t} sits on the route`);
+  for (const id of ['fern', 'offroad']) assert.ok(R[id].points[R[id].tail.from][1] - 990 <= 80, `${id}: plug to the lamp cable sits close above the floor`);
+  assert.ok(R.heck.points.every((p) => p[0] <= 1790) && Math.min(...R.heck.points.slice(3).map((p) => p[0])) < 1020 && R.heck.points.at(-1)[0] < 1020, 'rear harness: middle web distributes only to the right (−X)');
+  assert.ok(R.x8.points.at(-1)[1] >= 1040, 'trailer harness ends 5–10 cm above the floor');
+  assert.deepEqual(R.x4.points[0].slice(0, 1), R.heck.points[2].slice(0, 1), 'camera sits at the T-point of the middle web');
 });
 
 test('every route section finds its wires in the .harness files', async () => {
