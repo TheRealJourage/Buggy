@@ -3,18 +3,18 @@
 // Built (User 2026-11-07): 3 sockets side by side on a stripboard, inputs IN1-7 in the colours below, pull-downs, GND/COM.
 // Festgelegt User 2026-12-22: strips run straight down from the chip pins; JST A/B/C sit directly below pins 16-11 of
 // their own chip (JST pin k on the strip of OUTk = pin 17-k); pin 10 (OUT7) of each chip as a single wire to an external
-// 3-pin plug off the board. Chip order and spacing are Vorschlag Claude (same as steuerseite-geo.js); pull-down
+// 3-pin plug off the board. Built like this (User 2026-12-22): chip order, 8 holes spacing, JST A/B/C, pin-10 wires; pull-down
 // positions are not recorded.
 
 export const IN_COLORS = [['Lila', '#b05fd8'], ['Grün', '#3cb44b'], ['Orange', '#f58231'], ['Weiß', '#eeeeee'], ['Gelb', '#ffe119'], ['Blau', '#4a7dff'], ['Grau', '#9a9a9a']];
 // centre of each socket along the board (mm), seen from the component side with the inputs at the top. Mirror image of
 // the steuerseite frame (there u runs the other way), so C (u = -21 there) is on the right here.
-export const CHIP_U = { C: 20.32, A: 0, B: -20.32 };      // 8 holes apart (sockets 20.3 long): Vorschlag Claude
+export const CHIP_U = { C: 20.32, A: 0, B: -20.32 };      // 8 holes apart: built (User 2026-12-22)
 // JST XH top-entry header: pitch 2.5 in 2.54 holes (0.2 mm over 6 pins, Hypothese), housing (n-1)*2.5 + 4.9 wide
 // (JST XH catalogue: 6-pin 17.4) and 5.75 deep.
 export const jstWidth = (n) => (n - 1) * 2.5 + 4.9;
 export const JST_V = 11.43;                                     // hole row 3 below the output row (3.81 + 3 x 2.54)
-export const OUT7_SOLDER_V = 6.35;                              // pin-10 wire: first hole below the socket (free strip)
+export const OUT7_SOLDER_V = 6.35;                              // pin-10 wire: first hole below the socket (built 2026-12-22)
 export const BOARD = { l: 65, w: 30 };                          // 'ca. 3 x 6,5 cm' (User 2026-11-07) = Hypothese
 
 // DIP-16 pin n -> position relative to the chip centre (mm), seen from the component side with the input row (1-8)

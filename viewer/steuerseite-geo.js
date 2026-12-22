@@ -55,7 +55,7 @@ export const morpho = (cn, n) => {
 // JST XH and COM/GND at the edge towards the angle wall. Festgelegt User 2026-12-22: stripboard, strips straight down from
 // the chip pins, JST A/B/C directly below pins 16-11 of their own chip (JST pin k on the strip of OUTk = pin 17-k);
 // OUT7 (pin 10) of each chip as single wires to an external 3-pin plug off the board (position here = Vorschlag Claude).
-const ULN_CHIP = { C: -20.32, A: 0, B: 20.32 };          // 8 holes apart on the stripboard (Vorschlag Claude)
+const ULN_CHIP = { C: -20.32, A: 0, B: 20.32 };          // 8 holes apart on the stripboard (built, User 2026-12-22)
 const ulnIn = (chip, k) => partXY('uln', ULN_CHIP[chip] - 8.89 + (k - 1) * 2.54, -13);
 const ulnJst = (name, k) => name === 'OUT7'
   ? partXY('uln', -36 - (k - 1) * 2.5, 12)
