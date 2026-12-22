@@ -210,6 +210,8 @@ export const PEDALS = [
 ].map((p) => ({ ...p, w: 25, y0: FLOOR_Y + 30, h: 210, z: 1660, lean: 12 }));
 
 // --- cable routes (Kabelbaum-Übersicht.md „Leitungswege“). Left = +X, right = −X (driving direction +Z).
+// Festgelegt (User 2026-12-22): all harnesses run on the right (passenger side); only the winch cables run left.
+// `wires`: sections shown when a route is clicked, taken from the .harness files (re = connector label, to = optional far end).
 // A point 'plug:<id>' is the box plug from relaisbox-plan.json. Everything not named in `src` is an assumption by Claude.
 export const BATTERY = { region: [1270, 990, -470, 1445, 1180, -190], note: 'links neben der Box, vor dem Motor (Kabelbaum-Übersicht.md); Maße und genaue Lage Annahme' };
 const F = 1005;                     // cable height along the floor tubes
@@ -218,56 +220,83 @@ export const ROUTES = [
   {
     id: 'front', name: 'Box ↔ Front (X1B, X7, CAN, USB Tacho-Pi)', color: '#f2c14e', measured: 2.2,
     src: 'ein Kabelbaum Box → vorn (User 2026-12-17), ca. 2,20 m (gemessen 2026-12-13); Abzweige nach 40 und 100 cm (Halle 2026-12-18)',
-    guess: 'Seite links am Bodenrohr und Lage X1 an der Spritzwand angenommen',
-    pts: ['plug:d_x1b', [1205, F, -500], [1265, F, -500], [1265, F, 360], [1215, F, 1165], [1170, F, 1700], [1100, 1060, 1735]],
+    guess: 'Weg am rechten Bodenrohr und Lage X1 an der Spritzwand angenommen',
+    pts: ['plug:d_x1b', [1205, F, -500], [735, F, -500], [735, F, 360], [795, F, 1165], [850, F, 1700], [920, 1060, 1735]],
+    wires: [
+      { n: 'X1B → X1 vorn (Licht, Blinker, Servo, Kl. 30)', f: 'Strang', re: /^X1B /, to: /^X1 Front/ },
+      { n: 'X7 → Lenkbox (Zündung, Start, 5 V, Bremslicht-Not)', f: 'Strang', re: /^X7 Box/ },
+      { n: 'CAN + 5 V große Schiene → Front', f: 'Strang', re: /^CAN Box/ },
+      { n: 'Abzweige Mitte (X1B/9, X1B/10)', f: 'Strang', re: /^X1B /, to: /^Abzweig/ },
+    ],
+    extra: 'USB-Kabel Speeduino → Tacho-Pi läuft laut Festlegung 2026-11-06 von der Box zur Lenksäule (Weg nicht festgelegt, keine Ader in den .harness-Dateien).',
   },
   { id: 'fern', name: 'Abzweig X1B/9 Zusatz-Fernlicht', color: '#f2c14e', branchOf: 'front', at: 0.4, measuredAt: 0.4,
-    src: 'Austritt nach 40 cm (Halle 2026-12-18)', guess: 'Lampe und Weg ab Austritt unbekannt, nur Stummel', rel: [[100, 0, 0]] },
+    src: 'Austritt nach 40 cm (Halle 2026-12-18)', guess: 'Lampe und Weg ab Austritt unbekannt, nur Stummel', rel: [[-100, 0, 0]],
+    wires: [{ n: 'X1B/9 Zusatz-Fernlicht', f: 'Strang', re: /^X1B /, to: /Zusatz-Fern/ }] },
   { id: 'offroad', name: 'Abzweig X1B/10 Offroad Mitte', color: '#f2c14e', branchOf: 'front', at: 1.0, measuredAt: 1.0,
-    src: 'Austritt nach 100 cm, Stange Beifahrer 50 cm höher (Halle 2026-12-18)', guess: '', rel: [[0, 500, 0]] },
+    src: 'Austritt nach 100 cm, Stange Beifahrer 50 cm höher (Halle 2026-12-18)', guess: '', rel: [[0, 500, 0]],
+    wires: [{ n: 'X1B/10 Offroad Mitte', f: 'Strang', re: /^X1B /, to: /Offroad Mitte/ }] },
   { id: 'lenk', name: 'Abzweig X7 + CAN → Lenksäulen-Box', color: '#f2c14e', branchOf: 'front', atZ: 1200,
-    src: 'X7 und CAN enden an der Lenkbox (Kabelbaum-Übersicht.md)', guess: 'Abzweigpunkt angenommen', abs: [[1020, 1420, 1260]] },
+    src: 'X7 und CAN enden an der Lenkbox (Kabelbaum-Übersicht.md)', guess: 'Abzweigpunkt angenommen', abs: [[1020, 1420, 1260]],
+    wires: [{ n: 'X7 → Lenkbox', f: 'Strang', re: /^X7 Box/ }, { n: 'CAN + 5 V → Front', f: 'Strang', re: /^CAN Box/ }] },
   {
     id: 'x2', name: 'X2 Kl. 15 16 mm² → Front-Sicherungsblock', color: '#e05a4f',
     src: 'Box → Front-Sicherungsblock (Kabelbaum-Übersicht.md)', guess: 'Weg wie der Front-Strang angenommen, Lage Sicherungsblock unbekannt',
-    pts: ['plug:d_x2', [1106, F - 20, -500], [1240, F - 20, -510], [1240, F - 20, 360], [1190, F - 20, 1165], [1145, F - 20, 1700]],
+    pts: ['plug:d_x2', [1106, F - 20, -510], [760, F - 20, -510], [760, F - 20, 360], [820, F - 20, 1165], [875, F - 20, 1700]],
+    wires: [{ n: 'X2 16 mm² Kl. 15 (Box F30 → Bolzen vorn)', f: 'Front', re: /^Ringöse X2 Box/ }, { n: 'Front-Sicherungsblock: Abgänge', f: 'Front', re: /^Front-Sicherungen \(X2\)/ }],
   },
   {
     id: 'x3', name: 'X3 Box → Heck (Verlängerung)', color: '#4fb0e0', measured: 1.4,
     src: 'rechts rum um den Motor (Kabelbaum-Übersicht.md), ca. 1,4 m ab Box (gemessen 2026-12-19), Stecker auf Motorhöhe',
     guess: 'Weg angenommen; Stecker dort eingezeichnet, wo die gemessenen 1,4 m auf diesem Weg enden',
     pts: ['plug:d_x3', [1172, F, -500], [760, F, -500], [470, F, -640], [450, 1100, -900], [450, 1100, -1240]],
+    wires: [{ n: 'X3 Verlängerung Box → Heck', f: 'Strang', re: /^X3 Box/ }],
   },
   {
     id: 'heck', name: 'Heckkabelbaum (verbaut)', color: '#4fb0e0',
     src: 'rechts rum (Kabelbaum-Übersicht.md), verbaut', guess: 'Verlauf hinter dem Stecker angenommen',
     pts: [[450, 1100, -1240], [450, 1100, -1560], [200, 1200, -1620], [1820, 1200, -1620]],
+    wires: [{ n: 'Heckkabelbaum', f: 'Heck', re: /./ }],
   },
   {
     id: 'x8', name: 'X8 Anhängersteckdose → Box (eigener Kabelbaum)', color: '#8fd16a', cable: 2.0,
     src: 'eigener Kabelbaum, 2-m-Kabel reicht bis zur Box (User 2026-12-20), rechts rum wie alle Signalleitungen',
     guess: 'Lage Steckdose an der AHK angenommen',
     pts: ['plug:d_x8', [1209, F + 20, -510], [740, F + 20, -510], [440, F + 20, -650], [430, F + 20, -1560], [1010, 1000, -1660]],
+    wires: [{ n: 'X8 an der Box (Box-Seite)', f: 'Box', re: /^X8 Pigtail/ }],
+    extra: 'Der Anhänger-Kabelbaum selbst (Steckdose → X8) steht noch in keiner .harness-Datei.',
   },
   {
     id: 'x5', name: 'X5 Motorkabelbaum', color: '#c47ee0',
     src: 'Sammelpunkt mittig vor dem Motor unten → unter den Beifahrersitz in die Box (Kabelbaum-Übersicht.md)', guess: 'Weg in den Motor angenommen',
     pts: ['plug:d_x5', [890, 965, -500], [1010, 960, -690], [1000, 1100, -900]],
+    wires: [{ n: 'X5 Leistung (Motor-Gruppe)', f: 'Box', re: /^Durchfuehrung Motor-Gruppe/ }],
+    extra: 'Die Speeduino-Adern zum Motor stehen nicht in den .harness-Dateien, sondern in der Speeduino-Verkabelung (verkabelung.html).',
   },
   {
     id: 'tank', name: 'Signale: Tankgeber', color: '#9aa3ad',
     src: 'Tank = Kiste hinter dem Beifahrersitz (User 2026-11-04)', guess: 'Weg angenommen',
     pts: ['plug:d_sig', [826, F, -500], [800, 1000, -600]],
+    wires: [{ n: 'Tankgeber', f: 'Box', re: /^Tankgeber/ }],
   },
   {
     id: 'bat', name: 'Batterie Kl. 30 → Box', color: '#e05a4f',
     src: 'Batterie links neben der Box (Kabelbaum-Übersicht.md)', guess: 'Pol-Lage angenommen',
     pts: ['plug:d_bat', [1139, F, -500], [1290, 1100, -480]],
+    wires: [{ n: 'Batterie-Zuleitung und Masseband', f: 'Box', re: /^(Durchfuehrung Batterie|Masseband)/ }],
   },
   {
     id: 'winde', name: 'Seilwinde → Batterie (2 dicke Kabel)', color: '#ff8a3d',
     src: 'links rum um den Motor direkt zur Batterie, nicht durch die Box (Festgelegt User 2026-10-24)', guess: 'Lage der Winde am Heck angenommen',
     pts: [[1010, 1050, -1660], [1780, 1050, -1600], [1820, 1050, -700], [1440, 1100, -480]],
+    extra: 'Winden-Kabel stehen in keiner .harness-Datei. Die Winde bleibt links rum (Festlegung 2026-10-24).',
+  },
+  {
+    id: 'x4', name: 'X4 Rückfahrkamera → Pi vorn (AV)', color: '#5ad1c8',
+    src: 'rechts rum nach vorn zum Pi (Skizze kabelbaum.html, 2026-10-19), läuft am DT-Stecker vorbei',
+    guess: 'Weg wie der Front-Strang, Kamera mittig am Heck angenommen',
+    pts: [[1010, 1250, -1640], [470, 1150, -1560], [470, 1030, -650], [720, F + 35, -520], [720, F + 35, 360], [780, F + 35, 1165], [1020, 1500, 1300]],
+    extra: 'AV-Kabel, Steckertyp offen, in keiner .harness-Datei.',
   },
 ];
 
@@ -311,4 +340,17 @@ export function resolveRoutes(plan) {
     out[r.id] = { ...r, points: pts, length: polyLength(pts) / 1000 };
   }
   return out;
+}
+
+// Wires of one route, grouped by section, from parsed .harness files ({ Strang: parsed, Box: parsed, … }).
+export function routeWires(route, parsed) {
+  return (route.wires || []).map((sec) => {
+    const doc = parsed[sec.f];
+    const ws = !doc ? [] : doc.wires.filter((w) => {
+      const [a, b] = sec.re.test(w.from.compLabel) ? [w.from, w.to] : sec.re.test(w.to.compLabel) ? [w.to, w.from] : [null, null];
+      return a && (!sec.to || sec.to.test(b.compLabel));
+    }).map((w) => (sec.re.test(w.from.compLabel) ? w : { ...w, from: w.to, to: w.from }))
+      .sort((x, y) => (x.from.pin ?? 99) - (y.from.pin ?? 99));
+    return { name: sec.n, file: sec.f, wires: ws };
+  });
 }

@@ -60,3 +60,15 @@ test('cable routes resolve against the relay box plan; lengths are comparable to
   assert.ok(Math.abs(R.x3.length - R.x3.measured) < 0.05, 'X3 connector sits where the measured 1.4 m end');
   assert.equal(R.offroad.points[0][2] > R.fern.points[0][2], true, 'exit at 100 cm lies ahead of the exit at 40 cm');
 });
+
+test('every route section finds its wires in the .harness files', async () => {
+  const { resolveRoutes, routeWires } = await import('../uebersicht.js');
+  const { parseHarness } = await import('../strang.js');
+  const plan = JSON.parse(readFileSync(join(dir, 'relaisbox-plan.json'), 'utf8'));
+  const parsed = {};
+  for (const f of ['Strang', 'Box', 'Front', 'Heck']) parsed[f] = parseHarness(JSON.parse(readFileSync(join(dir, 'downloads', `${f}.harness`), 'utf8')));
+  const R = resolveRoutes(plan);
+  for (const r of Object.values(R)) for (const s of routeWires(r, parsed)) assert.ok(s.wires.length > 0, `${r.id}: ${s.name}`);
+  const front = routeWires(R.front, parsed).map((s) => s.wires.length);
+  assert.deepEqual(front.slice(0, 3), [10, 6, 4], 'front strand: X1B to X1, X7, CAN');
+});

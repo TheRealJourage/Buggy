@@ -37,6 +37,12 @@
   .lbl .dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 3px; }
   .rt { padding: 8px 9px; margin: 6px 0; border-radius: 6px; background: #22252a; border-left: 5px solid #555; cursor: pointer; }
   .rt:hover { background: #2c3036; } .rt.sel { outline: 2px solid #ffd479; }
+  .sec { display: block; width: 100%; text-align: left; margin: 5px 0; padding: 7px 9px; border-radius: 6px; background: #22252a; color: #eee; border: 1px solid #3a3e45; cursor: pointer; font: inherit; }
+  .sec.on { border-color: #ffd479; background: #2c3036; }
+  table.w { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 4px 0 10px; }
+  table.w td, table.w th { padding: 3px 4px; border-bottom: 1px solid #2c2f35; text-align: left; vertical-align: top; }
+  table.w th { color: #8ab; font-weight: 600; }
+  .sw { display: inline-block; width: 22px; height: 9px; border-radius: 3px; border: 1px solid #555; vertical-align: 0; margin-right: 4px; }
   .rt b { color: #eee; display: block; } .rt .len { color: #ddd; font-size: 13px; margin: 2px 0; }
   .rt .src { color: #9a9ea6; font-size: 12px; } .rt .guess { color: #d9a95a; font-size: 12px; } .rt .bad { color: #ff8a7a; font-weight: 600; }
   #err { position: fixed; left: 20px; top: 70px; color: #f88; z-index: 3; }
@@ -73,7 +79,8 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { ZONES, WHOLE, KINDS, matches, BOX_AREAS, boxToModel, STEER, PEDALS, ROUTES, BATTERY, resolveRoutes } from './uebersicht.js';
+import { ZONES, WHOLE, KINDS, matches, BOX_AREAS, boxToModel, STEER, PEDALS, ROUTES, BATTERY, resolveRoutes, routeWires } from './uebersicht.js';
+import { parseHarness, parseConnector, COLOR_CSS } from './strang.js';
 import { design } from './lenkbox.js';
 import { DEFAULT_PARAMS } from './lenkraum.js';
 
@@ -81,7 +88,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const zoneParam = new URLSearchParams(location.search).get('zone');
 const state = { zone: ZONES.some((z) => z.id === zoneParam) ? zoneParam : '', kind: '', q: '', cables: new URLSearchParams(location.search).has('kabel'), route: '' };
-let routes = null; const routeMeshes = {}; const cableGroup = new THREE.Group();
+let routes = null; const routeMeshes = {}, pickMeshes = []; const cableGroup = new THREE.Group(); const harness = {};
+state.section = 0;
 
 // --- filter chips
 $('kinds').innerHTML = `<button class="chip on" data-k="">Alle</button> ` + Object.entries(KINDS)
@@ -108,22 +116,45 @@ function groupHtml(g, id) {
 const m2 = (v) => v.toFixed(2).replace('.', ',') + ' m';
 function routesHtml() {
   if (!routes) return '<p style="color:#888">Kabelwege nicht geladen.</p>';
+  const list = state.pick ? state.pick.map((id) => routes[id]) : Object.values(routes);
   return `<h2>Kabelwege <small>Entwurf Claude</small></h2>
+    ${state.pick ? `<div class="warn">An dieser Stelle laufen ${list.length} Stränge – einen auswählen. <a href="#" data-unpick style="color:#8cf">alle zeigen</a></div>` : ''}
     <div class="doc">Zum Abgleich mit dem Fahrzeug. Grau = belegt durch Notiz/Messung, orange = Annahme von Claude. Links/rechts in Fahrtrichtung. Vault: Kabelbaum-Übersicht.md „Leitungswege“.</div>
-    ${Object.values(routes).map((r) => {
-      const ref = r.measured ?? r.cable ?? r.measuredAt;
-      const drawn = r.measuredAt != null ? r.at : r.length;
-      const bad = ref != null && Math.abs(drawn - ref) / ref > 0.1;
-      const len = r.measuredAt != null ? `Austritt nach ${m2(r.measuredAt)} ab Box (gemessen, so eingezeichnet)`
-        : `gezeichnet ${m2(r.length)}${r.measured != null ? ` · gemessen ${m2(r.measured)}` : ''}${r.cable != null ? ` · Kabel ${m2(r.cable)}` : ''}`;
+    ${list.map((r) => {
       return `<div class="rt ${state.route === r.id ? 'sel' : ''}" data-r="${r.id}" style="border-left-color:${r.color}">
-        <b>${esc(r.name)}</b><div class="len">${len}${bad ? ' <span class="bad">⚠ passt nicht zur Messung – Weg prüfen</span>' : ''}</div>
+        <b>${esc(r.name)}</b><div class="len">${lenText(r)}</div>
         <div class="src">${esc(r.src)}</div>${r.guess ? `<div class="guess">Annahme: ${esc(r.guess)}</div>` : ''}</div>`;
     }).join('')}
-    <div class="doc" style="margin-top:10px">Batterie: ${esc(BATTERY.note)}. Nicht eingezeichnet, weil Lage offen: X6 ABS-Fühler hinten, X4 Rückfahrkamera, Anlasser Kl. 50, Motor-Gruppe, Masseband.</div>`;
+    <div class="doc" style="margin-top:10px">Batterie: ${esc(BATTERY.note)}. Nicht eingezeichnet, weil Lage offen: X6 ABS-Fühler hinten, Anlasser Kl. 50, Motor-Gruppe, Masseband. Strang anklicken (Liste oder 3D) → enthaltene Kabelbäume, Adern und Farben.</div>`;
+}
+const short = (label) => parseConnector(label).name.replace(/\s*\(.*$/, '');
+const swatch = (w) => `<span class="sw" style="background:${COLOR_CSS[w.color] ?? '#666'}${w.stripeColor ? `;box-shadow:inset 0 -3px 0 ${COLOR_CSS[w.stripeColor] ?? '#666'}` : ''}"></span>`;
+function lenText(r) {
+  const ref = r.measured ?? r.cable;
+  if (ref != null && Math.abs(r.length - ref) / ref > 0.1) return `gezeichnet ${m2(r.length)} · ${r.measured != null ? 'gemessen' : 'Kabel'} ${m2(ref)} <span class="bad">⚠ passt nicht zur Messung – Weg prüfen</span>`;
+  return r.measuredAt != null ? `Austritt nach ${m2(r.measuredAt)} ab Box (gemessen, so eingezeichnet)`
+    : `gezeichnet ${m2(r.length)}${r.measured != null ? ` · gemessen ${m2(r.measured)}` : ''}${r.cable != null ? ` · Kabel ${m2(r.cable)}` : ''}`;
+}
+function routeDetailHtml(r) {
+  const secs = routeWires(r, harness);
+  const open = secs[state.section] || secs[0];
+  return `<button class="chip" data-allroutes>← alle Kabelwege</button>
+    <h2 style="border-left:5px solid ${r.color};padding-left:8px">${esc(r.name)}</h2>
+    <div class="doc">${lenText(r)}</div><div class="doc">${esc(r.src)}</div>
+    ${r.guess ? `<div class="warn">Annahme: ${esc(r.guess)}</div>` : ''}${r.extra ? `<div class="doc">${esc(r.extra)}</div>` : ''}
+    ${secs.length ? `<h3 style="font-size:13px;color:#8ab;margin:12px 0 4px">Enthalten (${secs.length})</h3>` : '<p class="doc">Keine Adern in den .harness-Dateien.</p>'}
+    ${secs.map((s, i) => `<button class="sec ${s === open ? 'on' : ''}" data-sec="${i}"><b>${esc(s.name)}</b> <span style="color:#9a9ea6">· ${s.wires.length} Adern · ${esc(s.file)}.harness</span></button>
+      ${s === open ? (s.wires.length ? `<table class="w"><tr><th>Pin</th><th>Funktion</th><th>Farbe</th><th>mm²</th><th>nach</th></tr>
+        ${s.wires.map((w) => `<tr><td>${w.from.pin ?? '–'}</td><td>${esc(w.from.signal || w.to.signal || w.label)}</td><td>${swatch(w)}${esc(w.colorName)}</td><td>${w.mm2 ?? '?'}</td><td>${esc(short(w.to.compLabel))}${w.to.pin ? `/${w.to.pin}` : ''}</td></tr>`).join('')}</table>
+        <div class="doc">von ${esc(short(s.wires[0].from.compLabel))} · Details und Abhaken: <a href="strang.html?f=${s.file}" style="color:#8cf">Verkabelung ${esc(s.file)}</a></div>`
+        : '<p class="doc">Keine passenden Adern gefunden.</p>') : ''}`).join('')}`;
+}
+function openRoute(id) {
+  state.pick = null; state.route = id; state.section = 0; render(); $('panel').scrollTop = 0;
+  if (id) focusRoute(routes[id]);
 }
 function toggleCables(on) {
-  state.cables = on; state.route = '';
+  state.cables = on; state.route = ''; state.pick = null;
   if (on) state.zone = '';
   const u = new URL(location); on ? u.searchParams.set('kabel', '1') : u.searchParams.delete('kabel'); u.searchParams.delete('zone');
   history.replaceState(null, '', u);
@@ -133,13 +164,16 @@ function render() {
   $('cablesBtn').classList.toggle('on', state.cables);
   cableGroup.visible = state.cables;
   for (const [id, m] of Object.entries(routeMeshes)) {
-    const dim = state.route && id !== state.route;
+    const dim = state.route ? id !== state.route : state.pick ? !state.pick.includes(id) : false;
     m.material.opacity = dim ? 0.15 : 1; m.material.transparent = dim; m.material.depthWrite = !dim;
   }
   if (state.cables) {
-    $('list').innerHTML = routesHtml();
-    $('back').style.display = 'inline-block';
-    for (const el of $('list').querySelectorAll('.rt')) el.onclick = () => { state.route = state.route === el.dataset.r ? '' : el.dataset.r; render(); if (state.route) focusRoute(routes[state.route]); };
+    $('list').innerHTML = state.route && routes ? routeDetailHtml(routes[state.route]) : routesHtml();
+    $('back').style.display = state.route ? 'none' : 'inline-block';
+    for (const el of $('list').querySelectorAll('.rt')) el.onclick = () => openRoute(el.dataset.r);
+    const up = $('list').querySelector('[data-unpick]'); if (up) up.onclick = (e) => { e.preventDefault(); state.pick = null; render(); };
+    for (const el of $('list').querySelectorAll('.sec')) el.onclick = () => { state.section = +el.dataset.sec; render(); };
+    const all = $('list').querySelector('[data-allroutes]'); if (all) all.onclick = () => { openRoute(''); setCam('iso'); };
     for (const z of ZONES) { labels[z.id].classList.add('dim'); labels[z.id].classList.remove('sel'); }
     for (const m of Object.values(boxes)) m.visible = false;
     fadeModel(true);
@@ -236,12 +270,17 @@ try {
     add(x0, y0, x1, y1, 3, 3 + HEIGHT[c.side], new THREE.Color(BOX_AREAS[c.side].color).getHex());
   }
   routes = resolveRoutes(plan);
+  await Promise.all([...new Set(ROUTES.flatMap((r) => (r.wires || []).map((w) => w.f)))].map(async (f) => {
+    try { harness[f] = parseHarness(await (await fetch(`downloads/${f}.harness`, { cache: 'no-cache' })).json()); } catch { /* shown as "keine Adern" */ }
+  }));
   for (const r of Object.values(routes)) {
     const path = new THREE.CurvePath();
     for (let i = 1; i < r.points.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...r.points[i - 1]), new THREE.Vector3(...r.points[i])));
     const rad = r.id === 'winde' ? 11 : r.id === 'x2' || r.id === 'bat' ? 9 : 7;
     const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 24 * r.points.length, rad, 8, false), new THREE.MeshStandardMaterial({ color: r.color, roughness: 0.5, emissive: r.color, emissiveIntensity: 0.25 }));
     cableGroup.add(mesh); routeMeshes[r.id] = mesh;
+    const pick = new THREE.Mesh(new THREE.TubeGeometry(path, 8 * r.points.length, 45, 6, false), new THREE.MeshBasicMaterial({ visible: false }));
+    pick.userData.route = r.id; cableGroup.add(pick); pickMeshes.push(pick);
   }
   // direction words on the floor so left/right can be checked against the vehicle
   const word = (text, x, z) => {
@@ -327,6 +366,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
+  if (state.cables) {
+    const ids = [...new Set(ray.intersectObjects(pickMeshes, false).map((h) => h.object.userData.route))];
+    if (ids.length === 1) openRoute(ids[0]);
+    else if (ids.length > 1) { state.route = ''; state.pick = ids; render(); $('panel').scrollTop = 0; }
+    return;
+  }
   const hits = ZONES.map((z) => {
     const [x0, y0, z0, x1, y1, z1] = z.region;
     const p = ray.ray.intersectBox(new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)), new THREE.Vector3());
