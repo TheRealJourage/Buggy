@@ -55,6 +55,7 @@ export const ZONES = [
       { f: 'relaistraeger.html', t: 'Relaisträger: Verdrahtung', d: 'Ader für Ader am Relaisträger, Häkchen', k: 'kabel' },
       { f: 'steuerseite.html', t: 'Steuerseite: Verdrahtung', d: 'Module, Kanäle, Schnittlängen, Häkchen', k: 'kabel' },
       { f: 'relaistreiber.html', t: 'Relaistreiber ULN2003', d: 'Schaltplan Treiberplatine', k: 'kabel' },
+      { f: 'uln-platine.html', t: 'ULN-Platine: Bestückung', d: 'Chips, Pins, Eingangsadern, JST-Stecker → Spule 85', k: 'kabel' },
       { f: 'nucleo-heck.html', t: 'Nucleo Relaisbox Lötplan', d: 'CN7-Steckplatine, Pins', k: 'kabel' },
       { f: 'verkabelung.html', t: 'Speeduino Verkabelung', d: 'Speeduino sitzt in der Box: Pins zum Motor', k: 'kabel' },
       { f: 'relaisbox.html', t: 'Relaisbox-Gehäuse', d: 'Wanne, Deckel, Einbauraum', k: 'bau' },

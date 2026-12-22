@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buggy – ULN-Treiberplatine: Bestückung und JST-Stecker</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #111; color: #eee; font-size: 16px; line-height: 1.4; max-width: 1100px; }
+  h1 { font-size: 21px; margin: 4px 0 6px; }
+  h2 { font-size: 18px; margin: 22px 0 8px; color: #8cf; border-bottom: 1px solid #333; padding-bottom: 4px; }
+  a { color: #8cf; }
+  code { background: #1d1d1d; border-radius: 4px; font-size: 14px; padding: 1px 4px; }
+  .hint { color: #aaa; font-size: 14px; }
+  .hyp { color: #e8c547; }
+  .bad { background: #3a1515; border-left: 4px solid #e05050; padding: 8px 10px; margin: 8px 0; }
+  .ok { color: #7fe07f; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  button { background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 6px 12px; font-size: 15px; }
+  button.on { background: #2b4a66; border-color: #8cf; }
+  .svgwrap { overflow-x: auto; background: #181818; border-radius: 8px; padding: 6px; }
+  svg { display: block; min-width: 860px; width: 100%; }
+  svg text { font-family: system-ui, sans-serif; }
+  .pin { cursor: pointer; }
+  .sel { stroke: #fff !important; stroke-width: 0.5 !important; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 6px 0; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #2a2a2a; vertical-align: top; }
+  th { color: #8cf; font-weight: 600; }
+  tr.hl td { background: #23384a; }
+  tbody tr { cursor: pointer; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; border: 1px solid #555; }
+  #info { min-height: 2.6em; background: #1a1a1a; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+  .legend span { margin-right: 14px; font-size: 14px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1>ULN-Treiberplatine: Bestückung und JST-Stecker</h1>
+<p class="hint">Daten live aus <code>downloads/Box.harness</code>. <b>Gebaut (User 2026-11-07):</b> 3 gesockelte ULN2003AN, Eingangsadern, Pull-downs, GND/COM. <b>Plan User 2026-12-21:</b> JST-XH A/B/C (6-polig) + OUT7 (3-polig), Zuordnung je Leiste (Festgelegt User 2026-12-21). <span class="hyp">Gelb/gestrichelt = nicht erfasst oder Vorschlag Claude: Chip-Reihenfolge C-A-B, Lage der JST-Leisten, Lage der Pull-downs, Platinenmaß ca. 65 × 30 mm.</span> Pin- und Kanalzuordnung stimmen exakt mit dem Plan, die Lage auf der Platine nicht.</p>
+<p class="hint">Weitere Seiten: <a href="relaistreiber.html">Schaltplan ULN2003</a> · <a href="relaistraeger.html">Relaisträger</a> · <a href="steuerseite.html">Steuerseite</a> · <a href="uebersicht-relaisbox.html">Relaisbox-Übersicht</a></p>
+
+<div id="problems"></div>
+<div class="bar">
+  <button id="top" class="on">Bauteilseite (von oben)</button>
+  <button id="bottom">Lötseite (von unten, gespiegelt)</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="svgwrap"><svg id="board" fill="#ddd" role="img" aria-label="ULN-Platine"></svg></div>
+<div id="info" class="hint">Pin, JST-Kontakt oder Tabellenzeile antippen.</div>
+
+<h2>Kanäle (je Chip, Eingang gegenüber Ausgang)</h2>
+<table id="tab"><thead><tr><th>Chip</th><th>IN (Pin)</th><th>Ader</th><th>Nucleo</th><th>OUT (Pin)</th><th>JST</th><th>Ziel (Spule 85)</th><th>Ader zum Relais</th></tr></thead><tbody></tbody></table>
+
+<h2>JST-Stecker, Draufsicht der Reihe nach</h2>
+<table id="jsttab"><thead><tr><th>Stecker</th><th>Kontakt</th><th>von</th><th>Ziel</th></tr></thead><tbody></tbody></table>
+
+<script type="module">
+import { buildBoard, geo, BOARD, IN_COLORS, NOTCH_U } from './uln-platine.js';
+
+const doc = await (await fetch('downloads/Box.harness', { cache: 'no-store' })).json();
+const B = buildBoard(doc);
+let mirror = false, sel = null;
+
+const pd = document.getElementById('problems');
+pd.innerHTML = B.problems.length
+  ? `<div class="bad"><b>Widersprüche im Plan (${B.problems.length}):</b><br>${B.problems.join('<br>')}</div>`
+  : '<p class="ok">Plan-Prüfung: jeder Chip-Pin genau einmal belegt, OUTk liegt gegenüber INk, jeder JST-Kontakt höchstens eine Ader.</p>';
+
+document.getElementById('legend').innerHTML =
+  IN_COLORS.map(([n, c], i) => `<span><span class="sw" style="background:${c}"></span>IN${i + 1} ${n}</span>`).join('') +
+  '<span><span class="sw" style="background:#b05fd8;border:2px solid #fff"></span>violett-weiß 0,5 → Spule 85</span>' +
+  '<span><span class="sw" style="background:#e8a33d"></span>COM 12 V</span><span>◖ Kerbe: Pin 1 = Ecke an der Kerbe, Eingangsseite</span><span><span class="sw" style="background:#777"></span>GND</span>';
+
+const short = (t) => (t ?? '').replace(/^Relais (\d\d)/, 'R$1').replace(/Parkmodus-Relais.*/, 'Parkmodus').replace(/\s*\(.*$/, '').replace(/ \/ .*$/, '').replace(/ Einschalten$/, '');
+const key = (chip, n) => `${chip}${n}`;
+const chipOfJst = (p) => key(p.chip, 17 - p.out);
+
+function draw() {
+  const g = geo(mirror);
+  const S = (u, v) => `${u.toFixed(2)},${v.toFixed(2)}`;
+  let s = '';
+  const L = BOARD.l / 2, W = BOARD.w / 2;
+  s += `<rect x="${-L}" y="${-W}" width="${BOARD.l}" height="${BOARD.w}" rx="1" fill="#16361f" stroke="#e8c547" stroke-dasharray="1 0.6" stroke-width="0.25"/>`;
+  s += `<text x="${-L}" y="${-W - 22}" font-size="1.8" fill="#aaa">↑ Kante zum Nucleo: Eingangsadern (Bündel A/B/C, gebaut) · ${mirror ? 'Lötseite (gespiegelt)' : 'Bauteilseite'}</text>`;
+  s += `<text x="${-L}" y="${W + 33}" font-size="1.6" fill="#aaa">↓ Kante zur Winkelwand: JST-XH-Stiftleisten (Plan), Adern zu Spule 85</text>`;
+  // perfboard dots
+  for (let u = -L + 1.27; u < L; u += 2.54) for (let v = -W + 1.27; v < W; v += 2.54) s += `<circle cx="${u.toFixed(2)}" cy="${v.toFixed(2)}" r="0.25" fill="#2c5a38"/>`;
+
+  // GND and COM cables (built): from pin 8 / pin 9 of each chip leaving at the side
+  for (const chip of ['C', 'A', 'B']) {
+    const [cu] = g.chip(chip);
+    const p8 = g.pin(chip, 8), p9 = g.pin(chip, 9);
+    s += `<path d="M${S(...p8)} L${S(p8[0], -W - 3)}" stroke="#777" stroke-width="0.5" fill="none" stroke-dasharray="0.8 0.5"/>`;
+    s += `<text x="${p8[0] + 0.6}" y="${-W - 3.5}" font-size="1.2" fill="#aaa">GND</text>`;
+    s += `<path d="M${S(...p9)} L${S(p9[0] + g.f * 1.6, p9[1] + 1.6)}" stroke="#e8a33d" stroke-width="0.5" fill="none"/>`;
+    s += `<text x="${p9[0] + g.f * 1.8}" y="${p9[1] + 2.6}" font-size="1" text-anchor="middle" fill="#e8a33d">COM</text>`;
+    // socket + chip
+    s += `<rect x="${cu - 10.6}" y="-6" width="21.2" height="12" rx="0.6" fill="#222" stroke="#666" stroke-width="0.25"/>`;
+    s += `<rect x="${cu - 9.8}" y="-3.2" width="19.6" height="6.4" rx="0.4" fill="#0c0c0c" stroke="#444" stroke-width="0.2"/>`;
+    const nu = cu + g.f * NOTCH_U;
+    s += `<path d="M${S(nu, -1)} A1 1 0 0 ${mirror ? 1 : 0} ${S(nu, 1)}" fill="none" stroke="#888" stroke-width="0.25"/>`;
+    s += `<text x="${cu}" y="0.8" font-size="2.4" font-weight="700" text-anchor="middle" fill="#fff">${chip}</text>`;
+    s += `<text x="${cu}" y="2.6" font-size="0.9" text-anchor="middle" fill="#888">ULN2003AN</text>`;
+  }
+  // inputs (built): coloured wire from pin k up to the board edge and out, pull-down symbol (position not recorded)
+  for (const chip of ['C', 'A', 'B']) for (let k = 1; k <= 7; k++) {
+    const p = B.chips[chip].pins[k];
+    if (!p) continue;
+    const [u, v] = g.pin(chip, k);
+    s += `<path d="M${S(u, v)} L${S(u, -W - 4)}" stroke="${p.color[1]}" stroke-width="0.55" fill="none"/>`;
+    s += `<rect x="${u - 0.45}" y="-11.3" width="0.9" height="2.8" fill="none" stroke="#e8c547" stroke-width="0.18" stroke-dasharray="0.4 0.25"/>`;
+    s += `<text transform="translate(${u + 0.45},${-W - 4.6}) rotate(-90)" font-size="1.25">${p.mcu} · ${p.cn}</text>`;
+  }
+  // outputs (plan): pin 17-k -> JST pin
+  for (const j of Object.values(B.jst)) for (const p of j.pins) {
+    if (!p.chip) continue;
+    const a = g.pin(p.chip, 17 - p.out), b = g.jst(j.name, p.no);
+    const midV = j.name === 'OUT7' ? 7.6 + 'ABC'.indexOf(p.chip) * 0.6 : 4.4 + p.no * 0.45;
+    s += `<path d="M${S(...a)} L${S(a[0], midV)} L${S(b[0], midV)} L${S(...b)}" stroke="#8cf" stroke-width="0.3" fill="none" ${j.name === 'OUT7' ? 'stroke-dasharray="0.7 0.4"' : ''}/>`;
+  }
+  // JST headers
+  for (const j of Object.values(B.jst)) {
+    const [u0, u1] = g.jstBox(j.name);
+    s += `<rect x="${u0}" y="9.6" width="${u1 - u0}" height="5.75" fill="#f2f0e6" stroke="#e8c547" stroke-dasharray="0.6 0.4" stroke-width="0.2" opacity="0.95"/>`;
+    s += `<text x="${(u0 + u1) / 2}" y="14.9" font-size="1.3" font-weight="700" text-anchor="middle" fill="#222">JST ${j.name}</text>`;
+    for (const p of j.pins) {
+      const [u, v] = g.jst(j.name, p.no);
+      const k = p.chip ? chipOfJst(p) : null;
+      s += `<rect class="pin" data-j="${j.name}${p.no}" ${k ? `data-k="${k}"` : ''} x="${u - 0.6}" y="${v - 0.6}" width="1.2" height="1.2" fill="#c9a227" stroke="#333" stroke-width="0.15"/>`;
+      s += `<text x="${u}" y="${v - 0.9}" font-size="0.9" text-anchor="middle" fill="#333">${p.no}</text>`;
+      s += `<path d="M${S(u, v + 3.4)} L${S(u, W + 8)}" stroke="${p.target ? '#b05fd8' : '#444'}" stroke-width="0.5" fill="none"/>`;
+      if (p.target) s += `<path d="M${S(u, v + 3.4)} L${S(u, W + 8)}" stroke="#fff" stroke-width="0.5" stroke-dasharray="0.5 0.7" fill="none"/>`;
+      s += `<text transform="translate(${u + 0.45},${W + 8.6}) rotate(90)" font-size="1.25" ${p.target ? '' : 'fill="#777"'}>${p.chip}${p.out} → ${p.target ? short(p.target) : 'frei'}</text>`;
+    }
+  }
+  // chip pins (clickable), numbered
+  for (const chip of ['C', 'A', 'B']) for (let n = 1; n <= 16; n++) {
+    const [u, v] = g.pin(chip, n);
+    const p = B.chips[chip].pins[n];
+    const fill = n === 8 ? '#777' : n === 9 ? '#e8a33d' : n <= 7 ? p?.color?.[1] ?? '#555' : '#c0c0c0';
+    s += `<circle class="pin" data-k="${key(chip, n)}" cx="${u}" cy="${v}" r="0.75" fill="${fill}" stroke="#000" stroke-width="0.15"/>`;
+    s += `<text x="${u}" y="${v + (n <= 8 ? -1.2 : 2)}" font-size="0.85" text-anchor="middle" fill="#bbb">${n}</text>`;
+  }
+  const svg = document.getElementById('board');
+  svg.setAttribute('viewBox', `${-L - 4} ${-W - 26} ${BOARD.l + 8} ${BOARD.w + 61}`);
+  svg.innerHTML = s;
+  svg.querySelectorAll('.pin').forEach((el) => el.addEventListener('click', () => select(el.dataset.k ?? null, el.dataset.j ?? null)));
+  mark();
+}
+
+function describe(k) {
+  const chip = k[0], n = +k.slice(1), p = B.chips[chip].pins[n];
+  if (!p) return `${chip} Pin ${n}: im Plan unbelegt`;
+  if (p.kind === 'gnd') return `<b>${chip} Pin 8 = GND</b> – mit allen Pull-downs auf dem langen weißen Kabel zum Massebolzen (gebaut).`;
+  if (p.kind === 'com') return `<b>${chip} Pin 9 = COM</b> – weißes Kabel, mit den anderen beiden zur 12-V-Leitung FK1 (+12V_STEUER).`;
+  if (p.kind === 'in') {
+    const o = B.chips[chip].pins[17 - p.k];
+    return `<b>${chip} IN${p.k} (Pin ${n})</b> · Ader <span class="sw" style="background:${p.color[1]}"></span>${p.color[0]} von <b>${p.mcu} · ${p.cn}</b>, Pull-down 100 k${chip === 'C' && p.k === 1 ? ' (hier der nachgelötete 10 k)' : ''} · gegenüber Pin ${17 - p.k} = OUT${p.k} → ${o?.jst ? `JST ${o.jst.jst}/${o.jst.no} → ${o.jst.target ?? 'frei'}` : '?'}`;
+  }
+  const j = p.jst;
+  return `<b>${chip} OUT${p.out} (Pin ${n})</b> → <b>JST ${j.jst}/${j.no}</b> → ${j.target ? `${j.target}, ${j.targetPin}` : 'frei'}${j.wire ? `<br><span class="hint">${j.wire}</span>` : ''}`;
+}
+
+function select(k, j) {
+  sel = { k, j };
+  const info = document.getElementById('info');
+  if (k) info.innerHTML = describe(k);
+  else if (j) info.innerHTML = `JST ${j}: frei`;
+  mark();
+  document.querySelector(`#tab tr[data-k="${k}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+
+function mark() {
+  const ks = new Set();
+  if (sel?.k) {
+    const chip = sel.k[0], n = +sel.k.slice(1);
+    ks.add(sel.k);
+    if (n <= 7) ks.add(chip + (17 - n));
+    if (n >= 10 && n <= 16) ks.add(chip + (17 - n));
+  }
+  document.querySelectorAll('#board .pin').forEach((el) => el.classList.toggle('sel', ks.has(el.dataset.k) || (sel?.j && el.dataset.j === sel.j)));
+  document.querySelectorAll('#tab tbody tr, #jsttab tbody tr').forEach((tr) => tr.classList.toggle('hl', ks.has(tr.dataset.k)));
+}
+
+// tables
+const rows = [];
+for (const chip of ['A', 'B', 'C']) for (let k = 1; k <= 7; k++) {
+  const i = B.chips[chip].pins[k], o = B.chips[chip].pins[17 - k];
+  const j = o?.jst;
+  rows.push(`<tr data-k="${chip}${k}"><td><b>${chip}</b></td><td>IN${k} (${k})</td><td><span class="sw" style="background:${i?.color[1]}"></span>${i?.color[0] ?? '?'}</td><td>${i?.mcu ?? '?'} · ${i?.cn ?? '?'}</td>` +
+    `<td>OUT${k} (${17 - k})</td><td>${j ? `<b>${j.jst}/${j.no}</b>` : '–'}</td><td>${j?.target ?? '<span class="hint">frei</span>'}</td><td class="hint">${j?.color ?? ''}</td></tr>`);
+}
+document.querySelector('#tab tbody').innerHTML = rows.join('');
+document.querySelector('#jsttab tbody').innerHTML = ['A', 'B', 'C', 'OUT7'].flatMap((n) => (B.jst[n]?.pins ?? []).map((p) =>
+  `<tr data-k="${p.chip ? chipOfJst(p) : ''}"><td><b>JST ${n}</b></td><td>${p.no}</td><td>${p.chip} OUT${p.out} (Pin ${17 - p.out})</td><td>${p.target ? `${p.target} · ${p.targetPin}` : '<span class="hint">frei</span>'}</td></tr>`)).join('');
+document.querySelectorAll('#tab tbody tr, #jsttab tbody tr').forEach((tr) => tr.addEventListener('click', () => tr.dataset.k && select(tr.dataset.k, null)));
+
+const bt = document.getElementById('top'), bb = document.getElementById('bottom');
+bt.onclick = () => { mirror = false; bt.classList.add('on'); bb.classList.remove('on'); draw(); };
+bb.onclick = () => { mirror = true; bb.classList.add('on'); bt.classList.remove('on'); draw(); };
+draw();
+</script>
+</body>
+</html>
