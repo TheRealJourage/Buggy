@@ -178,21 +178,22 @@ function panel(id) {
   if (id === 'probe') {
     const P = L.probe;
     h += `<h2>Lochbild-Probe Speeduino</h2>
-      <div>Nur die ${P.n} Dome für den Mega auf einem Leiterrahmen. Prüft Lochbild, Mutterschlitz, Freistich und Schraube am echten Mega, <b>bevor</b> Wanne S gedruckt wird.</div>
+      <div>${P.n} Dome mit Stiften für den Mega auf einem Leiterrahmen. Der Speeduino bleibt auf dem Mega; der Mega wird nur aufgesteckt, <b>geschraubt wird der Speeduino</b> an seinen eigenen Löchern.</div>
+      <div class="hyp" style="margin-top:6px">${P.shield_holes.length ? '' : 'Noch offen: Lage der Speeduino-Löcher. Die offiziellen Platinen v0.4.3d und v0.4.4d haben keine eigenen Befestigungslöcher → am eigenen Board messen. Erst danach drucken.'}</div>
       <h3>Maße</h3><table>
       <tr><td>Größe (L × B × H)</td><td class="r">${P.size.map(fmt).join(' × ')} mm</td></tr>
       <tr><td>Volumen</td><td class="r">${fmt(P.volume_cm3)} cm³</td></tr>
-      <tr><td>Rahmen / Dom</td><td class="r">${fmt(P.plate)} / ${fmt(P.standoff)} mm</td></tr>
-      <tr><td>Schrauben</td><td class="r">${P.n} × ${P.nut} × ${P.screw_len} + ${P.n} Muttern</td></tr>
+      <tr><td>Rahmen / Dom unter dem Mega</td><td class="r">${fmt(P.plate)} / ${fmt(P.standoff)} mm</td></tr>
+      <tr class="hyp"><td>Stift Ø ${fmt(P.peg.d)} im Mega-Loch Ø 3,2, ${fmt(P.peg.h)} hoch (Spiel für PETG geschätzt)</td><td class="r">Hypothese</td></tr>
+      <tr class="hyp"><td>Abstand Mega-Oberseite → Speeduino-Unterseite</td><td class="r">${fmt(P.shield_gap)} mm, Hypothese</td></tr>
       <tr class="hyp"><td>Lage der Header-Stifte D21 und A6 aus dem Rastermaß (SCL aus der Quelle)</td><td class="r">Hypothese</td></tr>
       </table>
       <h3>Download</h3>${dl(P.file)}
       <h3>Am Mega prüfen</h3>` + checklist('probe', [
-        'Alle 6 Löcher fluchten mit den Mega-Löchern (Mega von unten auf die Dome legen)',
-        `Mutter ${P.nut} rutscht in jeden Schlitz und dreht sich nicht mit`,
+        'Mega rutscht auf alle 6 Stifte, ohne zu klemmen und ohne viel Spiel',
         'Header-Stifte unter dem Mega stoßen nicht auf (goldene Stifte, Freistiche oben in 3 Domen)',
-        `Schraube ${P.nut} × ${P.screw_len} greift voll in die Mutter`,
         'Mega liegt plan auf allen 6 Domen',
+        'Speeduino-Dome treffen die Speeduino-Löcher, Schrauben greifen',
       ]) + '<div style="margin-top:6px">Was nicht passt, an Claude melden. Wanne S wird dann angepasst.</div>';
   } else if (id === 'schott') {
     h += `<h2>Schott</h2><div>Eigenes Druckteil unter dem Flansch in Höhe der Lüfterwand. Es verhindert, dass die Luft am Lüfter vorbei kurzschließt. Wird <b>vor</b> Wanne U eingesetzt, Fuß auf den Boden.</div><h3>Download</h3>${dl('schott')}`;

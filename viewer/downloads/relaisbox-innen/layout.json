@@ -52,13 +52,13 @@
     {
      "key": "speeduino",
      "name": "Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)",
-     "screw": "M3 in die Mega-Loecher (D3.2), Mutter seitlich im Dom; Mega vor dem Shield verschrauben",
+     "screw": "Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)",
      "note": "IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar",
      "standoff": 6.0,
      "top": 58.5,
-     "nut": "M3",
+     "nut": null,
      "n": 6,
-     "screw_len": 8
+     "screw_len": null
     }
    ],
    "free": []
@@ -205,16 +205,21 @@
  "probe": {
   "file": "probe-speeduino",
   "size": [
-   91.5,
-   57.3,
-   8.0
+   89.5,
+   55.3,
+   10.6
   ],
-  "volume_cm3": 4.9,
+  "volume_cm3": 5.0,
   "plate": 2.0,
   "standoff": 6.0,
-  "nut": "M3",
+  "peg": {
+   "d": 2.8,
+   "h": 2.6,
+   "chamfer": 0.6
+  },
   "n": 6,
-  "screw_len": 8,
+  "shield_holes": [],
+  "shield_gap": 11.0,
   "holes": [
    [
     -36.53,

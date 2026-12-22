@@ -19,7 +19,7 @@ import json
 import math
 from pathlib import Path
 
-from build123d import Axis, Box, Cylinder, Pos, export_step, export_stl, Polygon, extrude
+from build123d import Axis, Box, Cone, Cylinder, Pos, export_step, export_stl, Polygon, extrude
 
 OUT = Path(__file__).resolve().parent.parent / 'viewer' / 'downloads' / 'relaisbox-innen'
 
@@ -50,6 +50,11 @@ NUTS = {'M2': dict(d=2.4, af=4.0, h=1.6, boss=7.0), 'M3': dict(d=3.4, af=5.5, h=
 NUT_CEIL = 2.5                  # boss material between nut slot and PCB
 PIN_KEEP = dict(r=1.4, h=2.5)   # relief in a boss top around a through-hole pin of the board above (pin + solder, Hypothese)
 SCREWS = (6, 8, 10, 12, 16, 20, 25)
+# User 2026-12-22: the Speeduino stays on the Mega. The Mega only sits on printed pegs in its 6 holes (not screwed);
+# the Speeduino shield is screwed at its own holes. Peg diameter vs. hole 3.2 = Hypothese, check on the probe.
+PEG = dict(d=2.8, h=2.6, chamfer=0.6)
+SHIELD_GAP = 11.0               # Mega PCB top -> shield PCB bottom, Hypothese (.research-relaisbox-mech.md 1.7), measure
+SHIELD_HOLES = []               # shield frame (0..100); v0.4.3d/v0.4.4d PCB files have none -> user measures his board
 GAP = 8.0                       # air gap under the trays (runners)
 FT = 4.0                        # tray floor (4 mm: room for M3 nut traps)
 WT = 2.4                        # wall thickness (6 perimeters at 0.4)
@@ -72,9 +77,9 @@ CN7_C, CN7_HOLE = (-26.5, -18.2), (27.45, 37.95)
 PARTS = {
     'speeduino': dict(
         name='Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)', rot=-90,
-        holes=[(hx - 50, hy - 50) for hx, hy in MEGA_HOLES], nut='M3', pcb=1.6, standoff=6.0,
+        holes=[(hx - 50, hy - 50) for hx, hy in MEGA_HOLES], peg=True, pcb=1.6, standoff=6.0,
         pins=[(px - 50, py - 50) for px, py in MEGA_PINS],
-        screw='M3 in die Mega-Loecher (D3.2), Mutter seitlich im Dom; Mega vor dem Shield verschrauben',
+        screw='Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)',
         env=[(-50.53, 51.07, -20.8, 32.54, 0, 1.6), (-56.84, -41.09, 11.4, 23.2, 1.6, 12.6),
              (-50.0, 50.0, -50.0, 50.0, 12.6, 14.2), (-50.0, 50.0, -50.0, 50.0, 14.2, 39.0)],
         vent=True, note='IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar'),
@@ -268,7 +273,11 @@ def bosses(p, z0):
     top = z0 + p['standoff']
     for hx, hy in p['holes']:
         x, y = to_box(p, hx, hy)
-        if p.get('nut'):
+        if p.get('peg'):
+            adds.append(cyl(7.0, p['standoff'], x, y, z0))
+            adds.append(cyl(PEG['d'], PEG['h'] - PEG['chamfer'], x, y, top))
+            adds.append(Pos(x, y, top + PEG['h'] - PEG['chamfer'] / 2) * Cone(PEG['d'] / 2, PEG['d'] / 2 - PEG['chamfer'], PEG['chamfer']))
+        elif p.get('nut'):
             n = NUTS[p['nut']]
             adds.append(cyl(n['boss'], p['standoff'], x, y, z0))
             cuts.append(cyl(n['d'], p['standoff'] + 2, x, y, z0 - 1))
@@ -437,8 +446,8 @@ def checks(trays, solids):
                 rep(True, f'{t["key"]}/{p["key"]}: Schraube {p["nut"]} x {L} (noetig {need:.1f} mm), {len(p["holes"])} Stueck + Muttern')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
-                d = NUTS[p['nut']]['d'] if p.get('nut') else p['pilot']
-                rep(dmin - PIN_KEEP['r'] >= d / 2 + 0.4, f'{t["key"]}/{p["key"]}: Freistich fuer Stift bei ({u:.1f}, {v:.1f}) laesst {dmin - PIN_KEEP["r"] - d / 2:.2f} mm Wand am Schraubloch')
+                d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p['pilot'])
+                rep(dmin - PIN_KEEP['r'] >= d / 2 + 0.4, f'{t["key"]}/{p["key"]}: Freistich fuer Stift bei ({u:.1f}, {v:.1f}) laesst {dmin - PIN_KEEP["r"] - d / 2:.2f} mm zum Loch bzw. Stift')
     rep(OPEN_Y_OUT < STUD['y'] - STUD['boss'] / 2, f'Bolzen bei y {STUD["y"]:.0f}: Mutter von oben erreichbar (nicht unter dem Flansch)')
     return ok, res
 
@@ -489,8 +498,8 @@ if __name__ == '__main__':
     export_stl(Pos(0, 0, 2.0 - MOUNT_Z) * sum(env[1:], env[0]), str(OUT / 'huelle-probe-speeduino.stl'))
     lj = layout_json(trays, solids)
     lj['probe'] = dict(file='probe-speeduino', size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)],
-                       volume_cm3=round(pr.volume / 1000, 1), plate=2.0, standoff=sp['standoff'], nut=sp['nut'],
-                       n=len(sp['holes']), screw_len=screw_len(sp)[0],
+                       volume_cm3=round(pr.volume / 1000, 1), plate=2.0, standoff=sp['standoff'], peg=PEG,
+                       n=len(sp['holes']), shield_holes=SHIELD_HOLES, shield_gap=SHIELD_GAP,
                        holes=[[round(u, 2), round(v, 2)] for u, v in sp['holes']],
                        pins=[[round(u, 2), round(v, 2)] for u, v in sp['pins']])
     (OUT / 'layout.json').write_text(json.dumps(lj, indent=1, ensure_ascii=False))
