@@ -208,3 +208,107 @@ export const PEDALS = [
   { name: 'Bremse', x: 1010, measured: false },
   { name: 'Gas', x: 900, measured: false },
 ].map((p) => ({ ...p, w: 25, y0: FLOOR_Y + 30, h: 210, z: 1660, lean: 12 }));
+
+// --- cable routes (Kabelbaum-Übersicht.md „Leitungswege“). Left = +X, right = −X (driving direction +Z).
+// A point 'plug:<id>' is the box plug from relaisbox-plan.json. Everything not named in `src` is an assumption by Claude.
+export const BATTERY = { region: [1270, 990, -470, 1445, 1180, -190], note: 'links neben der Box, vor dem Motor (Kabelbaum-Übersicht.md); Maße und genaue Lage Annahme' };
+const F = 1005;                     // cable height along the floor tubes
+export const ROUTES = [
+  // measured = length the user measured on the vehicle, cable = length of a bought cable; both are shown next to the drawn length
+  {
+    id: 'front', name: 'Box ↔ Front (X1B, X7, CAN, USB Tacho-Pi)', color: '#f2c14e', measured: 2.2,
+    src: 'ein Kabelbaum Box → vorn (User 2026-12-17), ca. 2,20 m (gemessen 2026-12-13); Abzweige nach 40 und 100 cm (Halle 2026-12-18)',
+    guess: 'Seite links am Bodenrohr und Lage X1 an der Spritzwand angenommen',
+    pts: ['plug:d_x1b', [1205, F, -500], [1265, F, -500], [1265, F, 360], [1215, F, 1165], [1170, F, 1700], [1100, 1060, 1735]],
+  },
+  { id: 'fern', name: 'Abzweig X1B/9 Zusatz-Fernlicht', color: '#f2c14e', branchOf: 'front', at: 0.4, measuredAt: 0.4,
+    src: 'Austritt nach 40 cm (Halle 2026-12-18)', guess: 'Lampe und Weg ab Austritt unbekannt, nur Stummel', rel: [[100, 0, 0]] },
+  { id: 'offroad', name: 'Abzweig X1B/10 Offroad Mitte', color: '#f2c14e', branchOf: 'front', at: 1.0, measuredAt: 1.0,
+    src: 'Austritt nach 100 cm, Stange Beifahrer 50 cm höher (Halle 2026-12-18)', guess: '', rel: [[0, 500, 0]] },
+  { id: 'lenk', name: 'Abzweig X7 + CAN → Lenksäulen-Box', color: '#f2c14e', branchOf: 'front', atZ: 1200,
+    src: 'X7 und CAN enden an der Lenkbox (Kabelbaum-Übersicht.md)', guess: 'Abzweigpunkt angenommen', abs: [[1020, 1420, 1260]] },
+  {
+    id: 'x2', name: 'X2 Kl. 15 16 mm² → Front-Sicherungsblock', color: '#e05a4f',
+    src: 'Box → Front-Sicherungsblock (Kabelbaum-Übersicht.md)', guess: 'Weg wie der Front-Strang angenommen, Lage Sicherungsblock unbekannt',
+    pts: ['plug:d_x2', [1106, F - 20, -500], [1240, F - 20, -510], [1240, F - 20, 360], [1190, F - 20, 1165], [1145, F - 20, 1700]],
+  },
+  {
+    id: 'x3', name: 'X3 Box → Heck (Verlängerung)', color: '#4fb0e0', measured: 1.4,
+    src: 'rechts rum um den Motor (Kabelbaum-Übersicht.md), ca. 1,4 m ab Box (gemessen 2026-12-19), Stecker auf Motorhöhe',
+    guess: 'Weg angenommen; Stecker dort eingezeichnet, wo die gemessenen 1,4 m auf diesem Weg enden',
+    pts: ['plug:d_x3', [1172, F, -500], [760, F, -500], [470, F, -640], [450, 1100, -900], [450, 1100, -1240]],
+  },
+  {
+    id: 'heck', name: 'Heckkabelbaum (verbaut)', color: '#4fb0e0',
+    src: 'rechts rum (Kabelbaum-Übersicht.md), verbaut', guess: 'Verlauf hinter dem Stecker angenommen',
+    pts: [[450, 1100, -1240], [450, 1100, -1560], [200, 1200, -1620], [1820, 1200, -1620]],
+  },
+  {
+    id: 'x8', name: 'X8 Anhängersteckdose → Box (eigener Kabelbaum)', color: '#8fd16a', cable: 2.0,
+    src: 'eigener Kabelbaum, 2-m-Kabel reicht bis zur Box (User 2026-12-20), rechts rum wie alle Signalleitungen',
+    guess: 'Lage Steckdose an der AHK angenommen',
+    pts: ['plug:d_x8', [1209, F + 20, -510], [740, F + 20, -510], [440, F + 20, -650], [430, F + 20, -1560], [1010, 1000, -1660]],
+  },
+  {
+    id: 'x5', name: 'X5 Motorkabelbaum', color: '#c47ee0',
+    src: 'Sammelpunkt mittig vor dem Motor unten → unter den Beifahrersitz in die Box (Kabelbaum-Übersicht.md)', guess: 'Weg in den Motor angenommen',
+    pts: ['plug:d_x5', [890, 965, -500], [1010, 960, -690], [1000, 1100, -900]],
+  },
+  {
+    id: 'tank', name: 'Signale: Tankgeber', color: '#9aa3ad',
+    src: 'Tank = Kiste hinter dem Beifahrersitz (User 2026-11-04)', guess: 'Weg angenommen',
+    pts: ['plug:d_sig', [826, F, -500], [800, 1000, -600]],
+  },
+  {
+    id: 'bat', name: 'Batterie Kl. 30 → Box', color: '#e05a4f',
+    src: 'Batterie links neben der Box (Kabelbaum-Übersicht.md)', guess: 'Pol-Lage angenommen',
+    pts: ['plug:d_bat', [1139, F, -500], [1290, 1100, -480]],
+  },
+  {
+    id: 'winde', name: 'Seilwinde → Batterie (2 dicke Kabel)', color: '#ff8a3d',
+    src: 'links rum um den Motor direkt zur Batterie, nicht durch die Box (Festgelegt User 2026-10-24)', guess: 'Lage der Winde am Heck angenommen',
+    pts: [[1010, 1050, -1660], [1780, 1050, -1600], [1820, 1050, -700], [1440, 1100, -480]],
+  },
+];
+
+const plugPos = (plan, id) => {
+  const c = plan.components.find((x) => x.id === id);
+  if (!c) throw new Error(`plug ${id} not in relaisbox-plan.json`);
+  const [x0, y0, x1, y1] = c.rect;
+  return boxToModel((x0 + x1) / 2, (y0 + y1) / 2, 40);
+};
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+export const polyLength = (pts) => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
+function pointAt(pts, m) {
+  let left = m;
+  for (let i = 1; i < pts.length; i++) {
+    const d = dist(pts[i - 1], pts[i]);
+    if (left <= d) return pts[i - 1].map((v, k) => v + (pts[i][k] - v) * (left / d));
+    left -= d;
+  }
+  return pts[pts.length - 1];
+}
+function pointAtZ(pts, z) {
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if ((a[2] - z) * (b[2] - z) <= 0 && a[2] !== b[2]) return a.map((v, k) => v + (b[k] - v) * ((z - a[2]) / (b[2] - a[2])));
+  }
+  return pts[pts.length - 1];
+}
+
+// Model points (mm) and lengths (m) of every route.
+export function resolveRoutes(plan) {
+  const out = {};
+  for (const r of ROUTES) {
+    let pts;
+    if (r.branchOf) {
+      const base = out[r.branchOf].points;
+      const start = r.atZ != null ? pointAtZ(base, r.atZ) : pointAt(base, r.at * 1000);
+      pts = [start, ...(r.abs || r.rel.map((d) => start.map((v, k) => v + d[k])))];
+    } else {
+      pts = r.pts.map((p) => (typeof p === 'string' ? plugPos(plan, p.slice(5)) : p));
+    }
+    out[r.id] = { ...r, points: pts, length: polyLength(pts) / 1000 };
+  }
+  return out;
+}

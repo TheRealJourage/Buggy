@@ -35,6 +35,10 @@
   .lbl:hover, .lbl.sel { background: #ffd479; color: #111; border-color: #ffd479; }
   .lbl.dim { opacity: .3; }
   .lbl .dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 3px; }
+  .rt { padding: 8px 9px; margin: 6px 0; border-radius: 6px; background: #22252a; border-left: 5px solid #555; cursor: pointer; }
+  .rt:hover { background: #2c3036; } .rt.sel { outline: 2px solid #ffd479; }
+  .rt b { color: #eee; display: block; } .rt .len { color: #ddd; font-size: 13px; margin: 2px 0; }
+  .rt .src { color: #9a9ea6; font-size: 12px; } .rt .guess { color: #d9a95a; font-size: 12px; } .rt .bad { color: #ff8a7a; font-weight: 600; }
   #err { position: fixed; left: 20px; top: 70px; color: #f88; z-index: 3; }
   @media (max-width: 760px) {
     #bar { right: 10px; }
@@ -52,6 +56,7 @@
   <h1>Buggy – Übersicht</h1>
   <span id="kinds"></span>
   <input id="q" type="search" placeholder="Suchen …">
+  <button class="chip" id="cablesBtn">〰 Kabelwege</button>
 </div>
 <div id="cams">
   <button class="chip" data-cam="iso">Schräg</button>
@@ -68,14 +73,15 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { ZONES, WHOLE, KINDS, matches, BOX_AREAS, boxToModel, STEER, PEDALS } from './uebersicht.js';
+import { ZONES, WHOLE, KINDS, matches, BOX_AREAS, boxToModel, STEER, PEDALS, ROUTES, BATTERY, resolveRoutes } from './uebersicht.js';
 import { design } from './lenkbox.js';
 import { DEFAULT_PARAMS } from './lenkraum.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const zoneParam = new URLSearchParams(location.search).get('zone');
-const state = { zone: ZONES.some((z) => z.id === zoneParam) ? zoneParam : '', kind: '', q: '' };
+const state = { zone: ZONES.some((z) => z.id === zoneParam) ? zoneParam : '', kind: '', q: '', cables: new URLSearchParams(location.search).has('kabel'), route: '' };
+let routes = null; const routeMeshes = {}; const cableGroup = new THREE.Group();
 
 // --- filter chips
 $('kinds').innerHTML = `<button class="chip on" data-k="">Alle</button> ` + Object.entries(KINDS)
@@ -86,7 +92,8 @@ for (const b of $('kinds').querySelectorAll('button')) b.onclick = () => {
   render();
 };
 $('q').oninput = () => { state.q = $('q').value.trim(); render(); };
-$('back').onclick = () => select('');
+$('back').onclick = () => { if (state.cables) toggleCables(false); select(''); };
+$('cablesBtn').onclick = () => toggleCables(!state.cables);
 
 // --- page list
 const pageHtml = (p) => `<a class="pg" href="${p.f}" style="border-left-color:${KINDS[p.k].color}">
@@ -98,7 +105,46 @@ function groupHtml(g, id) {
     ${g.detail ? `<a class="detail" href="${g.detail}">${esc(g.short)} im Detail öffnen → Gehäuse, Lastseite, Steuerseite, jedes Bauteil</a>` : ''}
     ${g.doc ? `<div class="doc">Vault: ${esc(g.doc)}</div>` : ''}${g.note ? `<div class="warn">${esc(g.note)}</div>` : ''}${ps.map(pageHtml).join('')}`;
 }
+const m2 = (v) => v.toFixed(2).replace('.', ',') + ' m';
+function routesHtml() {
+  if (!routes) return '<p style="color:#888">Kabelwege nicht geladen.</p>';
+  return `<h2>Kabelwege <small>Entwurf Claude</small></h2>
+    <div class="doc">Zum Abgleich mit dem Fahrzeug. Grau = belegt durch Notiz/Messung, orange = Annahme von Claude. Links/rechts in Fahrtrichtung. Vault: Kabelbaum-Übersicht.md „Leitungswege“.</div>
+    ${Object.values(routes).map((r) => {
+      const ref = r.measured ?? r.cable ?? r.measuredAt;
+      const drawn = r.measuredAt != null ? r.at : r.length;
+      const bad = ref != null && Math.abs(drawn - ref) / ref > 0.1;
+      const len = r.measuredAt != null ? `Austritt nach ${m2(r.measuredAt)} ab Box (gemessen, so eingezeichnet)`
+        : `gezeichnet ${m2(r.length)}${r.measured != null ? ` · gemessen ${m2(r.measured)}` : ''}${r.cable != null ? ` · Kabel ${m2(r.cable)}` : ''}`;
+      return `<div class="rt ${state.route === r.id ? 'sel' : ''}" data-r="${r.id}" style="border-left-color:${r.color}">
+        <b>${esc(r.name)}</b><div class="len">${len}${bad ? ' <span class="bad">⚠ passt nicht zur Messung – Weg prüfen</span>' : ''}</div>
+        <div class="src">${esc(r.src)}</div>${r.guess ? `<div class="guess">Annahme: ${esc(r.guess)}</div>` : ''}</div>`;
+    }).join('')}
+    <div class="doc" style="margin-top:10px">Batterie: ${esc(BATTERY.note)}. Nicht eingezeichnet, weil Lage offen: X6 ABS-Fühler hinten, X4 Rückfahrkamera, Anlasser Kl. 50, Motor-Gruppe, Masseband.</div>`;
+}
+function toggleCables(on) {
+  state.cables = on; state.route = '';
+  if (on) state.zone = '';
+  const u = new URL(location); on ? u.searchParams.set('kabel', '1') : u.searchParams.delete('kabel'); u.searchParams.delete('zone');
+  history.replaceState(null, '', u);
+  render(); $('panel').scrollTop = 0; setCam('iso');
+}
 function render() {
+  $('cablesBtn').classList.toggle('on', state.cables);
+  cableGroup.visible = state.cables;
+  for (const [id, m] of Object.entries(routeMeshes)) {
+    const dim = state.route && id !== state.route;
+    m.material.opacity = dim ? 0.15 : 1; m.material.transparent = dim; m.material.depthWrite = !dim;
+  }
+  if (state.cables) {
+    $('list').innerHTML = routesHtml();
+    $('back').style.display = 'inline-block';
+    for (const el of $('list').querySelectorAll('.rt')) el.onclick = () => { state.route = state.route === el.dataset.r ? '' : el.dataset.r; render(); if (state.route) focusRoute(routes[state.route]); };
+    for (const z of ZONES) { labels[z.id].classList.add('dim'); labels[z.id].classList.remove('sel'); }
+    for (const m of Object.values(boxes)) m.visible = false;
+    fadeModel(true);
+    return;
+  }
   const groups = state.zone ? ZONES.filter((z) => z.id === state.zone) : [...ZONES, { ...WHOLE, id: 'whole', doc: 'Kabelbaum-Übersicht.md' }];
   $('list').innerHTML = groups.map((g) => groupHtml(g, g.id)).join('') || '<p style="color:#888">Keine Seite passt zum Filter.</p>';
   $('back').style.display = state.zone ? 'inline-block' : 'none';
@@ -189,8 +235,33 @@ try {
     const [x0, y0, x1, y1] = c.rect;
     add(x0, y0, x1, y1, 3, 3 + HEIGHT[c.side], new THREE.Color(BOX_AREAS[c.side].color).getHex());
   }
+  routes = resolveRoutes(plan);
+  for (const r of Object.values(routes)) {
+    const path = new THREE.CurvePath();
+    for (let i = 1; i < r.points.length; i++) path.add(new THREE.LineCurve3(new THREE.Vector3(...r.points[i - 1]), new THREE.Vector3(...r.points[i])));
+    const rad = r.id === 'winde' ? 11 : r.id === 'x2' || r.id === 'bat' ? 9 : 7;
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 24 * r.points.length, rad, 8, false), new THREE.MeshStandardMaterial({ color: r.color, roughness: 0.5, emissive: r.color, emissiveIntensity: 0.25 }));
+    cableGroup.add(mesh); routeMeshes[r.id] = mesh;
+  }
+  // direction words on the floor so left/right can be checked against the vehicle
+  const word = (text, x, z) => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const g = c.getContext('2d'); g.font = 'bold 70px system-ui'; g.fillStyle = '#ffd479'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); sp.scale.set(520, 130, 1); sp.position.set(x, 960, z); cableGroup.add(sp);
+  };
+  word('LINKS', 2250, 0); word('RECHTS', -230, 0); word('FRONT ↑', 1010, 2500); word('HECK', 1010, -1950);
+  const [bx0, by0, bz0, bx1, by1, bz1] = BATTERY.region;
+  const bat = new THREE.Mesh(new THREE.BoxGeometry(bx1 - bx0, by1 - by0, bz1 - bz0), new THREE.MeshStandardMaterial({ color: 0x3a3f46, transparent: true, opacity: 0.8 }));
+  bat.position.set((bx0 + bx1) / 2, (by0 + by1) / 2, (bz0 + bz1) / 2); cableGroup.add(bat);
 } catch (e) {
   $('err').textContent = 'Relaisbox-Plan nicht geladen: ' + e.message;
+}
+function focusRoute(r) {
+  const b = new THREE.Box3(); for (const p of r.points) b.expandByPoint(new THREE.Vector3(...p));
+  const c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3()).length();
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(c); camera.position.copy(c).addScaledVector(dir, Math.min(3400, Math.max(1200, size * 1.8))); controls.update();
 }
 
 // steering column box: same design() as lenksaeule.html, mapped u -> +Z, y -> +X, z -> +Y
@@ -227,6 +298,7 @@ function lenkPart(q) {
   col.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); scene.add(col);
   const servo = new THREE.Mesh(new THREE.BoxGeometry(...STEER.servo.size), new THREE.MeshStandardMaterial({ color: 0x5b6573, roughness: 0.6 }));
   servo.position.set(...STEER.servo.at); scene.add(servo);
+  scene.add(cableGroup);
   for (const p of PEDALS) {
     const mat = new THREE.MeshStandardMaterial({ color: p.measured ? 0xd0d4da : 0x8a8f96, roughness: 0.5, transparent: !p.measured, opacity: p.measured ? 1 : 0.55 });
     const ped = new THREE.Group();

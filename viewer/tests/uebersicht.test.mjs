@@ -48,3 +48,15 @@ test('relay box detail: every part of the wiring plan has a short label and link
   assert.equal(linkInfo('strang.html?f=Box').t, 'Verkabelung: Farben, Längen, Stecker (Datei Relaisbox)');
   assert.ok(ZONES.find((z) => z.id === 'box').detail && existsSync(join(dir, 'uebersicht-relaisbox.html')));
 });
+
+test('cable routes resolve against the relay box plan; lengths are comparable to the measurements', async () => {
+  const { resolveRoutes } = await import('../uebersicht.js');
+  const plan = JSON.parse(readFileSync(join(dir, 'relaisbox-plan.json'), 'utf8'));
+  const R = resolveRoutes(plan);
+  for (const r of Object.values(R)) {
+    assert.ok(r.points.length >= 2 && r.points.every((p) => p.every(Number.isFinite)), r.id);
+    assert.ok(r.src, `${r.id}: every route names its source`);
+  }
+  assert.ok(Math.abs(R.x3.length - R.x3.measured) < 0.05, 'X3 connector sits where the measured 1.4 m end');
+  assert.equal(R.offroad.points[0][2] > R.fern.points[0][2], true, 'exit at 100 cm lies ahead of the exit at 40 cm');
+});
