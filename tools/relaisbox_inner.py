@@ -113,7 +113,8 @@ PARTS = {
         screw='Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)',
         env=[(-50.53, 51.07, -20.8, 32.54, 0, 1.6), (-56.84, -41.09, 11.4, 23.2, 1.6, 12.5),
              (-50.0, 50.0, -50.0, 50.0, 12.5, 14.1), (-50.0, 50.0, -50.0, 50.0, 14.1, 38.9)],
-        vent=True, note='IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar'),
+        fence=dict(t=2.4, clr=0.5, shelf=1.5, above=2.0),
+        vent=True, note='IDC J4 + USB-B zur Winkelwand; seit 2026-12-22 27 mm Richtung Aussenwand (Platz fuer USB-Stecker + Bogen), Seitenwaende mit Kante an 3 Seiten'),
     'nucleo': dict(
         name='Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)', rot=90,
         holes=[(CN7_C[0] + sx * CN7_HOLE[0], CN7_C[1] + sy * CN7_HOLE[1]) for sx in (-1, 1) for sy in (-1, 1)],
@@ -154,7 +155,7 @@ PARTS['nucleo']['peg_idx'] = tuple(i for i, (u, v) in enumerate(PARTS['nucleo'][
 # tray order from the rear; 'parts' = (part key, x offset from the tray centre, absolute y). U = filler (length None)
 TRAYS = [
     dict(key='S', name='Wanne Speeduino', length=110.0, comb=12.0,
-         parts=[('speeduino', 0.0, -88.0)], free=[]),
+         parts=[('speeduino', 0.0, -115.0)], free=[]),   # -88 -> -115 (User 2026-12-22: room for the USB plug)
     dict(key='N', name='Wanne Nucleo + ULN', length=161.0,   # 139 -> 161 (2026-12-22): ULN plugs in front of the notch at x = 0
          parts=[('nucleo', -4.0, -104.0), ('uln', 43.5, -46.5)], free=[]),
     dict(key='K', name='Wanne Kleinrelais / Dioden / Masse', length=69.0,
@@ -266,6 +267,8 @@ def build_tray(t):
         a, c = bosses(p, MOUNT_Z)
         adds += a
         cuts += c
+        if p.get('fence'):
+            adds += fence(p, MOUNT_Z)
         if p.get('vent'):
             cuts += vents(p)
     # free zones: M3 nut grid (trap underneath) + tie slots
@@ -399,6 +402,25 @@ def uln_model(z0):
         x9 = cu + 8.89
         wires.append(Pos(x9, b['w'] / 2 - 2, zt + 0.8) * Cylinder(0.8, 4.0).rotate(Axis.X, 90))
     return dict(board=board, chips=sum(chips[1:], chips[0]), jst=sum(jst[1:], jst[0]), wires=sum(wires[1:], wires[0]))
+
+
+def fence(p, z0):
+    """Side walls around the Speeduino shield (User 2026-12-22: not only the 3 screws carry the load). Walls on the
+    two shield edges v = +-50 with a shelf under the shield edge (Mega is narrower there) and on the outer edge u = +50
+    (Mega reaches the edge there: wall only, no shelf). The cable side (u = -50: USB-B, DC, IDC J4) stays open."""
+    f = p['fence']
+    st = z0 + p['standoff'] + p['stack']          # shield bottom
+    zt = st + 1.6 + f['above']
+    h = zt - z0
+    uo = MEGA_OUT[1] - 50 + f['clr']              # outer edge: past the Mega (51.07)
+    local = []
+    for sv in (-1, 1):
+        vw = sv * (50 + f['clr'] + f['t'] / 2)
+        local.append(box(50 + uo, f['t'], h, (uo - 50) / 2, vw, z0))
+        vs = sv * (50 + f['clr'] - (f['shelf'] + f['clr']) / 2)
+        local.append(box(100, f['shelf'] + f['clr'], st - z0, 0, vs, z0))
+    local.append(box(f['t'], 100 + 2 * (f['clr'] + f['t']), h, uo + f['t'] / 2, 0, z0))
+    return [Pos(p['x'], p['y'], 0) * s.rotate(Axis.Z, p['rot']) for s in local]
 
 
 def upper_screw(p):
@@ -597,6 +619,17 @@ def checks(trays, solids):
                 pu = [to_box(p, su * b['l'] / 2, 0)[0] for su in (-1, 1)]
                 rep(any(nx - NOTCH_CUT / 2 <= min(pu) and max(pu) <= nx + NOTCH_CUT / 2 for nx in cut),
                     f'{t["key"]}/{p["key"]}: Platine mit Steckern x {min(pu):.1f}..{max(pu):.1f} liegt im Wandschnitt ({NOTCH_CUT:.0f}) und im Ausschnitt der Winkelwand (80)')
+            if p.get('fence'):
+                fb = None
+                for w in fence(p, MOUNT_Z):
+                    bb = w.bounding_box()
+                    fb = [bb.min.X, bb.max.X, bb.min.Y, bb.max.Y] if fb is None else [min(fb[0], bb.min.X), max(fb[1], bb.max.X), min(fb[2], bb.min.Y), max(fb[3], bb.max.Y)]
+                rep(fb[0] >= t['body0'] - 0.5 and fb[1] <= t['body1'] + 0.5 and fb[2] >= TY0 + WT - 0.01,
+                    f'{t["key"]}/{p["key"]}: Seitenwaende x {fb[0]:.1f}..{fb[1]:.1f}, y {fb[2]:.1f}..{fb[3]:.1f} in der Wanne (an den Stirnwaenden angeschmolzen)')
+                sx, sy = t['stud']
+                rep(sy + STUD['boss'] / 2 + 1.0 <= fb[2] or sy - STUD['boss'] / 2 - 1.0 >= fb[3], f'{t["key"]}/{p["key"]}: Bolzen-Dom (y {sy:.0f}) {fb[2] - sy - STUD["boss"] / 2:.1f} mm neben der Aussenwand des Speeduino')
+                usb = max(to_box(p, u, v)[1] for u in (MEGA_JACKS[0][0] - 50,) for v in (MEGA_JACKS[0][2] - 50, MEGA_JACKS[0][3] - 50))
+                rep(TY1 - WT - usb >= 25, f'{t["key"]}/{p["key"]}: vor der USB-B-Buchse {TY1 - WT - usb:.1f} mm bis zur Wannenwand, {CH_Y_IN - usb:.1f} mm bis zur Winkelwand (Winkelstecker, Hypothese)')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
                 d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p.get('pilot', 3.0))

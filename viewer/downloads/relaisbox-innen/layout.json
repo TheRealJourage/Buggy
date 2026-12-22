@@ -37,7 +37,7 @@
    "size": [
     122.0,
     184.5,
-    30.5
+    34.1
    ],
    "stud": [
     -179.5,
@@ -53,7 +53,7 @@
      "key": "speeduino",
      "name": "Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)",
      "screw": "Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)",
-     "note": "IDC J4 + USB-B zur Winkelwand: Kabel entlang der Wand, USB von oben erreichbar",
+     "note": "IDC J4 + USB-B zur Winkelwand; seit 2026-12-22 27 mm Richtung Aussenwand (Platz fuer USB-Stecker + Bogen), Seitenwaende mit Kante an 3 Seiten",
      "standoff": 6.0,
      "top": 58.4,
      "nut": null,
