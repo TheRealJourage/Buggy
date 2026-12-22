@@ -57,7 +57,8 @@ test('cable routes resolve against the relay box plan; lengths are comparable to
     assert.ok(r.points.length >= 2 && r.points.every((p) => p.every(Number.isFinite)), r.id);
     assert.ok(r.src, `${r.id}: every route names its source`);
   }
-  assert.ok(Math.abs(R.x3.length - R.x3.measured) < 0.05, 'X3 connector sits where the measured 1.4 m end');
+  assert.deepEqual(R.x3.points.at(-1), R.heck.points[0], 'X3 ends where the rear harness begins');
+  assert.ok(R.offroad.at > R.fern.at, 'exit for Offroad Mitte lies further along the strand than the high beam exit');
   assert.equal(R.offroad.points[0][2] > R.fern.points[0][2], true, 'exit at 100 cm lies ahead of the exit at 40 cm');
 });
 

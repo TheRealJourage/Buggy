@@ -132,7 +132,12 @@ const swatch = (w) => `<span class="sw" style="background:${COLOR_CSS[w.color] ?
 function lenText(r) {
   const ref = r.measured ?? r.cable;
   if (ref != null && Math.abs(r.length - ref) / ref > 0.1) return `gezeichnet ${m2(r.length)} · ${r.measured != null ? 'gemessen' : 'Kabel'} ${m2(ref)} <span class="bad">⚠ passt nicht zur Messung – Weg prüfen</span>`;
-  return r.measuredAt != null ? `Austritt nach ${m2(r.measuredAt)} ab Box (gemessen, so eingezeichnet)`
+  if (r.measuredAt != null) {
+    const off = Math.abs(r.at - r.measuredAt) / r.measuredAt > 0.1;
+    return `Austritt gezeichnet ${m2(r.at)} ab Box · gemessen ${m2(r.measuredAt)}${off ? ' <span class="bad">⚠ passt nicht zur Messung</span>' : ''}`;
+  }
+  if (r.noLength) return 'Länge nicht vergleichbar (verzweigt)';
+  return r.measuredAt != null ? ''
     : `gezeichnet ${m2(r.length)}${r.measured != null ? ` · gemessen ${m2(r.measured)}` : ''}${r.cable != null ? ` · Kabel ${m2(r.cable)}` : ''}`;
 }
 function routeDetailHtml(r) {
@@ -347,7 +352,7 @@ function lenkPart(q) {
   }
 }
 
-const VIEWS = { iso: [4000, 2900, 3600], side: [6200, 1500, 300], top: [1010, 7600, 301] };
+const VIEWS = { iso: [4000, 2900, 3600], side: [-4200, 1500, 300], top: [1010, 7600, 301] };
 function setCam(k) { camera.position.set(...VIEWS[k]); controls.target.copy(CENTER); controls.update(); }
 function focusZone(z) {
   const dir = z.view ? new THREE.Vector3(...z.view).normalize() : camera.position.clone().sub(controls.target).normalize();

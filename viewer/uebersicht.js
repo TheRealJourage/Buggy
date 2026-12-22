@@ -231,11 +231,14 @@ export const ROUTES = [
     ],
     extra: 'USB-Kabel Speeduino → Tacho-Pi läuft laut Festlegung 2026-11-06 von der Box zur Lenksäule (Weg nicht festgelegt, keine Ader in den .harness-Dateien).',
   },
-  { id: 'fern', name: 'Abzweig X1B/9 Zusatz-Fernlicht', color: '#f2c14e', branchOf: 'front', at: 0.4, measuredAt: 0.4,
-    src: 'Austritt nach 40 cm (Halle 2026-12-18)', guess: 'Lampe und Weg ab Austritt unbekannt, nur Stummel', rel: [[-100, 0, 0]],
+  // Hoops in the STEP: hoop B behind the passenger at Z ≈ −535 (solids 116–119), hoop A behind the driver at Z ≈ 365 (105–108), right legs at X ≈ 643.
+  { id: 'fern', name: 'Abzweig X1B/9 Zusatz-Fernlicht', color: '#f2c14e', branchOf: 'front', near: [643, F, -535], measuredAt: 0.4,
+    src: 'Austritt nach 40 cm (Halle 2026-12-18); Fernlichter oben auf dem Bügel hinter dem Beifahrer, Kabel läuft dort nur hoch (User 2026-12-22)',
+    guess: 'Weg am rechten Bügelbein angenommen', abs: [[643, 1450, -535], [643, 1964, -535], [1020, 2111, -535]],
     wires: [{ n: 'X1B/9 Zusatz-Fernlicht', f: 'Strang', re: /^X1B /, to: /Zusatz-Fern/ }] },
-  { id: 'offroad', name: 'Abzweig X1B/10 Offroad Mitte', color: '#f2c14e', branchOf: 'front', at: 1.0, measuredAt: 1.0,
-    src: 'Austritt nach 100 cm, Stange Beifahrer 50 cm höher (Halle 2026-12-18)', guess: '', rel: [[0, 500, 0]],
+  { id: 'offroad', name: 'Abzweig X1B/10 Offroad Mitte', color: '#f2c14e', branchOf: 'front', near: [643, F, 365], measuredAt: 1.0,
+    src: 'Austritt nach 100 cm (Halle 2026-12-18); Offroad-Scheinwerfer oben auf dem Bügel hinter dem Fahrer, eigenes Lampenkabel am rechten Bein runter bis zum Kabelbaum (User 2026-12-22)',
+    guess: '', abs: [[643, 1450, 365], [643, 1970, 365], [1020, 2111, 365]],
     wires: [{ n: 'X1B/10 Offroad Mitte', f: 'Strang', re: /^X1B /, to: /Offroad Mitte/ }] },
   { id: 'lenk', name: 'Abzweig X7 + CAN → Lenksäulen-Box', color: '#f2c14e', branchOf: 'front', atZ: 1200,
     src: 'X7 und CAN enden an der Lenkbox (Kabelbaum-Übersicht.md)', guess: 'Abzweigpunkt angenommen', abs: [[1020, 1420, 1260]],
@@ -248,22 +251,23 @@ export const ROUTES = [
   },
   {
     id: 'x3', name: 'X3 Box → Heck (Verlängerung)', color: '#4fb0e0', measured: 1.4,
-    src: 'rechts rum um den Motor (Kabelbaum-Übersicht.md), ca. 1,4 m ab Box (gemessen 2026-12-19), Stecker auf Motorhöhe',
-    guess: 'Weg angenommen; Stecker dort eingezeichnet, wo die gemessenen 1,4 m auf diesem Weg enden',
-    pts: ['plug:d_x3', [1172, F, -500], [760, F, -500], [470, F, -640], [450, 1100, -900], [450, 1100, -1240]],
+    src: 'ca. 1,4 m ab Box (gemessen 2026-12-19); von der Box hoch und schräg nach hinten oben, dort beginnt der Heckkabelbaum (User 2026-12-22)',
+    guess: 'genauer Weg an der Schrägstrebe (STEP-Teil 62) angenommen',
+    pts: ['plug:d_x3', [1172, F, -500], [700, F, -500], [643, 1060, -540], [630, 1390, -709], [300, 1830, -1265]],
     wires: [{ n: 'X3 Verlängerung Box → Heck', f: 'Strang', re: /^X3 Box/ }],
   },
   {
     id: 'heck', name: 'Heckkabelbaum (verbaut)', color: '#4fb0e0',
-    src: 'rechts rum (Kabelbaum-Übersicht.md), verbaut', guess: 'Verlauf hinter dem Stecker angenommen',
-    pts: [[450, 1100, -1240], [450, 1100, -1560], [200, 1200, -1620], [1820, 1200, -1620]],
+    src: 'verbaut; beginnt oben hinten, die Lichter sitzen oben, zwei untere Lichter über einen Mittelsteg von oben versorgt (User 2026-12-22)',
+    guess: 'Lage der Lichter und des Mittelstegs angenommen (Mittelsteg fehlt im STEP)',
+    pts: [[300, 1830, -1265], [1790, 1830, -1265], [1020, 1830, -1265], [1020, 1300, -1615], [830, 1300, -1615], [1190, 1300, -1615]], noLength: true,
     wires: [{ n: 'Heckkabelbaum', f: 'Heck', re: /./ }],
   },
   {
     id: 'x8', name: 'X8 Anhängersteckdose → Box (eigener Kabelbaum)', color: '#8fd16a', cable: 2.0,
-    src: 'eigener Kabelbaum, 2-m-Kabel reicht bis zur Box (User 2026-12-20), rechts rum wie alle Signalleitungen',
-    guess: 'Lage Steckdose an der AHK angenommen',
-    pts: ['plug:d_x8', [1209, F + 20, -510], [740, F + 20, -510], [440, F + 20, -650], [430, F + 20, -1560], [1010, 1000, -1660]],
+    src: 'eigener Kabelbaum, 2-m-Kabel reicht bis zur Box (User 2026-12-20); AHK hinten mittig, Kabel am oberen Längsrohr von hinten nach vorn, am Knick runter zur Box (User 2026-12-22)',
+    guess: 'oberes Längsrohr = STEP-Teil 50/76 (Y ≈ 1390) angenommen, Lage Steckdose angenommen',
+    pts: ['plug:d_x8', [1209, F + 20, -515], [700, F + 20, -515], [655, 1060, -560], [630, 1390, -709], [630, 1390, -1600], [1010, 1365, -1630], [1010, 1000, -1690]],
     wires: [{ n: 'X8 an der Box (Box-Seite)', f: 'Box', re: /^X8 Pigtail/ }],
     extra: 'Der Anhänger-Kabelbaum selbst (Steckdose → X8) steht noch in keiner .harness-Datei.',
   },
@@ -326,6 +330,26 @@ function pointAtZ(pts, z) {
   return pts[pts.length - 1];
 }
 
+function nearestOn(pts, q) {
+  let best = null, bd = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], ab = b.map((v, k) => v - a[k]), L2 = ab.reduce((s, v) => s + v * v, 0);
+    const t = L2 ? Math.max(0, Math.min(1, ab.reduce((s, v, k) => s + v * (q[k] - a[k]), 0) / L2)) : 0;
+    const p = a.map((v, k) => v + ab[k] * t), d = dist(p, q);
+    if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+function distanceTo(pts, q) {
+  let s = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], d = dist(a, b);
+    if (Math.abs(dist(a, q) + dist(q, b) - d) < 1e-6) return s + dist(a, q);
+    s += d;
+  }
+  return s;
+}
+
 // Model points (mm) and lengths (m) of every route.
 export function resolveRoutes(plan) {
   const out = {};
@@ -333,8 +357,10 @@ export function resolveRoutes(plan) {
     let pts;
     if (r.branchOf) {
       const base = out[r.branchOf].points;
-      const start = r.atZ != null ? pointAtZ(base, r.atZ) : pointAt(base, r.at * 1000);
+      const start = r.near ? nearestOn(base, r.near) : r.atZ != null ? pointAtZ(base, r.atZ) : pointAt(base, r.at * 1000);
       pts = [start, ...(r.abs || r.rel.map((d) => start.map((v, k) => v + d[k])))];
+      out[r.id] = { ...r, points: pts, length: polyLength(pts) / 1000, at: distanceTo(base, start) / 1000 };
+      continue;
     } else {
       pts = r.pts.map((p) => (typeof p === 'string' ? plugPos(plan, p.slice(5)) : p));
     }
