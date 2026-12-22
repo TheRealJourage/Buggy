@@ -70,8 +70,8 @@
    "x1": 15.0,
    "size": [
     139.0,
-    185.0,
-    32.0
+    184.5,
+    42.9
    ],
    "stud": [
     -54.5,
@@ -86,21 +86,21 @@
     {
      "key": "nucleo",
      "name": "Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)",
-     "screw": "M2 in die Eckbohrungen der CN7-Platine (~D2, Scan), Mutter seitlich im Dom",
+     "screw": "CN7-Platine: 2,5-mm-Schrauben ins Kernloch an den 3 Ecken neben dem Nucleo, Ecke unter dem Nucleo auf Stift; Nucleo am Lappenloch geschraubt",
      "note": "Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten",
      "standoff": 20.0,
      "top": 57.0,
-     "nut": "M2",
+     "nut": null,
      "n": 4,
-     "screw_len": 8
+     "screw_len": null
     },
     {
      "key": "uln",
      "name": "ULN2003-Treiberplatine (gebaut 2026-11-07, ca. 65 x 30 x 10, Loecher unbekannt)",
-     "screw": "Randfuehrung + 2 Kabelbinder",
+     "screw": "eingeklickt: 4 Rasthaken an den Laengsseiten, 2 Anschlaege an den Enden (keine Loecher, User 2026-12-22)",
      "note": "am mittleren Wandausschnitt (x = 0): kurze Buendel A/B/C zum Relaistraeger; NTC hier",
-     "standoff": 3.0,
-     "top": 27.5,
+     "standoff": 4.0,
+     "top": 28.5,
      "nut": null,
      "n": 0,
      "screw_len": null
@@ -296,5 +296,158 @@
     -18.26
    ]
   ]
- }
+ },
+ "probes": [
+  {
+   "key": "probe-nucleo",
+   "title": "Probe Nucleo-Stapel",
+   "file": "probe-nucleo",
+   "hull": "huelle-probe-nucleo.stl",
+   "size": [
+    69.9,
+    82.2,
+    32.9
+   ],
+   "volume_cm3": 7.0,
+   "text": "Dome für den Nucleo-Stapel: die CN7-Platine wird an 3 Ecken geschraubt, die Ecke unter dem Nucleo steckt auf einem Stift; der Nucleo wird zusätzlich am Lappenloch auf einen eigenen Dom geschraubt. Keine Muttern.",
+   "rows": [
+    [
+     "Eckbohrungen CN7-Platine (Scan leere Platine 2026-11-21)",
+     "Ø 2,9 · 55,0 × 75,2 mm",
+     false
+    ],
+    [
+     "CN7-Platine: Schrauben 2,5 × 8 ins Kernloch Ø 2,0",
+     "3 Stück",
+     false
+    ],
+    [
+     "Stift Ø 2,5 in der Ecke unter dem Nucleo",
+     "Hypothese",
+     true
+    ],
+    [
+     "Nucleo: Schraube 3 × 8 ins Kernloch Ø 2,5, Loch Ø 3,2 (KiCad-Vorlage, ST nennt keinen Ø)",
+     "Hypothese",
+     true
+    ],
+    [
+     "Domhöhe unter der CN7-Platine (Kabel und Lötstellen nach unten)",
+     "20 mm, Hypothese",
+     true
+    ],
+    [
+     "Unterseite CN7-Platine → Unterseite Nucleo (9,3 frei, User 2026-11-20, + 1,6)",
+     "10,9 mm",
+     false
+    ],
+    [
+     "Lage Nucleo zur CN7-Platine aus dem Scan",
+     "± 2 mm, Hypothese",
+     true
+    ]
+   ],
+   "checks": [
+    "3 Schrauben treffen die Eckbohrungen der CN7-Platine und ziehen fest",
+    "Ecke unter dem Nucleo sitzt auf dem Stift",
+    "Kabel und Lötstellen unter der CN7-Platine stoßen nicht auf (20-mm-Dome)",
+    "Nucleo-Lappenloch trifft seinen Dom, Schraube zieht fest",
+    "Nucleo wird weder hochgedrückt noch heruntergezogen"
+   ],
+   "labels": [
+    {
+     "t": "CN7-Ecke Schraube",
+     "u": -54.0,
+     "v": -55.8,
+     "z": 25.0,
+     "c": "#9fd4ff"
+    },
+    {
+     "t": "CN7-Ecke Schraube",
+     "u": -54.0,
+     "v": 19.4,
+     "z": 25.0,
+     "c": "#9fd4ff"
+    },
+    {
+     "t": "CN7-Ecke Schraube",
+     "u": 1.0,
+     "v": -55.8,
+     "z": 25.0,
+     "c": "#9fd4ff"
+    },
+    {
+     "t": "CN7-Ecke Stift",
+     "u": 1.0,
+     "v": 19.4,
+     "z": 25.0,
+     "c": "#9fd4ff"
+    },
+    {
+     "t": "Nucleo-Lappen",
+     "u": 8.89,
+     "v": -38.75,
+     "z": 35.9,
+     "c": "#7fd17f"
+    }
+   ]
+  },
+  {
+   "key": "probe-uln",
+   "title": "Probe ULN-Klickhalter",
+   "file": "probe-uln",
+   "hull": "huelle-probe-uln.stl",
+   "size": [
+    72.8,
+    37.8,
+    9.3
+   ],
+   "volume_cm3": 4.9,
+   "text": "Die ULN-Platine hat keine Löcher (User 2026-12-22). Sie wird eingeklickt: 2 Rasthaken an den Stirnseiten, 4 Anschläge an den Längsseiten, 4 Eckauflagen (Lötseite bleibt frei).",
+   "rows": [
+    [
+     "Platine (User 2026-11-07 „ca.“)",
+     "65 × 30 × 1,6 mm",
+     true
+    ],
+    [
+     "Spiel je Seite",
+     "0,3 mm",
+     false
+    ],
+    [
+     "Luft unter der Platine (Lötstellen)",
+     "4 mm, Hypothese",
+     true
+    ],
+    [
+     "Rasthaken 1,6 dick, Nase 0,8, 10 breit",
+     "Hypothese",
+     true
+    ]
+   ],
+   "checks": [
+    "Platine rastet ein und sitzt ohne Klappern",
+    "Platine lässt sich durch Aufbiegen eines Hakens wieder lösen",
+    "Lötstellen unten stoßen nicht auf",
+    "Haken brechen nicht beim Einrasten"
+   ],
+   "labels": [
+    {
+     "t": "Rasthaken",
+     "u": -33.5,
+     "v": 0,
+     "z": 11.0,
+     "c": "#9fd4ff"
+    },
+    {
+     "t": "Rasthaken",
+     "u": 33.5,
+     "v": 0,
+     "z": 11.0,
+     "c": "#9fd4ff"
+    }
+   ]
+  }
+ ]
 }

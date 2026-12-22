@@ -19,7 +19,7 @@ import json
 import math
 from pathlib import Path
 
-from build123d import Axis, Box, Cone, Cylinder, Pos, export_step, export_stl, Polygon, extrude
+from build123d import Axis, Box, Cone, Cylinder, Plane, Pos, export_step, export_stl, Polygon, extrude
 
 OUT = Path(__file__).resolve().parent.parent / 'viewer' / 'downloads' / 'relaisbox-innen'
 
@@ -81,13 +81,25 @@ MEGA_HOLES = [(13.47, 31.74), (14.74, 80.00), (65.54, 36.82), (65.54, 64.76), (8
 # Mega header pins next to holes (Mega frame -> shield frame x - 0.5, y + 29.2): SCL (18.796, 50.8) primary in
 # .research-relaisbox-mech.md; D21 (86.36, 50.8) and A6 (66.04, 2.54) from the standard header pitch = Hypothese
 MEGA_PINS = [(18.796 - 0.5, 50.8 + 29.2), (86.36 - 0.5, 50.8 + 29.2), (66.04 - 0.5, 2.54 + 29.2)]
-CN7_C, CN7_HOLE = (-26.5, -18.2), (27.45, 37.95)
+CN7_C = (-26.5, -18.2)
+CN7_HOLE = (27.5, 37.6)         # 6 x 8 perfboard corner holes 55.0 x 75.2, D2.9 unplated (blank board in scan 2026-11-21)
+# Nucleo-64 MB1136: frame u = x - 35, v = y - 41.25 (UM1724); 3 holes at the Arduino-Uno pattern, confirmed by the KiCad
+# template STM32_Nucleo-64_Morpho (MountingHole 3.2 = template choice, ST gives no diameter -> Hypothese). Only the hole
+# in the lower tab is free towards the tray (upper left sits above the CN7 board, upper right next to the CN10 strip).
+NUCLEO_OUT = (-35.0, 35.0, -41.25, 41.25)
+NUCLEO_STACK = 10.9             # CN7 board bottom -> Nucleo bottom = 9.3 free height (User 2026-11-20) + 1.6 PCB
+SCREW25 = dict(d=2.5, pilot=2.0, boss=6.0, bite=5.0)   # 2.5 mm screw into PETG, pilot = Kenntnisstand
+# ULN board: no holes (User 2026-12-22) -> snap-in holder. Size 'ca. 65 x 30 x 10' (User 2026-11-07) = Hypothese
+ULN = dict(l=65.0, w=30.0, t=1.6, under=4.0, clr=0.3)
+CLIP = dict(arm=1.6, lip=0.8, w=10.0)  # snap hooks: arm thickness, lip overhang, width (Hypothese PETG)
 PARTS = {
     'speeduino': dict(
         name='Speeduino v0.4.3d auf Arduino Mega 2560 (Plan User: Richtung Heck)', rot=-90,
         holes=[(hx - 50, hy - 50) for hx, hy in MEGA_HOLES], peg=True, pcb=1.6, standoff=6.0,
         shield=[dict(h, u=h['u'] - 50, v=h['v'] - 50) for h in SHIELD_HOLES],
-        pins=[(px - 50, py - 50) for px, py in MEGA_PINS],
+        pins=[(px - 50, py - 50) for px, py in MEGA_PINS], stack=SHIELD_STACK, lug=SHIELD_LUG,
+        upper=dict(SHIELD_SCREW, d=3.0),
+        lower_rects=[(b[0] - 50, b[1] - 50, b[2] - 50, b[3] - 50) for b in (MEGA_OUT, *MEGA_JACKS)],
         screw='Mega auf 6 gedruckte Stifte gesteckt (nicht geschraubt, Speeduino bleibt drauf); Speeduino an seinen eigenen Loechern geschraubt (Lage noch offen)',
         env=[(-50.53, 51.07, -20.8, 32.54, 0, 1.6), (-56.84, -41.09, 11.4, 23.2, 1.6, 12.5),
              (-50.0, 50.0, -50.0, 50.0, 12.5, 14.1), (-50.0, 50.0, -50.0, 50.0, 14.1, 38.9)],
@@ -95,7 +107,11 @@ PARTS = {
     'nucleo': dict(
         name='Nucleo-F446RE-Stapel (CN7-Platine 6 x 8, CN10-Streifen, Nucleo 70 x 82.5)', rot=90,
         holes=[(CN7_C[0] + sx * CN7_HOLE[0], CN7_C[1] + sy * CN7_HOLE[1]) for sx in (-1, 1) for sy in (-1, 1)],
-        nut='M2', pcb=1.6, standoff=20.0, screw='M2 in die Eckbohrungen der CN7-Platine (~D2, Scan), Mutter seitlich im Dom',
+        screw25=SCREW25, peg_d=2.5, pcb=1.6, standoff=20.0,
+        shield=[dict(name='Nucleo-Lappen', u=8.89, v=-38.75, d=3.2, boss=7.0)], stack=NUCLEO_STACK,
+        upper=dict(d=3.0, pilot=2.5, bite=6.0, depth=10.0), lug=0.0,
+        lower_rects=[(CN7_C[0] - 30, CN7_C[0] + 30, CN7_C[1] - 40, CN7_C[1] + 40), (22.5, 39.5, -39.5, 11.5)],
+        screw='CN7-Platine: 2,5-mm-Schrauben ins Kernloch an den 3 Ecken neben dem Nucleo, Ecke unter dem Nucleo auf Stift; Nucleo am Lappenloch geschraubt',
         env=[(CN7_C[0] - 30, CN7_C[0] + 30, CN7_C[1] - 40, CN7_C[1] + 40, 0, 1.6), (-61.0, -56.5, -25.0, 5.0, 0, 8.0),
              (22.5, 39.5, -39.5, 11.5, 0, 12.0), (CN7_C[0] - 30, -35.0, CN7_C[1] - 40, CN7_C[1] - 15, 1.6, 21.6),
              (-35.0, 35.0, -41.25, 41.25, 10.9, 12.5), (-35.0, 35.0, -41.25, 41.25, 12.5, 23.5),
@@ -103,10 +119,8 @@ PARTS = {
         vent=False, note='Kabel der CN7-Platine nach unten -> 20 mm Domen; USB (ST-LINK) zeigt nach hinten'),
     'uln': dict(
         name='ULN2003-Treiberplatine (gebaut 2026-11-07, ca. 65 x 30 x 10, Loecher unbekannt)', rot=0,
-        holes=[], standoff=3.0, screw='Randfuehrung + 2 Kabelbinder',
-        edges=[(0, 17.0, 69.0, 2.0, 8.0), (0, -17.0, 69.0, 2.0, 8.0), (-34.5, 0, 2.0, 36.0, 8.0), (34.5, 0, 2.0, 36.0, 8.0),
-               (0, 8.0, 60.0, 2.0, 3.0), (0, -8.0, 60.0, 2.0, 3.0)],
-        ties=[(-28.0, 0), (28.0, 0)], env=[(-32.5, 32.5, -15.0, 15.0, 0, 11.0)],
+        holes=[], standoff=ULN['under'], clip=ULN, screw='eingeklickt: 4 Rasthaken an den Laengsseiten, 2 Anschlaege an den Enden (keine Loecher, User 2026-12-22)',
+        env=[(-32.5, 32.5, -15.0, 15.0, 0, 11.0)],
         vent=True, note='am mittleren Wandausschnitt (x = 0): kurze Buendel A/B/C zum Relaistraeger; NTC hier'),
     'kleinrelais': dict(
         name='Kleinrelais-Platine Parkmodus + Servo X1/7 (noch nicht gebaut, Flaeche 60 x 40)', rot=0,
@@ -121,6 +135,9 @@ PARTS = {
         holes=[(-20, 0), (20, 0)], boss_d=9.0, pilot=4.0, standoff=8.0, screw='2 x M4 Einschmelzmutter (Loch D4)',
         env=[(-28, 28, -6, 6, 0, 14.0)], vent=False, note='Vorschlag'),
 }
+
+PARTS['nucleo']['peg_idx'] = tuple(i for i, (u, v) in enumerate(PARTS['nucleo']['holes'])
+                                   if NUCLEO_OUT[0] < u < NUCLEO_OUT[1] and NUCLEO_OUT[2] < v < NUCLEO_OUT[3])
 
 # tray order from the rear; 'parts' = (part key, x offset from the tray centre, absolute y). U = filler (length None)
 TRAYS = [
@@ -237,13 +254,6 @@ def build_tray(t):
         a, c = bosses(p, MOUNT_Z)
         adds += a
         cuts += c
-        for e in p.get('edges', []):
-            x, y = to_box(p, e[0], e[1])
-            w, d = (e[2], e[3]) if p['rot'] in (0, 180) else (e[3], e[2])
-            adds.append(box(w, d, e[4], x, y, MOUNT_Z))
-        for u, v in p.get('ties', []):
-            x, y = to_box(p, u, v)
-            cuts += tie_slots(x, y)
         if p.get('vent'):
             cuts += vents(p)
     # free zones: M3 nut grid (trap underneath) + tie slots
@@ -272,20 +282,25 @@ def boss_d(p):
 
 
 def bosses(p, z0):
-    """Standoffs for a board: through hole, hex nut slot open towards the board centre (nut goes in before the
-    board), NUT_CEIL of material between nut and PCB; relief around through-hole pins of the board above."""
+    """Standoffs for a board. Per hole: printed peg (board only plugged on), 2.5 mm screw into a pilot hole, nut slot
+    (open towards the board centre, nut goes in before the board) or plain pilot. Relief around through-hole pins of the
+    board above. Posts up to the upper board of a stack (Speeduino shield, Nucleo) with a pilot hole, no nut."""
     adds, cuts = [], []
-    if not p['holes']:
-        return adds, cuts
-    cu = sum(h[0] for h in p['holes']) / len(p['holes'])
-    cv = sum(h[1] for h in p['holes']) / len(p['holes'])
     top = z0 + p['standoff']
-    for hx, hy in p['holes']:
+    if p['holes']:
+        cu = sum(h[0] for h in p['holes']) / len(p['holes'])
+        cv = sum(h[1] for h in p['holes']) / len(p['holes'])
+    for i, (hx, hy) in enumerate(p['holes']):
         x, y = to_box(p, hx, hy)
-        if p.get('peg'):
+        if p.get('peg') or i in p.get('peg_idx', ()):
+            d = p.get('peg_d', PEG['d'])
             adds.append(cyl(7.0, p['standoff'], x, y, z0))
-            adds.append(cyl(PEG['d'], PEG['h'] - PEG['chamfer'], x, y, top))
-            adds.append(Pos(x, y, top + PEG['h'] - PEG['chamfer'] / 2) * Cone(PEG['d'] / 2, PEG['d'] / 2 - PEG['chamfer'], PEG['chamfer']))
+            adds.append(cyl(d, PEG['h'] - PEG['chamfer'], x, y, top))
+            adds.append(Pos(x, y, top + PEG['h'] - PEG['chamfer'] / 2) * Cone(d / 2, d / 2 - PEG['chamfer'], PEG['chamfer']))
+        elif p.get('screw25'):
+            sc = p['screw25']
+            adds.append(cyl(sc['boss'], p['standoff'], x, y, z0))
+            cuts.append(cyl(sc['pilot'], p['standoff'] + 1, x, y, top - p['standoff'] + 1))
         elif p.get('nut'):
             n = NUTS[p['nut']]
             adds.append(cyl(n['boss'], p['standoff'], x, y, z0))
@@ -304,18 +319,52 @@ def bosses(p, z0):
     for u, v in p.get('pins', []):
         x, y = to_box(p, u, v)
         cuts.append(cyl(2 * PIN_KEEP['r'], PIN_KEEP['h'] + 1, x, y, top - PIN_KEEP['h']))
-    # posts up to the shield underside; plain screw straight into a pilot hole, no nut (User 2026-12-22: plastic or
-    # normal screws, little load)
     for h in p.get('shield', []):
-        st = top + SHIELD_STACK
+        st = top + p['stack']
         x, y = to_box(p, h['u'], h['v'])
+        up = p['upper']
         adds.append(cyl(h.get('boss', NUTS['M3']['boss']), st - z0, x, y, z0))
-        cuts.append(cyl(SHIELD_SCREW['pilot'], SHIELD_SCREW['depth'] + 1, x, y, st - SHIELD_SCREW['depth']))
+        cuts.append(cyl(up['pilot'], up['depth'] + 1, x, y, st - up['depth']))
+    if p.get('clip'):
+        a, c = clip(p, z0)
+        adds += a
+        cuts += c
     return adds, cuts
 
 
-def shield_screw():
-    need = SHIELD_LUG + 1.6 + SHIELD_SCREW['bite']
+def clip(p, z0):
+    """Snap-in holder for a board without holes: 4 corner pads (solder side free), 2 end stops, 4 snap hooks on the
+    long sides (lip over the board edge, lead-in chamfer on top)."""
+    b, c = p['clip'], CLIP
+    l2, w2 = b['l'] / 2 + b['clr'], b['w'] / 2 + b['clr']
+    zt = z0 + b['under'] + b['t'] + 0.1
+    local = []
+    for su in (-1, 1):
+        for sv in (-1, 1):
+            local.append(Pos(su * (b['l'] / 2 - 3), sv * (b['w'] / 2 - 3), z0 + b['under'] / 2) * Box(5, 5, b['under']))
+    for sv in (-1, 1):
+        for su in (-1, 1):
+            local.append(Pos(su * b['l'] / 4, sv * (w2 + 0.8), z0 + (zt + 1.0 - z0) / 2) * Box(12, 1.6, zt + 1.0 - z0))
+    # hooks at the two short ends (the long side towards the angle wall has no room to flex)
+    for su in (-1, 1):
+        e = l2
+        pts = [(e, z0), (e + c['arm'], z0), (e + c['arm'], zt + 1.6), (e, zt + 1.6), (e - c['lip'], zt + 0.6),
+               (e - c['lip'], zt), (e, zt)]
+        if su < 0:
+            pts = [(-a, zz) for a, zz in pts][::-1]
+        local.append(extrude(Plane.XZ * Polygon(*pts, align=None), amount=c['w'] / 2, both=True))
+    x, y = p['x'], p['y']
+    return [Pos(x, y, 0) * s.rotate(Axis.Z, p['rot']) for s in local], []
+
+
+def upper_screw(p):
+    up = p['upper']
+    need = p.get('lug', 0.0) + 1.6 + up['bite']
+    return next(L for L in SCREWS if L >= need), need
+
+
+def lower_screw(p):
+    need = p['pcb'] + p['screw25']['bite']
     return next(L for L in SCREWS if L >= need), need
 
 
@@ -334,6 +383,13 @@ def probe(key, t=2.0, bar=7.0):
     """Quick test print: only the standoffs of one part on a thin ladder of bars (hole pattern, nut slots, pin
     relief, screw length checked on the real board before printing the whole tray)."""
     p = dict(PARTS[key], key=key, x=0.0, y=0.0, rot=0)
+    if p.get('clip'):
+        b = p['clip']
+        solid = Pos(0, 0, t / 2) * Box(b['l'] + 2 * (b['clr'] + CLIP['arm']) + 4, b['w'] + 2 * (b['clr'] + 1.6) + 4, t)
+        solid -= Pos(0, 0, t / 2) * Box(b['l'] - 16, b['w'] - 12, t + 1)
+        for a in clip(p, t)[0]:
+            solid += a
+        return solid
     pts = p['holes'] + [(h['u'], h['v']) for h in p.get('shield', [])]
     cu, cv = sum(h[0] for h in pts) / len(pts), sum(h[1] for h in pts) / len(pts)
     ring = sorted(pts, key=lambda h: math.atan2(h[1] - cv, h[0] - cu))
@@ -467,22 +523,78 @@ def checks(trays, solids):
                 L, need = screw_len(p)
                 rep(True, f'{t["key"]}/{p["key"]}: Schraube {p["nut"]} x {L} (noetig {need:.1f} mm), {len(p["holes"])} Stueck + Muttern')
             for h in p.get('shield', []):
-                su, sv = h['u'] + 50, h['v'] + 50
+                su, sv = h['u'], h['v']
                 r = h.get('boss', NUTS['M3']['boss']) / 2
-                gaps = [max(su - r - b[1], b[0] - su - r, sv - r - b[3], b[2] - sv - r) for b in (MEGA_OUT, *MEGA_JACKS)]
-                rep(min(gaps) >= 1.0, f'{t["key"]}/{p["key"]}: Dom Speeduino {h["name"]} (O {2 * r:.0f}) frei von Mega, USB und DC-Buchse: {min(gaps):.1f} mm')
+                gaps = [max(su - r - b[1], b[0] - su - r, sv - r - b[3], b[2] - sv - r) for b in p['lower_rects']]
+                rep(min(gaps) >= 1.0, f'{t["key"]}/{p["key"]}: Dom {h["name"]} (O {2 * r:.0f}) frei von der unteren Platine und ihren Teilen: {min(gaps):.1f} mm')
                 x, y = to_box(p, h['u'], h['v'])
                 inner = (t['body0'] + WT, t['body1'] - WT, TY0 + WT, TY1 - WT)
                 rep(inner[0] + r <= x <= inner[1] - r and inner[2] + r <= y <= inner[3] - r, f'{t["key"]}/{p["key"]}: Dom {h["name"]} innerhalb der Wanne')
             if p.get('shield'):
-                L, need = shield_screw()
-                rep(True, f'{t["key"]}/{p["key"]}: Speeduino {len(p["shield"])} x M3 x {L} (noetig {need:.1f} mm mit Lasche {SHIELD_LUG} Hypothese), ohne Mutter; Domhoehe {p["standoff"] + SHIELD_STACK:.1f} (Mega-Unterseite -> Shield-Unterseite {SHIELD_STACK} gemessen)')
+                L, need = upper_screw(p)
+                rep(True, f'{t["key"]}/{p["key"]}: obere Platine {len(p["shield"])} x {p["upper"]["d"]:.0f} x {L} ins Kernloch (noetig {need:.1f} mm, Lasche {p.get("lug", 0)}), Domhoehe {p["standoff"] + p["stack"]:.1f}')
+            if p.get('screw25'):
+                L, need = lower_screw(p)
+                n = len(p['holes']) - len(p.get('peg_idx', ()))
+                rep(True, f'{t["key"]}/{p["key"]}: untere Platine {n} x 2,5 x {L} ins Kernloch, {len(p.get("peg_idx", ()))} Ecke(n) auf Stift')
+            if p.get('clip'):
+                b = p['clip']
+                ys = [to_box(p, 0, sv * (b['w'] / 2 + b['clr'] + 1.6))[1] for sv in (-1, 1)]
+                xs = [to_box(p, su * (b['l'] / 2 + b['clr'] + CLIP['arm']), 0)[0] for su in (-1, 1)]
+                rep(min(xs) >= t['body0'] + WT + 1 and max(xs) <= t['body1'] - WT - 1, f'{t["key"]}/{p["key"]}: Rasthaken frei von den Wannenwaenden (x {min(xs):.0f}..{max(xs):.0f})')
+                rep(max(ys) <= TY1 and min(ys) >= TY0 + WT, f'{t["key"]}/{p["key"]}: Anschlaege innerhalb der Wanne (y {min(ys):.1f}..{max(ys):.1f})')
             for u, v in p.get('pins', []):
                 dmin = min(math.dist((u, v), h) for h in p['holes'])
-                d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p['pilot'])
+                d = NUTS[p['nut']]['d'] if p.get('nut') else (PEG['d'] if p.get('peg') else p.get('pilot', 3.0))
                 rep(dmin - PIN_KEEP['r'] >= d / 2 + 0.4, f'{t["key"]}/{p["key"]}: Freistich fuer Stift bei ({u:.1f}, {v:.1f}) laesst {dmin - PIN_KEEP["r"] - d / 2:.2f} mm zum Loch bzw. Stift')
     rep(OPEN_Y_OUT < STUD['y'] - STUD['boss'] / 2, f'Bolzen bei y {STUD["y"]:.0f}: Mutter von oben erreichbar (nicht unter dem Flansch)')
     return ok, res
+
+
+def probe_info(q, solid):
+    """Texts for the viewer (wannen.html): rows (label, value, hypothesis?), checklist, labels in the probe frame."""
+    bb = solid.bounding_box()
+    r1 = lambda v: round(v, 2)
+    if q['key'] == 'nucleo':
+        L1, _ = lower_screw(q)
+        L2, _ = upper_screw(q)
+        pegs = q['peg_idx']
+        labels = [dict(t='CN7-Ecke Stift' if i in pegs else 'CN7-Ecke Schraube', u=r1(u), v=r1(v), z=2 + q['standoff'] + 3,
+                       c='#9fd4ff') for i, (u, v) in enumerate(q['holes'])]
+        labels += [dict(t='Nucleo-Lappen', u=r1(h['u']), v=r1(h['v']), z=2 + q['standoff'] + q['stack'] + 3, c='#7fd17f')
+                   for h in q['shield']]
+        return dict(key='probe-nucleo', title='Probe Nucleo-Stapel', file='probe-nucleo', hull='huelle-probe-nucleo.stl',
+                    size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)], volume_cm3=round(solid.volume / 1000, 1),
+                    text='Dome für den Nucleo-Stapel: die CN7-Platine wird an 3 Ecken geschraubt, die Ecke unter dem Nucleo '
+                         'steckt auf einem Stift; der Nucleo wird zusätzlich am Lappenloch auf einen eigenen Dom geschraubt. '
+                         'Keine Muttern.',
+                    rows=[['Eckbohrungen CN7-Platine (Scan leere Platine 2026-11-21)', 'Ø 2,9 · 55,0 × 75,2 mm', False],
+                          [f'CN7-Platine: Schrauben 2,5 × {L1} ins Kernloch Ø {SCREW25["pilot"]:.1f}'.replace('.', ','), f'{len(q["holes"]) - len(pegs)} Stück', False],
+                          [f'Stift Ø {q["peg_d"]:.1f} in der Ecke unter dem Nucleo'.replace('.', ','), 'Hypothese', True],
+                          [f'Nucleo: Schraube 3 × {L2} ins Kernloch Ø 2,5, Loch Ø 3,2 (KiCad-Vorlage, ST nennt keinen Ø)', 'Hypothese', True],
+                          ['Domhöhe unter der CN7-Platine (Kabel und Lötstellen nach unten)', f'{q["standoff"]:.0f} mm, Hypothese', True],
+                          ['Unterseite CN7-Platine → Unterseite Nucleo (9,3 frei, User 2026-11-20, + 1,6)', '10,9 mm', False],
+                          ['Lage Nucleo zur CN7-Platine aus dem Scan', '± 2 mm, Hypothese', True]],
+                    checks=['3 Schrauben treffen die Eckbohrungen der CN7-Platine und ziehen fest',
+                            'Ecke unter dem Nucleo sitzt auf dem Stift',
+                            'Kabel und Lötstellen unter der CN7-Platine stoßen nicht auf (20-mm-Dome)',
+                            'Nucleo-Lappenloch trifft seinen Dom, Schraube zieht fest',
+                            'Nucleo wird weder hochgedrückt noch heruntergezogen'],
+                    labels=labels)
+    b = q['clip']
+    return dict(key='probe-uln', title='Probe ULN-Klickhalter', file='probe-uln', hull='huelle-probe-uln.stl',
+                size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)], volume_cm3=round(solid.volume / 1000, 1),
+                text='Die ULN-Platine hat keine Löcher (User 2026-12-22). Sie wird eingeklickt: 2 Rasthaken an den '
+                     'Stirnseiten, 4 Anschläge an den Längsseiten, 4 Eckauflagen (Lötseite bleibt frei).',
+                rows=[['Platine (User 2026-11-07 „ca.“)', f'{b["l"]:.0f} × {b["w"]:.0f} × {b["t"]:.1f} mm'.replace('.', ','), True],
+                      ['Spiel je Seite', f'{b["clr"]:.1f} mm'.replace('.', ','), False],
+                      ['Luft unter der Platine (Lötstellen)', f'{b["under"]:.0f} mm, Hypothese', True],
+                      [f'Rasthaken {CLIP["arm"]:.1f} dick, Nase {CLIP["lip"]:.1f}, {CLIP["w"]:.0f} breit'.replace('.', ','), 'Hypothese', True]],
+                checks=['Platine rastet ein und sitzt ohne Klappern',
+                        'Platine lässt sich durch Aufbiegen eines Hakens wieder lösen',
+                        'Lötstellen unten stoßen nicht auf',
+                        'Haken brechen nicht beim Einrasten'],
+                labels=[dict(t='Rasthaken', u=su * (b['l'] / 2 + 1), v=0, z=2 + b['under'] + 5, c='#9fd4ff') for su in (-1, 1)])
 
 
 def layout_json(trays, solids):
@@ -533,9 +645,20 @@ if __name__ == '__main__':
     lj['probe'] = dict(file='probe-speeduino', size=[round(v, 1) for v in (bb.size.X, bb.size.Y, bb.size.Z)],
                        volume_cm3=round(pr.volume / 1000, 1), plate=2.0, standoff=sp['standoff'], peg=PEG,
                        n=len(sp['holes']), shield_holes=SHIELD_HOLES, shield_stack=SHIELD_STACK, shield_lug=SHIELD_LUG,
-                       shield_screw=shield_screw()[0], shield=[[round(h['u'], 2), round(h['v'], 2)] for h in sp['shield']],
+                       shield_screw=upper_screw(sp)[0], shield=[[round(h['u'], 2), round(h['v'], 2)] for h in sp['shield']],
                        holes=[[round(u, 2), round(v, 2)] for u, v in sp['holes']],
                        pins=[[round(u, 2), round(v, 2)] for u, v in sp['pins']])
+    lj['probes'] = []
+    for key in ('nucleo', 'uln'):
+        q = dict(PARTS[key], key=key, x=0.0, y=0.0, rot=0)
+        pq = probe(key)
+        export_stl(pq, str(OUT / f'probe-{key}.stl'))
+        export_step(pq, str(OUT / f'probe-{key}.step'))
+        env = envelope(q)
+        export_stl(Pos(0, 0, 2.0 - MOUNT_Z) * sum(env[1:], env[0]), str(OUT / f'huelle-probe-{key}.stl'))
+        bq = pq.bounding_box()
+        print(f'Probe {key}: {bq.size.X:.1f} x {bq.size.Y:.1f} x {bq.size.Z:.1f} mm, Volumen {pq.volume / 1000:.1f} cm3')
+        lj['probes'].append(probe_info(q, pq))
     (OUT / 'layout.json').write_text(json.dumps(lj, indent=1, ensure_ascii=False))
     print('ALLE PRUEFUNGEN OK' if ok else 'PRUEFUNG FEHLGESCHLAGEN')
     raise SystemExit(0 if ok else 1)

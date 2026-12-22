@@ -88,7 +88,7 @@ function loadStl(file, material, g) {
 }
 
 function items() {
-  const list = [{ id: 'probe', t: 'Probe Speeduino' }];
+  const list = [{ id: 'probe', t: 'Probe Speeduino' }, ...(L.probes || []).map((p) => ({ id: p.key, t: p.title }))];
   for (const t of L.trays) list.push({ id: t.key, t: 'Wanne ' + t.key });
   list.push({ id: 'schott', t: 'Schott' });
   return list;
@@ -115,6 +115,11 @@ async function show(id) {
     P.holes.forEach(([u, v], i) => label(`Mega-Stift ${i + 1}`, new THREE.Vector3(u, v, pcbZ + 2), '#9fd4ff'));
     P.shield.forEach(([u, v], i) => label(`Speeduino ${P.shield_holes[i].name}`, new THREE.Vector3(u, v, pcbZ + P.shield_stack + 3), '#7fd17f'));
     label('Mega + Shield (Hülle)', new THREE.Vector3(0, 0, pcbZ + 42), '#8fd19e');
+  } else if (id.startsWith('probe-')) {
+    const P = L.probes.find((x) => x.key === id);
+    main = await loadStl(P.file + '.stl', trayMat, group);
+    await loadStl(P.hull, partMat(id === 'probe-nucleo' ? 'nucleo' : 'uln'), partsG);
+    for (const l of P.labels) label(l.t, new THREE.Vector3(l.u, l.v, l.z), l.c);
   } else if (id === 'schott') {
     main = await loadStl('schott.stl', trayMat, group);
   } else {
@@ -133,7 +138,7 @@ async function show(id) {
   camera.position.set(c.x - r * 0.9, c.y - r * 1.4, c.z + r * 1.1);
   controls.target.copy(c); controls.update();
   const cv = document.getElementById('clipv');
-  cv.min = bb.min.z; cv.max = bb.max.z + 60; cv.value = id === 'probe' ? 4.4 : (L.floor + L.gap + L.ft + 3);
+  cv.min = bb.min.z; cv.max = bb.max.z + 60; cv.value = id === 'probe' ? 4.4 : id.startsWith('probe-') ? (bb.min.z + bb.max.z) / 2 : (L.floor + L.gap + L.ft + 3);
   setClip();
   panel(id);
 }
@@ -199,6 +204,14 @@ function panel(id) {
         `Speeduino-Dome treffen Q2, MAP rechts und U8; Schraube 3 × ${P.shield_screw} zieht im Kernloch Ø 2,5 fest`,
         'Speeduino liegt auf den Domen auf, ohne auf die Stiftleisten gedrückt oder hochgezogen zu werden',
       ]) + '<div style="margin-top:6px">Was nicht passt, an Claude melden. Wanne S wird dann angepasst.</div>';
+  } else if (id.startsWith('probe-')) {
+    const P = L.probes.find((x) => x.key === id);
+    h += `<h2>${P.title}</h2><div>${P.text}</div><h3>Maße</h3><table>
+      <tr><td>Größe (L × B × H)</td><td class="r">${P.size.map(fmt).join(' × ')} mm</td></tr>
+      <tr><td>Volumen</td><td class="r">${fmt(P.volume_cm3)} cm³</td></tr>` +
+      P.rows.map(([a, b, hyp]) => `<tr${hyp ? ' class="hyp"' : ''}><td>${a}</td><td class="r">${b}</td></tr>`).join('') +
+      `</table><h3>Download</h3>${dl(P.file)}<h3>Prüfen</h3>` + checklist(id, P.checks) +
+      '<div style="margin-top:6px">Was nicht passt, an Claude melden. Die Wanne wird dann angepasst.</div>';
   } else if (id === 'schott') {
     h += `<h2>Schott</h2><div>Eigenes Druckteil unter dem Flansch in Höhe der Lüfterwand. Es verhindert, dass die Luft am Lüfter vorbei kurzschließt. Wird <b>vor</b> Wanne U eingesetzt, Fuß auf den Boden.</div><h3>Download</h3>${dl('schott')}`;
   } else {
