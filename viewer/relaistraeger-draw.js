@@ -2,7 +2,7 @@
 // Units are drawing units, not mm (User 2026-12-21: dimensions do not matter, only how to wire).
 // layoutCarrier() is pure and tested; createCarrierView() renders the SVG and handles zoom, pan, pinch and taps.
 import { COLOR_CSS } from './strang.js';
-import { plugShort, endName } from './relaistraeger.js';
+import { plugShort, endName, contactGender } from './relaistraeger.js';
 
 const L = { rowH: 92, relW: 124, relH: 66, lane: 7, track: 7, pinPitch: 26, fuseW: 78, fuseH: 30, textW: 150 };
 const OPEN = '#f2d13d';
@@ -129,7 +129,7 @@ export function layoutCarrier(car, model) {
   let cy = yRow1 - 10;
   const ctlPinY = new Map();
   for (const j of car.jst) {
-    const blk = { title: `JST ${j.name} (XH ${j.pins.length}-pol)`, sub: 'Treiberplatine', jst: j, y: cy, pins: [] };
+    const blk = { title: `JST ${j.name} (XH ${j.pins.length}-pol)`, gender: contactGender(model.pins.get(j.pins[0].key).comp), sub: 'Treiberplatine', jst: j, y: cy, pins: [] };
     cy += 22;
     for (const p of j.pins) { blk.pins.push({ key: p.key, idx: p.idx, y: cy, label: p.target ?? 'frei', wire: p.wire }); ctlPinY.set(p.key, cy); cy += 24; }
     blk.h = cy - blk.y; cy += 18;
@@ -139,10 +139,10 @@ export function layoutCarrier(car, model) {
   for (const i of ctlWires) {
     const end = [i.w.a, i.w.b].find((k) => !isCarrierKey(car, model, k));
     if (!end || ctlPinY.has(end) || extra.some((e) => e.key === end)) continue;
-    extra.push({ key: end, label: endName(model, end) });
+    extra.push({ key: end, label: endName(model, end), gender: contactGender(model.pins.get(end).comp) });
   }
   for (const e of extra) {
-    const blk = { title: e.label, sub: '', y: cy, pins: [] };
+    const blk = { title: e.label, gender: e.gender, sub: '', y: cy, pins: [] };
     cy += 22;
     blk.pins.push({ key: e.key, idx: '', y: cy, label: '' }); ctlPinY.set(e.key, cy); cy += 24;
     blk.h = cy - blk.y; cy += 18;
@@ -258,7 +258,8 @@ export function renderCarrier(lay, car, model, { selected = null, extraPins = ne
     const isPig = /Pigtail/.test(p.comp.label);
     const openComp = /offen/.test(p.comp.label);
     s += `<g data-kind="plug" data-id="${esc(p.comp.id)}"><rect x="${p.x - 4}" y="${p.y - 22}" width="${p.w + 8}" height="${42}" rx="5" fill="#1d2228" stroke="${openComp ? OPEN : '#667'}"${openComp ? ' stroke-dasharray="5 3"' : ''}/>`;
-    s += `<text x="${p.x + p.w / 2}" y="${p.y - 8}" class="t-mid" text-anchor="middle">${esc(p.name)}</text></g>`;
+    const g = contactGender(p.comp);
+    s += `<text x="${p.x + p.w / 2}" y="${p.y - 8}" class="t-mid" text-anchor="middle">${esc(p.name)}${g ? `<tspan class="${g.open ? 't-gender open' : 't-gender'}"> · ${esc(g.own)}</tspan>` : ''}</text></g>`;
     for (const q of p.pins) {
       const used = model.pins.get(q.key).wires.some((w) => w.file === 'Box');
       const on = hiP?.has(q.key) || extraPins.has(q.key);
@@ -271,7 +272,7 @@ export function renderCarrier(lay, car, model, { selected = null, extraPins = ne
   s += `<text x="${C.x + 12}" y="${C.blocks[0].y - 26}" class="t-mid" text-anchor="middle">Steuerseite</text>`;
   for (const b of C.blocks) {
     s += `<rect x="${C.x}" y="${b.y}" width="24" height="${b.h}" rx="4" fill="#1d2228" stroke="#b48ce8"/>`;
-    s += `<text x="${C.x - 6}" y="${b.y + 14}" class="t-mid" text-anchor="end">${esc(b.title)}</text>`;
+    s += `<text x="${C.x - 6}" y="${b.y + 14}" class="t-mid" text-anchor="end">${esc(b.title)}${b.gender ? `<tspan class="${b.gender.open ? 't-gender open' : 't-gender'}"> · ${esc(b.gender.own)}</tspan>` : ''}</text>`;
     for (const p of b.pins) {
       const on = hiP?.has(p.key);
       s += `<g class="${dim(on)}" data-kind="pin" data-id="${esc(p.key)}"><circle cx="${C.x + 12}" cy="${p.y}" r="9" fill="${on ? '#8cf' : p.label === 'frei' ? '#555' : '#ddd'}" stroke="#111"/><text x="${C.x + 12}" y="${p.y + 4}" class="t-pin" text-anchor="middle">${p.idx}</text>`;

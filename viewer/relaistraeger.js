@@ -2,7 +2,7 @@
 // Pure functions on the model of relaisbox-plan.js (no own parsing, no DOM). Used by relaistraeger.html and tests.
 // Coil side since 2026-12-21 (Plan User): 85 runs straight to a JST XH plug on the ULN driver board (no Steuerstecker
 // at the carrier); the grey Spulen-Plus wire of each Leiste joins FK1 in a splice.
-import { nets, pinName } from './relaisbox-plan.js';
+import { nets, pinName, genderOf } from './relaisbox-plan.js';
 
 export const PIN_NAMES = ['30', '87', '86', '85', '87a']; // cavity order of the "Relais NN" parts in Box.harness
 
@@ -14,6 +14,19 @@ const isDiode19 = (c) => c.file === 'Box' && /^Freilaufdiode Motor-Relais/.test(
 export const isJst = (c) => c.file === 'Box' && /^Treiberplatine JST XH/.test(c.label);
 
 export const plugShort = (comp) => comp.label.split(' ')[0];
+
+// Metal contacts at the wire end inside the box: Stift = male, Buchse = female. DT pigtails from the part label
+// (DT04 Stift, DT06 Buchse); JST XH: header on the board is male, the crimped cable housing is female.
+const GENDER = { Stift: 'Stift ▶ male', Buchse: 'Buchse ◀ female' };
+export function contactGender(comp) {
+  if (isPlugComp(comp) || /^Speeduino 2-Pin/.test(comp.label)) {
+    const g = genderOf(comp.label);
+    return { own: GENDER[g] ?? 'offen', mate: g === 'Stift' ? GENDER.Buchse : g === 'Buchse' ? GENDER.Stift : 'offen', open: !GENDER[g] };
+  }
+  if (isJst(comp) && /nicht auf der Platine/.test(comp.label)) return { own: 'offen', mate: 'offen', open: true }; // OUT7: cable-to-cable plug
+  if (isJst(comp)) return { own: 'Kabel: ' + GENDER.Buchse, mate: 'Platine: ' + GENDER.Stift, open: false };
+  return null;
+}
 export const jstShort = (comp) => comp.label.match(/^Treiberplatine JST XH (\S+)/)[1];
 
 // Short name of a pin outside the carrier, e.g. "X1B/11", "JST A/1 (ULN A OUT1)", "Speeduino Pin 31".

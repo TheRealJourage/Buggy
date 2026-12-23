@@ -179,8 +179,9 @@ export const iecCode = (w) => (w.color ? `${IEC[w.color] ?? '?'}${w.stripeColor 
 export function genderOf(label = '') {
   const p = parseConnector(label);
   if (p.ownGender) return p.ownGender;
-  if (/Buchse|DT06/.test(label)) return 'Buchse';
-  if (/Stift|DT04/.test(label)) return 'Stift';
+  const own = label.replace(/\(->[^)]*\)/g, ''); // "(-> ...)" names the mating part, e.g. X8 "(-> ... DT06-08S Buchse)"
+  if (/Buchse|DT06/.test(own)) return 'Buchse';
+  if (/Stift|DT04/.test(own)) return 'Stift';
   return 'offen';
 }
 

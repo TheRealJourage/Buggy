@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildModel } from '../relaisbox-plan.js';
-import { buildCarrier, relayPath, wirePath, wireFacts } from '../relaistraeger.js';
+import { buildCarrier, relayPath, wirePath, wireFacts, contactGender } from '../relaistraeger.js';
 import { layoutCarrier } from '../relaistraeger-draw.js';
 
 const dir = new URL('..', import.meta.url);
@@ -121,4 +121,14 @@ test('cut lengths from the wire labels (Relaisbox.md 2026-12-21): row 1 = 710 mm
     const want = s.n === 19 ? 1070 : 680 + 30 * s.row + (s.n % 2 ? 0 : 150);
     assert.equal(Math.round(w.lengthM * 1000), want, `Relais ${s.n}`);
   }
+});
+
+test('contact gender at the box plugs: X1B pigtail female (built 2026-12-21), X3/X7/X8 male, JST cable female', () => {
+  const g = (re) => contactGender([...model.comps.values()].find((c) => c.file === 'Box' && re.test(c.label)));
+  assert.equal(g(/^X1B Pigtail/).own, 'Buchse ◀ female');
+  assert.equal(g(/^X1B Pigtail/).mate, 'Stift ▶ male');
+  for (const re of [/^X3 Pigtail/, /^X7 Pigtail/, /^X8 Pigtail/]) assert.equal(g(re).own, 'Stift ▶ male');
+  assert.equal(g(/^Treiberplatine JST XH A/).own, 'Kabel: Buchse ◀ female');
+  assert.equal(g(/^Speeduino 2-Pin/).open, true);
+  assert.equal(g(/^Treiberplatine JST XH OUT7/).open, true);
 });
