@@ -166,17 +166,15 @@ function drawFoam(t) {
   let segs = [[t.x0, t.x1]];
   for (const nx of L.notches) segs = segs.flatMap(([a, b]) => [[a, Math.min(b, nx - 40)], [Math.max(a, nx + 40), b]]).filter(([a, b]) => b - a > 0);
   for (const [a, b] of segs) box(b - a, g, h, (a + b) / 2, ty1 + g / 2, zb, fm, foamG);
-  const R = L.riegel, yTip = R.tip_ext, rm = mat(0x8fa3b8, { clippingPlanes: [clipPlane] });
-  for (const nx of t.noses) {
-    box(R.w, g, R.h, nx, yTip - g / 2, L.floor, fm, foamG);
-    box(R.w, R.arm + R.w / 2, R.h, nx, yTip + (R.arm + R.w / 2) / 2, L.floor, rm, foamG);
-  }
+  // holder (2026-12-23, User): one larger part over both screw holes, designed after measuring; only the holes are drawn
+  const R = L.riegel, rm = mat(0x8fa3b8, { clippingPlanes: [clipPlane] });
+  for (const nx of t.noses) box(6, 6, R.h, nx, R.scr, L.floor, rm, foamG);
   const first = t.key === L.trays[0].key, last = t.key === L.trays[L.trays.length - 1].key;
   const w = ty1 - L.ty[0];
   if (first) box(g, w, h, t.x0 - g / 2, (L.ty[0] + ty1) / 2, zb, fm, foamG);
   if (last) box(g, w, h, t.x1 + g / 2, (L.ty[0] + ty1) / 2, zb, fm, foamG);
   label('Moosgummi', new THREE.Vector3((segs[0][0] + segs[0][1]) / 2, ty1 + 4, zb + h + 4), '#ff9d4a');
-  label('Drehriegel (ausgedreht) + Moosgummi', new THREE.Vector3(t.noses[0], yTip + 10, L.floor + R.h + 4), '#ff9d4a');
+  label('Halter-Schrauben (Halter folgt nach Messung)', new THREE.Vector3(t.noses[0], R.scr - 10, L.floor + R.h + 4), '#ff9d4a');
   // channel walls as reference lines (box frame)
   const lm = new THREE.LineBasicMaterial({ color: 0x5f6b7a });
   const ln = (pts) => foamG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p))), lm));
@@ -247,13 +245,12 @@ function panel(id) {
       h += '</table>';
     }
     if (t.free?.length) h += '<h3>Freiflächen</h3><div>' + t.free.map((f) => f.name).join(' · ') + ' — Raster 20 mm mit M3-Mutternfallen unten.</div>';
-    h += `<h3>Download</h3>${dl('wanne-' + id)} · Drehriegel (${t.noses.length} ×): ${dl('riegel')}${t.parts.some((p) => p.key === 'kleinrelais') ? ` · Relaissockel 2-fach (aus relais-box, Pinlage dort angenommen: erst mit einem Relais testen): ${dl('relaissockel-2fach')}` : ''}
+    h += `<h3>Download</h3>${dl('wanne-' + id)} ${t.parts.some((p) => p.key === 'kleinrelais') ? ` · Relaissockel 2-fach (aus relais-box, Pinlage dort angenommen: erst mit einem Relais testen): ${dl('relaissockel-2fach')}` : ''}
       <h3>Einbau</h3><ol>
       <li>Muttern in die Schlitze der Dome schieben (Schlitz zeigt zur Platinenmitte).</li>
-      <li>Moosgummi aufkleben: Innenkante zur Mittelwand, Spitze jedes Drehriegels${id === L.trays[0].key ? ', hintere Stirnseite' : ''}${id === L.trays[L.trays.length - 1].key ? ', vordere Stirnseite' : ''}.</li>
+      <li>Moosgummi aufkleben: Innenkante zur Mittelwand${id === L.trays[0].key ? ', hintere Stirnseite' : ''}${id === L.trays[L.trays.length - 1].key ? ', vordere Stirnseite' : ''}.</li>
       <li>Wanne <b>senkrecht</b> durch die Öffnung (${fmt(L.ty[1] - L.ty[0])} mm breit, Öffnung 160 mm), dann ${fmt(L.slide)} mm unter den Steg an die Mittelwand schieben.</li>
-      <li>${t.noses.length} Drehriegel danach einlegen: M3-Mutter in die Sechskanttasche oben im Riegel, Riegel durch den offenen Streifen außen auf den Boden legen, Kopf schräg (Spitze nach vorn-außen) unter die Wannenkante bis unter das Loch schieben, Schraube M3 × 10 von oben locker eindrehen.</li>
-      <li>Riegel nach außen an die Seitenwand schwenken (Moosgummi an der Spitze), Schraube festziehen. Ausbauen: Schraube lösen, Riegel zurückschwenken und herausziehen.</li>
+      <li>Halten: ein größerer Halter über beide Schraubenlöcher, der sich gegen die Seitenwand drückt (User 2026-12-23). Er wird erst gezeichnet, wenn am gedruckten Teil gemessen ist: Lochmitte bis Seitenwand, minus Moosgummi. Bis dahin liegt die Wanne lose.</li>
       <li>Module erst in der Box aufschrauben${id === 'S' ? '; Mega zuerst verschrauben, dann das Shield aufstecken' : ''}.</li>
       </ol>`;
   }
