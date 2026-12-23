@@ -70,15 +70,15 @@
   },
   "clamps": {
    "big": 25.0,
-   "small": 50.0
+   "small": 160.0
   }
  },
  "variants": [
   {
    "key": "A",
    "end": "hinten",
-   "title": "A: ZL180 innen an der Mittelwand, 6-fach außen",
-   "why": "ZL180-Spule und Kl.-15-Abgänge kurz durch Ausschnitt -150 zur Steuerseite; F30 außen direkt an der Rückwand (X2).",
+   "title": "A: ZL180 + 6-fach außen, MIDI-Reihe innen",
+   "why": "Schiene kleine Klemme -> FZL (innen, vorn an der Klemme) -> 16 mm2 vorn um die Schiene -> ZL180 30. ZL180 87 -> 6-fach direkt daneben (2,5 mm2 ungesichert, ca. 30 mm Weg) und -> 16 mm2 vorn um die Schiene zur MIDI-Reihe F15c -> F15f -> F30 (Brücken 16 mm2, durch FZL geschützt). F30 hinten an der Rückwand (X2).",
    "fails": 0,
    "compare": false,
    "carrier": {
@@ -509,7 +509,7 @@
      },
      {
       "name": "Schiene kleine Klemme (Lage Hypothese)",
-      "x": -195.0,
+      "x": -85.0,
       "y": 107.5,
       "z": 54.1,
       "kind": "small"
@@ -519,72 +519,14 @@
    },
    "parts": [
     {
-     "key": "zl180",
-     "label": "ZL180",
-     "name": "ZL180: ZL180 200 A (45 x 45 x 45, mit Kontakten max. 90), Kontakte nach oben in gedruckter Schale (Vorschlag Claude): Lasche mit Loch O 7 unten in einem Schlitz, Schale 2 mm Boden",
-     "short": "ZL180",
-     "color": "zl",
-     "env": [
-      -216.5,
-      -165.5,
-      29.5,
-      80.5,
-      2.1,
-      94.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -216.5,
-        -165.5,
-        29.5,
-        80.5,
-        2.1,
-        21.1
-       ],
-       "sub": "Schale (PETG, Vorschlag)"
-      },
-      {
-       "aabb": [
-        -213.5,
-        -168.5,
-        32.5,
-        77.5,
-        21.1,
-        66.1
-       ],
-       "sub": "Gehäuse 45"
-      }
-     ],
-     "bolts": [
-      {
-       "x": -206.0,
-       "y": 55.0,
-       "z": 94.1,
-       "thread": "M6 (vermutlich)",
-       "pot": "30",
-       "lug": 8.0
-      },
-      {
-       "x": -176.0,
-       "y": 55.0,
-       "z": 94.1,
-       "thread": "M6 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    },
-    {
-     "key": "fzl",
-     "label": "FZL vor ZL180",
-     "name": "FZL vor ZL180: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "key": "f30",
+     "label": "F30 80 A -> X2",
+     "name": "F30 80 A -> X2: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
      "short": "MIDI",
      "color": "midi",
      "env": [
-      -163.0,
-      -135.0,
+      -216.5,
+      -188.5,
       27.5,
       80.5,
       2.1,
@@ -593,8 +535,8 @@
      "boxes": [
       {
        "aabb": [
-        -163.0,
-        -135.0,
+        -216.5,
+        -188.5,
         27.5,
         80.5,
         2.1,
@@ -605,19 +547,19 @@
      ],
      "bolts": [
       {
-       "x": -149.0,
+       "x": -202.5,
        "y": 37.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
-       "pot": "30",
+       "pot": "15",
        "lug": 8.0
       },
       {
-       "x": -149.0,
+       "x": -202.5,
        "y": 70.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
-       "pot": "30",
+       "pot": "15",
        "lug": 8.0
       }
      ],
@@ -627,1074 +569,6 @@
      "key": "f15f",
      "label": "F15f EPB (4. MIDI fehlt)",
      "name": "F15f EPB (4. MIDI fehlt): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
-     "short": "MIDI",
-     "color": "midi",
-     "env": [
-      -96.0,
-      -68.0,
-      27.5,
-      80.5,
-      2.1,
-      27.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -96.0,
-        -68.0,
-        27.5,
-        80.5,
-        2.1,
-        27.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": -82.0,
-       "y": 37.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      },
-      {
-       "x": -82.0,
-       "y": 70.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    },
-    {
-     "key": "f30",
-     "label": "F30 80 A -> X2",
-     "name": "F30 80 A -> X2: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
-     "short": "MIDI",
-     "color": "midi",
-     "env": [
-      -216.5,
-      -188.5,
-      134.5,
-      187.5,
-      2.1,
-      27.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -216.5,
-        -188.5,
-        134.5,
-        187.5,
-        2.1,
-        27.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": -202.5,
-       "y": 144.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      },
-      {
-       "x": -202.5,
-       "y": 177.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    },
-    {
-     "key": "fuse6",
-     "label": "6-fach Kl. 15",
-     "name": "6-fach Kl. 15: 6-fach-Flachsicherungskasten 85 x 63 x 36 (Produktseite), flach, Eingangsbolzen #10-32",
-     "short": "6-fach",
-     "color": "fuse6",
-     "env": [
-      -186.5,
-      -101.5,
-      134.5,
-      197.5,
-      2.1,
-      38.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -186.5,
-        -101.5,
-        134.5,
-        197.5,
-        2.1,
-        38.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": -178.0,
-       "y": 166.0,
-       "z": 46.1,
-       "thread": "#10-32 (ca. M5)",
-       "pot": "15",
-       "lug": 6.0
-      }
-     ],
-     "fuse_field": [
-      -159.0,
-      -114.0,
-      156.0,
-      176.0
-     ]
-    },
-    {
-     "key": "f15c",
-     "label": "F15c Lüfter",
-     "name": "F15c Lüfter: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
-     "short": "MIDI",
-     "color": "midi",
-     "env": [
-      -99.5,
-      -71.5,
-      134.5,
-      187.5,
-      2.1,
-      27.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -99.5,
-        -71.5,
-        134.5,
-        187.5,
-        2.1,
-        27.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": -85.5,
-       "y": 144.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      },
-      {
-       "x": -85.5,
-       "y": 177.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    }
-   ],
-   "checks": [
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Träger 150 breit geht senkrecht durch die Öffnung 160 (je Seite 5 Luft)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Längstes starres Stück 305 (Leisten) < Öffnung längs 453: Leisten und Schiene einzeln einlegen, gesamt 490 liegt je Ende ca. 18 unter dem Stirnflansch"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Träger + Schiene 490 in Innenlänge 493.8 (Luft 3.8)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Träger mittig unter der Öffnung (y 32.5..182.5): alle Relais von oben, frei zur Mittelwand 33, zur Außenwand 28"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "Relais an den Enden von oben ziehbar (2 Plätze reichen unter den Stirnflansch, Relais-Oberkante 92, Flansch unten 108: dort Träger anheben)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Sicherungen 1-20 von oben ziehbar: äußerste 8.5 mm innerhalb der Öffnung (min. 5, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Schiene große Klemme (Lage Hypothese) von oben erreichbar: 6.5 mm innerhalb der Öffnung"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Schiene kleine Klemme (Lage Hypothese) von oben erreichbar: 31.5 mm innerhalb der Öffnung"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Schiene große Klemme (Lage Hypothese), Kabelschuh R 8 bis Stahl 19 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Schiene kleine Klemme (Lage Hypothese), Kabelschuh R 8 bis Stahl 44 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Schienen-Metall bis Stirnwand 11.9 mm (min. 10, Hypothese; Metalllage auf der Basis messen)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180: in 494 x 211 und unter 106 (Oberkante 92 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt): in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F30 80 A -> X2: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15: in 494 x 211 und unter 106 (Oberkante 36 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15: reicht unter Flansch/Steg, Oberkante 38 <= 98 (Nietmutter, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 17 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 23 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): liegt unter einem Sitzquerbalken (x -149); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): liegt unter einem Sitzquerbalken (x -149); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F30 80 A -> X2 Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F30 80 A -> X2 Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F30 80 A -> X2 Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F30 80 A -> X2 Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 24 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Kabelschuh R 6 bis Stahlgehäuse 38 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15: Sicherungsfeld von oben erreichbar (11.5 mm innerhalb der Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 24 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Ausschnitt x -150: Streifen 20 mm vor der Mittelwand frei"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Ausschnitt x +0: Streifen 20 mm vor der Mittelwand frei"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Ausschnitt x +150: Streifen 20 mm vor der Mittelwand frei"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "Rückwand: 30 mm tief frei auf 161 mm Breite (y -1..82, y 132..210; min. 120 für 6 Kabelverschraubungen, Hypothese)"
-    }
-   ],
-   "routes": [
-    {
-     "name": "Schiene kleine Klemme -> FZL",
-     "mm2": 16,
-     "way": 116,
-     "len": 320.0
-    },
-    {
-     "name": "FZL -> ZL180 30",
-     "mm2": 16,
-     "way": 72,
-     "len": 270.0
-    },
-    {
-     "name": "ZL180 87 -> F30",
-     "mm2": 16,
-     "way": 116,
-     "len": 320.0
-    },
-    {
-     "name": "F30 -> X2 (Rückwand)",
-     "mm2": 16,
-     "way": 181,
-     "len": 380.0
-    },
-    {
-     "name": "ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21)",
-     "mm2": 2.5,
-     "way": 113,
-     "len": 310.0
-    },
-    {
-     "name": "ZL180 Spule -> Steuerseite (Ausschnitt)",
-     "mm2": 0.5,
-     "way": 97,
-     "len": 300.0
-    },
-    {
-     "name": "6-fach -> Steuerseite F15a/F15b (Ausschnitt)",
-     "mm2": 1.0,
-     "way": 173,
-     "len": 370.0
-    },
-    {
-     "name": "Batterie (Rückwand) -> Schiene große Klemme",
-     "mm2": 25,
-     "way": 94,
-     "len": 290.0
-    }
-   ],
-   "stl": "variante-A.stl"
-  },
-  {
-   "key": "B",
-   "end": "hinten",
-   "title": "B: ZL180 + 6-fach außen, alle MIDI innen",
-   "why": "Die 4 MIDI-Halter in einer Reihe an der Mittelwand, ZL180 und 6-fach nebeneinander außen; 16 mm2 kreuzt hinter der Schiene.",
-   "fails": 0,
-   "compare": false,
-   "carrier": {
-    "items": [
-     {
-      "key": "strip-innen-1",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 1 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       -60.0,
-       -30.5,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-2",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 2 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       -29.5,
-       0.0,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-3",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 3 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       1.0,
-       30.5,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-4",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 4 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       31.5,
-       61.0,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-5",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 5 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       62.0,
-       91.5,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-6",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 6 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       92.5,
-       122.0,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-7",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 7 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       123.0,
-       152.5,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-8",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 8 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       153.5,
-       183.0,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-9",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 9 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       184.0,
-       213.5,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-innen-10",
-      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 10 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       214.5,
-       244.0,
-       32.5,
-       67.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-1",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 1 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       -60.0,
-       -30.5,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-2",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 2 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       -29.5,
-       0.0,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-3",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 3 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       1.0,
-       30.5,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-4",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 4 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       31.5,
-       61.0,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-5",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 5 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       62.0,
-       91.5,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-6",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 6 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       92.5,
-       122.0,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-7",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 7 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       123.0,
-       152.5,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-8",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 8 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       153.5,
-       183.0,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-9",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 9 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       184.0,
-       213.5,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "strip-außen-10",
-      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 10 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
-      "aabb": [
-       214.5,
-       244.0,
-       147.5,
-       182.5,
-       2.1,
-       92.1
-      ],
-      "color": "strip"
-     },
-     {
-      "key": "fusebox-1",
-      "name": "Sicherungskasten 1 (vorhanden, 10 Plätze in einer Spalte, 140 x 30 x 45; Oberkante 80 = Hypothese)",
-      "aabb": [
-       -55.0,
-       85.0,
-       92.5,
-       122.5,
-       37.099999999999994,
-       82.1
-      ],
-      "color": "fusebox"
-     },
-     {
-      "key": "fusebox-2",
-      "name": "Sicherungskasten 2 (vorhanden, 10 Plätze in einer Spalte, 140 x 30 x 45; Oberkante 80 = Hypothese)",
-      "aabb": [
-       85.0,
-       225.0,
-       92.5,
-       122.5,
-       37.099999999999994,
-       82.1
-      ],
-      "color": "fusebox"
-     },
-     {
-      "key": "bus",
-      "name": "Kl.-30-Schiene: Kunststoffbasis 180 x 50 x 40 (gemessen), Adern geklemmt, kein Bolzen",
-      "aabb": [
-       -245.0,
-       -65.0,
-       82.5,
-       132.5,
-       2.1,
-       42.1
-      ],
-      "color": "busbase"
-     },
-     {
-      "key": "bus-metal",
-      "name": "Schiene Kl. 30, Metall (Lage und Höhe auf der Basis geschätzt, Hypothese)",
-      "aabb": [
-       -235.0,
-       -75.0,
-       92.5,
-       122.5,
-       42.1,
-       54.1
-      ],
-      "color": "busmetal",
-      "live": "30"
-     }
-    ],
-    "fuses": [
-     {
-      "name": "Sicherung 1",
-      "x": -48.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 2",
-      "x": -34.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 3",
-      "x": -20.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 4",
-      "x": -6.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 5",
-      "x": 8.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 6",
-      "x": 22.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 7",
-      "x": 36.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 8",
-      "x": 50.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 9",
-      "x": 64.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 10",
-      "x": 78.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 11",
-      "x": 92.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 12",
-      "x": 106.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 13",
-      "x": 120.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 14",
-      "x": 134.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 15",
-      "x": 148.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 16",
-      "x": 162.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 17",
-      "x": 176.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 18",
-      "x": 190.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 19",
-      "x": 204.0,
-      "y": 107.5
-     },
-     {
-      "name": "Sicherung 20",
-      "x": 218.0,
-      "y": 107.5
-     }
-    ],
-    "clamps": [
-     {
-      "name": "Schiene große Klemme (Lage Hypothese)",
-      "x": -220.0,
-      "y": 107.5,
-      "z": 54.1,
-      "kind": "big"
-     },
-     {
-      "name": "Schiene kleine Klemme (Lage Hypothese)",
-      "x": -195.0,
-      "y": 107.5,
-      "z": 54.1,
-      "kind": "small"
-     }
-    ],
-    "stl": "traeger-hinten.stl"
-   },
-   "parts": [
-    {
-     "key": "zl180",
-     "label": "ZL180",
-     "name": "ZL180: ZL180 200 A (45 x 45 x 45, mit Kontakten max. 90), Kontakte nach oben in gedruckter Schale (Vorschlag Claude): Lasche mit Loch O 7 unten in einem Schlitz, Schale 2 mm Boden",
-     "short": "ZL180",
-     "color": "zl",
-     "env": [
-      -216.5,
-      -165.5,
-      134.5,
-      185.5,
-      2.1,
-      94.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -216.5,
-        -165.5,
-        134.5,
-        185.5,
-        2.1,
-        21.1
-       ],
-       "sub": "Schale (PETG, Vorschlag)"
-      },
-      {
-       "aabb": [
-        -213.5,
-        -168.5,
-        137.5,
-        182.5,
-        21.1,
-        66.1
-       ],
-       "sub": "Gehäuse 45"
-      }
-     ],
-     "bolts": [
-      {
-       "x": -206.0,
-       "y": 160.0,
-       "z": 94.1,
-       "thread": "M6 (vermutlich)",
-       "pot": "30",
-       "lug": 8.0
-      },
-      {
-       "x": -176.0,
-       "y": 160.0,
-       "z": 94.1,
-       "thread": "M6 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    },
-    {
-     "key": "fuse6",
-     "label": "6-fach Kl. 15",
-     "name": "6-fach Kl. 15: 6-fach-Flachsicherungskasten 85 x 63 x 36 (Produktseite), flach, Eingangsbolzen #10-32",
-     "short": "6-fach",
-     "color": "fuse6",
-     "env": [
-      -161.5,
-      -76.5,
-      134.5,
-      197.5,
-      2.1,
-      38.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -161.5,
-        -76.5,
-        134.5,
-        197.5,
-        2.1,
-        38.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": -153.0,
-       "y": 166.0,
-       "z": 46.1,
-       "thread": "#10-32 (ca. M5)",
-       "pot": "15",
-       "lug": 6.0
-      }
-     ],
-     "fuse_field": [
-      -134.0,
-      -89.0,
-      156.0,
-      176.0
-     ]
-    },
-    {
-     "key": "fzl",
-     "label": "FZL vor ZL180",
-     "name": "FZL vor ZL180: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
-     "short": "MIDI",
-     "color": "midi",
-     "env": [
-      -216.5,
-      -188.5,
-      27.5,
-      80.5,
-      2.1,
-      27.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        -216.5,
-        -188.5,
-        27.5,
-        80.5,
-        2.1,
-        27.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": -202.5,
-       "y": 37.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "30",
-       "lug": 8.0
-      },
-      {
-       "x": -202.5,
-       "y": 70.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "30",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    },
-    {
-     "key": "f30",
-     "label": "F30 80 A -> X2",
-     "name": "F30 80 A -> X2: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
      "short": "MIDI",
      "color": "midi",
      "env": [
@@ -1740,13 +614,13 @@
     },
     {
      "key": "f15c",
-     "label": "F15c Lüfter",
-     "name": "F15c Lüfter: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "label": "F15c Lüfter (nur Lüfter-Variante A)",
+     "name": "F15c Lüfter (nur Lüfter-Variante A): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
      "short": "MIDI",
      "color": "midi",
      "env": [
-      -126.0,
-      -98.0,
+      -156.5,
+      -128.5,
       27.5,
       80.5,
       2.1,
@@ -1755,8 +629,8 @@
      "boxes": [
       {
        "aabb": [
-        -126.0,
-        -98.0,
+        -156.5,
+        -128.5,
         27.5,
         80.5,
         2.1,
@@ -1767,7 +641,7 @@
      ],
      "bolts": [
       {
-       "x": -112.0,
+       "x": -142.5,
        "y": 37.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
@@ -1775,7 +649,7 @@
        "lug": 8.0
       },
       {
-       "x": -112.0,
+       "x": -142.5,
        "y": 70.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
@@ -1786,14 +660,14 @@
      "fuse_field": null
     },
     {
-     "key": "f15f",
-     "label": "F15f EPB (4. MIDI fehlt)",
-     "name": "F15f EPB (4. MIDI fehlt): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "key": "fzl",
+     "label": "FZL vor ZL180",
+     "name": "FZL vor ZL180: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
      "short": "MIDI",
      "color": "midi",
      "env": [
-      -96.0,
-      -68.0,
+      -103.5,
+      -75.5,
       27.5,
       80.5,
       2.1,
@@ -1802,8 +676,8 @@
      "boxes": [
       {
        "aabb": [
-        -96.0,
-        -68.0,
+        -103.5,
+        -75.5,
         27.5,
         80.5,
         2.1,
@@ -1814,18 +688,120 @@
      ],
      "bolts": [
       {
-       "x": -82.0,
+       "x": -89.5,
        "y": 37.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
-       "pot": "15",
+       "pot": "30",
        "lug": 8.0
       },
       {
-       "x": -82.0,
+       "x": -89.5,
        "y": 70.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
+       "pot": "30",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "fuse6",
+     "label": "6-fach Kl. 15",
+     "name": "6-fach Kl. 15: 6-fach-Flachsicherungskasten 85 x 63 x 36 (Produktseite), flach, Eingangsbolzen #10-32",
+     "short": "6-fach",
+     "color": "fuse6",
+     "env": [
+      -216.5,
+      -131.5,
+      134.5,
+      197.5,
+      2.1,
+      38.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        -216.5,
+        -131.5,
+        134.5,
+        197.5,
+        2.1,
+        38.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": -140.0,
+       "y": 166.0,
+       "z": 46.1,
+       "thread": "#10-32 (ca. M5)",
+       "pot": "15",
+       "lug": 6.0
+      }
+     ],
+     "fuse_field": [
+      -204.0,
+      -159.0,
+      156.0,
+      176.0
+     ]
+    },
+    {
+     "key": "zl180",
+     "label": "ZL180",
+     "name": "ZL180: ZL180 200 A (45 x 45 x 45, mit Kontakten max. 90), Kontakte nach oben in gedruckter Schale (Vorschlag Claude): Lasche mit Loch O 7 unten in einem Schlitz, Schale 2 mm Boden",
+     "short": "ZL180",
+     "color": "zl",
+     "env": [
+      -129.5,
+      -78.5,
+      134.5,
+      185.5,
+      2.1,
+      94.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        -129.5,
+        -78.5,
+        134.5,
+        185.5,
+        2.1,
+        21.1
+       ],
+       "sub": "Schale (PETG, Vorschlag)"
+      },
+      {
+       "aabb": [
+        -126.5,
+        -81.5,
+        137.5,
+        182.5,
+        21.1,
+        66.1
+       ],
+       "sub": "Gehäuse 45"
+      }
+     ],
+     "bolts": [
+      {
+       "x": -89.0,
+       "y": 160.0,
+       "z": 94.1,
+       "thread": "M6 (vermutlich)",
+       "pot": "30",
+       "lug": 8.0
+      },
+      {
+       "x": -119.0,
+       "y": 160.0,
+       "z": 94.1,
+       "thread": "M6 (vermutlich)",
        "pot": "15",
        "lug": 8.0
       }
@@ -1872,7 +848,7 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "Schiene kleine Klemme (Lage Hypothese) von oben erreichbar: 31.5 mm innerhalb der Öffnung"
+     "text": "Schiene kleine Klemme (Lage Hypothese) von oben erreichbar: 141.5 mm innerhalb der Öffnung"
     },
     {
      "ok": true,
@@ -1892,7 +868,22 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "ZL180: in 494 x 211 und unter 106 (Oberkante 92 über Boden)"
+     "text": "F30 80 A -> X2: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt): in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A): in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
     },
     {
      "ok": true,
@@ -1907,82 +898,7 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "FZL vor ZL180: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F30 80 A -> X2: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt): in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 17 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 23 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Kabelschuh R 6 bis Stahlgehäuse 38 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): liegt unter einem Sitzquerbalken (x -153); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "6-fach Kl. 15: Sicherungsfeld von oben erreichbar (11.5 mm innerhalb der Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+     "text": "ZL180: in 494 x 211 und unter 106 (Oberkante 92 über Boden)"
     },
     {
      "ok": true,
@@ -2007,36 +923,6 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "F15c Lüfter Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "F15c Lüfter Bolzen 1 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x -112); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15c Lüfter Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "F15c Lüfter Bolzen 2 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x -112); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
      "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
     },
     {
@@ -2053,6 +939,101 @@
      "ok": true,
      "level": "OK",
      "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x -142); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x -142); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Kabelschuh R 6 bis Stahlgehäuse 38 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): liegt unter einem Sitzquerbalken (x -140); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "6-fach Kl. 15: Sicherungsfeld von oben erreichbar (11.5 mm innerhalb der Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 23 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 23 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x -119); Luft Balken <-> Box nicht gemessen"
     },
     {
      "ok": true,
@@ -2079,44 +1060,56 @@
     {
      "name": "Schiene kleine Klemme -> FZL",
      "mm2": 16,
-     "way": 78,
-     "len": 280.0
+     "way": 42,
+     "len": 240.0
     },
     {
-     "name": "FZL -> ZL180 30",
+     "name": "FZL -> ZL180 30 (gesichert durch FZL)",
      "mm2": 16,
-     "way": 93,
-     "len": 290.0
+     "way": 181,
+     "len": 380.0
     },
     {
-     "name": "ZL180 87 -> F30",
+     "name": "ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21: kurz)",
+     "mm2": 2.5,
+     "way": 27,
+     "len": 230.0
+    },
+    {
+     "name": "ZL180 87 -> F15c (gesichert durch FZL)",
      "mm2": 16,
-     "way": 126,
-     "len": 330.0
+     "way": 231,
+     "len": 430.0
+    },
+    {
+     "name": "Brücke F15c -> F15f",
+     "mm2": 16,
+     "way": 30,
+     "len": 230.0
+    },
+    {
+     "name": "Brücke F15f -> F30",
+     "mm2": 16,
+     "way": 30,
+     "len": 230.0
     },
     {
      "name": "F30 -> X2 (Rückwand)",
      "mm2": 16,
-     "way": 104,
-     "len": 300.0
-    },
-    {
-     "name": "ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21)",
-     "mm2": 2.5,
-     "way": 29,
-     "len": 230.0
+     "way": 48,
+     "len": 250.0
     },
     {
      "name": "ZL180 Spule -> Steuerseite (Ausschnitt)",
      "mm2": 0.5,
-     "way": 202,
-     "len": 400.0
+     "way": 207,
+     "len": 410.0
     },
     {
      "name": "6-fach -> Steuerseite F15a/F15b (Ausschnitt)",
      "mm2": 1.0,
-     "way": 198,
-     "len": 400.0
+     "way": 371,
+     "len": 570.0
     },
     {
      "name": "Batterie (Rückwand) -> Schiene große Klemme",
@@ -2125,7 +1118,7 @@
      "len": 290.0
     }
    ],
-   "stl": "variante-B.stl"
+   "stl": "variante-A.stl"
   },
   {
    "key": "C",
@@ -2562,7 +1555,7 @@
      },
      {
       "name": "Schiene kleine Klemme (Lage Hypothese)",
-      "x": 195.0,
+      "x": 85.0,
       "y": 107.5,
       "z": 54.1,
       "kind": "small"
@@ -2572,57 +1565,140 @@
    },
    "parts": [
     {
-     "key": "zl180",
-     "label": "ZL180",
-     "name": "ZL180: ZL180 200 A (45 x 45 x 45, mit Kontakten max. 90), Kontakte nach oben in gedruckter Schale (Vorschlag Claude): Lasche mit Loch O 7 unten in einem Schlitz, Schale 2 mm Boden",
-     "short": "ZL180",
-     "color": "zl",
+     "key": "f30",
+     "label": "F30 80 A -> X2",
+     "name": "F30 80 A -> X2: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "short": "MIDI",
+     "color": "midi",
      "env": [
-      165.5,
+      188.5,
       216.5,
-      29.5,
+      27.5,
       80.5,
       2.1,
-      94.1
+      27.1
      ],
      "boxes": [
       {
        "aabb": [
-        165.5,
+        188.5,
         216.5,
-        29.5,
+        27.5,
         80.5,
         2.1,
-        21.1
+        27.1
        ],
-       "sub": "Schale (PETG, Vorschlag)"
-      },
-      {
-       "aabb": [
-        168.5,
-        213.5,
-        32.5,
-        77.5,
-        21.1,
-        66.1
-       ],
-       "sub": "Gehäuse 45"
+       "sub": ""
       }
      ],
      "bolts": [
       {
-       "x": 176.0,
-       "y": 55.0,
-       "z": 94.1,
-       "thread": "M6 (vermutlich)",
-       "pot": "30",
+       "x": 202.5,
+       "y": 37.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
        "lug": 8.0
       },
       {
-       "x": 206.0,
-       "y": 55.0,
-       "z": 94.1,
-       "thread": "M6 (vermutlich)",
+       "x": 202.5,
+       "y": 70.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "f15f",
+     "label": "F15f EPB (4. MIDI fehlt)",
+     "name": "F15f EPB (4. MIDI fehlt): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "short": "MIDI",
+     "color": "midi",
+     "env": [
+      158.5,
+      186.5,
+      27.5,
+      80.5,
+      2.1,
+      27.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        158.5,
+        186.5,
+        27.5,
+        80.5,
+        2.1,
+        27.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": 172.5,
+       "y": 37.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      },
+      {
+       "x": 172.5,
+       "y": 70.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "f15c",
+     "label": "F15c Lüfter (nur Lüfter-Variante A)",
+     "name": "F15c Lüfter (nur Lüfter-Variante A): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "short": "MIDI",
+     "color": "midi",
+     "env": [
+      128.5,
+      156.5,
+      27.5,
+      80.5,
+      2.1,
+      27.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        128.5,
+        156.5,
+        27.5,
+        80.5,
+        2.1,
+        27.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": 142.5,
+       "y": 37.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      },
+      {
+       "x": 142.5,
+       "y": 70.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
        "pot": "15",
        "lug": 8.0
       }
@@ -2636,8 +1712,8 @@
      "short": "MIDI",
      "color": "midi",
      "env": [
-      135.0,
-      163.0,
+      75.5,
+      103.5,
       27.5,
       80.5,
       2.1,
@@ -2646,8 +1722,8 @@
      "boxes": [
       {
        "aabb": [
-        135.0,
-        163.0,
+        75.5,
+        103.5,
         27.5,
         80.5,
         2.1,
@@ -2658,7 +1734,7 @@
      ],
      "bolts": [
       {
-       "x": 149.0,
+       "x": 89.5,
        "y": 37.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
@@ -2666,105 +1742,11 @@
        "lug": 8.0
       },
       {
-       "x": 149.0,
+       "x": 89.5,
        "y": 70.5,
        "z": 35.1,
        "thread": "M5 (vermutlich)",
        "pot": "30",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    },
-    {
-     "key": "f15f",
-     "label": "F15f EPB (4. MIDI fehlt)",
-     "name": "F15f EPB (4. MIDI fehlt): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
-     "short": "MIDI",
-     "color": "midi",
-     "env": [
-      68.0,
-      96.0,
-      27.5,
-      80.5,
-      2.1,
-      27.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        68.0,
-        96.0,
-        27.5,
-        80.5,
-        2.1,
-        27.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": 82.0,
-       "y": 37.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      },
-      {
-       "x": 82.0,
-       "y": 70.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      }
-     ],
-     "fuse_field": null
-    },
-    {
-     "key": "f30",
-     "label": "F30 80 A -> X2",
-     "name": "F30 80 A -> X2: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
-     "short": "MIDI",
-     "color": "midi",
-     "env": [
-      188.5,
-      216.5,
-      134.5,
-      187.5,
-      2.1,
-      27.1
-     ],
-     "boxes": [
-      {
-       "aabb": [
-        188.5,
-        216.5,
-        134.5,
-        187.5,
-        2.1,
-        27.1
-       ],
-       "sub": ""
-      }
-     ],
-     "bolts": [
-      {
-       "x": 202.5,
-       "y": 144.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
-       "lug": 8.0
-      },
-      {
-       "x": 202.5,
-       "y": 177.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
        "lug": 8.0
       }
      ],
@@ -2777,8 +1759,8 @@
      "short": "6-fach",
      "color": "fuse6",
      "env": [
-      101.5,
-      186.5,
+      131.5,
+      216.5,
       134.5,
       197.5,
       2.1,
@@ -2787,8 +1769,8 @@
      "boxes": [
       {
        "aabb": [
-        101.5,
-        186.5,
+        131.5,
+        216.5,
         134.5,
         197.5,
         2.1,
@@ -2799,7 +1781,7 @@
      ],
      "bolts": [
       {
-       "x": 110.0,
+       "x": 140.0,
        "y": 166.0,
        "z": 46.1,
        "thread": "#10-32 (ca. M5)",
@@ -2808,53 +1790,64 @@
       }
      ],
      "fuse_field": [
-      129.0,
-      174.0,
+      159.0,
+      204.0,
       156.0,
       176.0
      ]
     },
     {
-     "key": "f15c",
-     "label": "F15c Lüfter",
-     "name": "F15c Lüfter: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
-     "short": "MIDI",
-     "color": "midi",
+     "key": "zl180",
+     "label": "ZL180",
+     "name": "ZL180: ZL180 200 A (45 x 45 x 45, mit Kontakten max. 90), Kontakte nach oben in gedruckter Schale (Vorschlag Claude): Lasche mit Loch O 7 unten in einem Schlitz, Schale 2 mm Boden",
+     "short": "ZL180",
+     "color": "zl",
      "env": [
-      71.5,
-      99.5,
+      78.5,
+      129.5,
       134.5,
-      187.5,
+      185.5,
       2.1,
-      27.1
+      94.1
      ],
      "boxes": [
       {
        "aabb": [
-        71.5,
-        99.5,
+        78.5,
+        129.5,
         134.5,
-        187.5,
+        185.5,
         2.1,
-        27.1
+        21.1
        ],
-       "sub": ""
+       "sub": "Schale (PETG, Vorschlag)"
+      },
+      {
+       "aabb": [
+        81.5,
+        126.5,
+        137.5,
+        182.5,
+        21.1,
+        66.1
+       ],
+       "sub": "Gehäuse 45"
       }
      ],
      "bolts": [
       {
-       "x": 85.5,
-       "y": 144.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
-       "pot": "15",
+       "x": 89.0,
+       "y": 160.0,
+       "z": 94.1,
+       "thread": "M6 (vermutlich)",
+       "pot": "30",
        "lug": 8.0
       },
       {
-       "x": 85.5,
-       "y": 177.5,
-       "z": 35.1,
-       "thread": "M5 (vermutlich)",
+       "x": 119.0,
+       "y": 160.0,
+       "z": 94.1,
+       "thread": "M6 (vermutlich)",
        "pot": "15",
        "lug": 8.0
       }
@@ -2901,7 +1894,7 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "Schiene kleine Klemme (Lage Hypothese) von oben erreichbar: 31.5 mm innerhalb der Öffnung"
+     "text": "Schiene kleine Klemme (Lage Hypothese) von oben erreichbar: 141.5 mm innerhalb der Öffnung"
     },
     {
      "ok": true,
@@ -2921,12 +1914,7 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "ZL180: in 494 x 211 und unter 106 (Oberkante 92 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+     "text": "F30 80 A -> X2: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
     },
     {
      "ok": true,
@@ -2936,7 +1924,12 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "F30 80 A -> X2: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+     "text": "F15c Lüfter (nur Lüfter-Variante A): in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
     },
     {
      "ok": true,
@@ -2951,82 +1944,7 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "F15c Lüfter: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 23 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): liegt unter einem Sitzquerbalken (x 176); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 17 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): liegt unter einem Sitzquerbalken (x 149); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": false,
-     "level": "HINW",
-     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): liegt unter einem Sitzquerbalken (x 149); Luft Balken <-> Box nicht gemessen"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
-    },
-    {
-     "ok": true,
-     "level": "OK",
-     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+     "text": "ZL180: in 494 x 211 und unter 106 (Oberkante 92 über Boden)"
     },
     {
      "ok": true,
@@ -3046,7 +1964,87 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "F30 80 A -> X2 Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 24 mm (min. 10, Hypothese)"
+     "text": "F30 80 A -> X2 Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x 172); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x 172); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x 142); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x 142); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
     },
     {
      "ok": true,
@@ -3059,6 +2057,11 @@
      "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Kabelschuh R 6 bis Stahlgehäuse 38 mm (min. 10, Hypothese)"
     },
     {
+     "ok": false,
+     "level": "HINW",
+     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): liegt unter einem Sitzquerbalken (x 140); Luft Balken <-> Box nicht gemessen"
+    },
+    {
      "ok": true,
      "level": "OK",
      "text": "6-fach Kl. 15: Sicherungsfeld von oben erreichbar (11.5 mm innerhalb der Öffnung)"
@@ -3066,22 +2069,22 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "F15c Lüfter Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
     },
     {
      "ok": true,
      "level": "OK",
-     "text": "F15c Lüfter Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 23 mm (min. 10, Hypothese)"
     },
     {
      "ok": true,
      "level": "OK",
-     "text": "F15c Lüfter Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
     },
     {
      "ok": true,
      "level": "OK",
-     "text": "F15c Lüfter Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 24 mm (min. 10, Hypothese)"
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 23 mm (min. 10, Hypothese)"
     },
     {
      "ok": true,
@@ -3108,44 +2111,56 @@
     {
      "name": "Schiene kleine Klemme -> FZL",
      "mm2": 16,
-     "way": 116,
-     "len": 320.0
-    },
-    {
-     "name": "FZL -> ZL180 30",
-     "mm2": 16,
      "way": 42,
      "len": 240.0
     },
     {
-     "name": "ZL180 87 -> F30",
+     "name": "FZL -> ZL180 30 (gesichert durch FZL)",
      "mm2": 16,
-     "way": 93,
-     "len": 290.0
+     "way": 181,
+     "len": 380.0
+    },
+    {
+     "name": "ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21: kurz)",
+     "mm2": 2.5,
+     "way": 27,
+     "len": 230.0
+    },
+    {
+     "name": "ZL180 87 -> F15c (gesichert durch FZL)",
+     "mm2": 16,
+     "way": 231,
+     "len": 430.0
+    },
+    {
+     "name": "Brücke F15c -> F15f",
+     "mm2": 16,
+     "way": 30,
+     "len": 230.0
+    },
+    {
+     "name": "Brücke F15f -> F30",
+     "mm2": 16,
+     "way": 30,
+     "len": 230.0
     },
     {
      "name": "F30 -> X2 (Rückwand)",
      "mm2": 16,
-     "way": 611,
-     "len": 810.0
-    },
-    {
-     "name": "ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21)",
-     "mm2": 2.5,
-     "way": 207,
-     "len": 410.0
+     "way": 471,
+     "len": 670.0
     },
     {
      "name": "ZL180 Spule -> Steuerseite (Ausschnitt)",
      "mm2": 0.5,
-     "way": 97,
-     "len": 300.0
+     "way": 207,
+     "len": 410.0
     },
     {
      "name": "6-fach -> Steuerseite F15a/F15b (Ausschnitt)",
      "mm2": 1.0,
-     "way": 173,
-     "len": 370.0
+     "way": 371,
+     "len": 570.0
     },
     {
      "name": "Batterie (Rückwand) -> Schiene große Klemme",

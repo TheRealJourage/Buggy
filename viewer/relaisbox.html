@@ -38,7 +38,6 @@
   <button data-lid="all">beide ab</button>
   <span>Lastseite:</span>
   <button data-var="A" class="active">A</button>
-  <button data-var="B">B</button>
   <button data-var="C">C</button>
   <button id="viewLoad">Blick Lastseite</button>
   <label><input type="checkbox" id="walls" checked> Wände</label>
@@ -279,7 +278,7 @@ function drawLoad() {
     <div style="margin-top:4px">Prüfungen: <span class="FAIL">${by('FAIL').length} FAIL</span> · <span class="HINW">${by('HINW').length} Hinweis</span> · <span class="OK">${by('OK').length} OK</span></div>
     ${by('FAIL').map(row).join('')}${by('HINW').map(row).join('')}
     <details><summary>alle ${v.checks.length} Prüfungen</summary>${v.checks.map(row).join('')}</details>
-    <details open><summary>Leitungen (Weg + 2 × 100 mm, Hypothese)</summary><table>${v.routes.map(r => `<tr><td>${esc(r.name)}</td><td>${r.mm2} mm²</td><td>ca. ${r.len}</td></tr>`).join('')}</table></details>
+    <details open><summary>Leitungen (Weg + 2 × 100 mm, Hypothese)</summary><table>${v.routes.map(r => `<tr><td>${esc(r.name)}</td><td>${r.mm2 ? r.mm2 + " mm²" : "Querschnitt offen"}</td><td>ca. ${r.len}</td></tr>`).join('')}</table></details>
     <details><summary>Nicht auf der Lastseite</summary>${loadData.elsewhere.map(e => `<div>${esc(e.name)} → ${esc(e.where)}</div>`).join('')}</details>
     <div style="color:#888;margin-top:4px">Regeln: Abstand blankes Kl.-30/15-Metall ↔ Stahl ≥ ${loadData.rules.clr_steel} mm (Hypothese, Box = Masse), Schlüsselradius ${loadData.rules.wrench_r} mm, Sicherung ≥ ${loadData.rules.fuse_margin} mm innerhalb der Öffnung. Bolzen rot = Kl. 30, orange = Kl. 15.</div>`;
   document.querySelectorAll('[data-var]').forEach(b => b.classList.toggle('active', b.dataset.var === loadVar));

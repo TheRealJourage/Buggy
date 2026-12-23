@@ -58,7 +58,8 @@ CARRIER = dict(w=150.0, h=90.0, strip_l=305.0, strip_w=35.0, total=490.0, slots=
                fuse_top=80.0,               # Hypothese: fuse boxes end at socket height (carrier 80 without relays)
                bus=(180.0, 50.0, 40.0),     # plastic base
                bus_metal=dict(inset=10.0, w=30.0, h=12.0),   # Hypothese: metal bar on the base, 10 from the ends
-               clamps=dict(big=25.0, small=50.0))            # Hypothese: clamp centres from the bus's outer end
+               clamps=dict(big=25.0, small=160.0))           # Hypothese: clamp centres from the bus's outer end; battery at the rear
+                                                            # wall end, small clamp (ZL180 feed) at the strip end so the chain runs forward
 CY = (OPEN_Y[0] + OPEN_Y[1]) / 2                # 107.5: carrier centred under the opening (only +-5 play)
 
 # --- parts (local u along the first size, v along the second, origin = footprint centre, z from the part bottom) ---
@@ -93,7 +94,7 @@ LIB = {
 
 
 def P(lib, key, label, x, y, rot=0, pot=None, z0=Z0):
-    """Place a library part: centre x/y, rot 0 = u along x, 90 = u along y. pot overrides bolt potentials."""
+    """Place a library part: centre x/y, rot 0 = u along +x, 90 = u along +y, 180 = u along -x. pot overrides bolt potentials."""
     d = LIB[lib]
     return dict(lib=lib, key=key, label=label, x=x, y=y, rot=rot, pot=pot, z0=z0)
 
@@ -101,22 +102,18 @@ def P(lib, key, label, x, y, rot=0, pot=None, z0=Z0):
 # Variants (Vorschlag Claude 2026-12-23). end: where the bus sits ('hinten' = rear, Festgelegt User 2026-12-18; 'vorn'
 # only to answer the user's open question). Pockets beside the bus: inner (mid wall side, y < 82.5) and outer (y > 132.5).
 VARIANTS = [
-    dict(key='A', end='hinten', title='A: ZL180 innen an der Mittelwand, 6-fach außen',
-         why='ZL180-Spule und Kl.-15-Abgänge kurz durch Ausschnitt -150 zur Steuerseite; F30 außen direkt an der Rückwand (X2).',
-         parts=[P('zl180', 'zl180', 'ZL180', -191.0, 55.0),
-                P('midi', 'fzl', 'FZL vor ZL180', -149.0, 54.0, rot=90, pot='30'),
-                P('midi', 'f15f', 'F15f EPB (4. MIDI fehlt)', -82.0, 54.0, rot=90, pot='15'),
-                P('midi', 'f30', 'F30 80 A -> X2', -202.5, 161.0, rot=90, pot='15'),
-                P('fuse6', 'fuse6', '6-fach Kl. 15', -144.0, 166.0),
-                P('midi', 'f15c', 'F15c Lüfter', -85.5, 161.0, rot=90, pot='15')]),
-    dict(key='B', end='hinten', title='B: ZL180 + 6-fach außen, alle MIDI innen',
-         why='Die 4 MIDI-Halter in einer Reihe an der Mittelwand, ZL180 und 6-fach nebeneinander außen; 16 mm2 kreuzt hinter der Schiene.',
-         parts=[P('zl180', 'zl180', 'ZL180', -191.0, 160.0),
-                P('fuse6', 'fuse6', '6-fach Kl. 15', -119.0, 166.0),
-                P('midi', 'fzl', 'FZL vor ZL180', -202.5, 54.0, rot=90, pot='30'),
-                P('midi', 'f30', 'F30 80 A -> X2', -172.5, 54.0, rot=90, pot='15'),
-                P('midi', 'f15c', 'F15c Lüfter', -112.0, 54.0, rot=90, pot='15'),
-                P('midi', 'f15f', 'F15f EPB (4. MIDI fehlt)', -82.0, 54.0, rot=90, pot='15')]),
+    # Rule behind A: FZL protects every 16 mm2 piece behind it, so 16 mm2 may cross the bus; the only thin wire without
+    # its own fuse (ZL180 87 -> 6-way box, 2.5 mm2, Festgelegt User 2026-12-21: short) sits directly next to the 87 bolt.
+    dict(key='A', end='hinten', title='A: ZL180 + 6-fach außen, MIDI-Reihe innen',
+         why='Schiene kleine Klemme -> FZL (innen, vorn an der Klemme) -> 16 mm2 vorn um die Schiene -> ZL180 30. '
+             'ZL180 87 -> 6-fach direkt daneben (2,5 mm2 ungesichert, ca. 30 mm Weg) und -> 16 mm2 vorn um die Schiene zur '
+             'MIDI-Reihe F15c -> F15f -> F30 (Brücken 16 mm2, durch FZL geschützt). F30 hinten an der Rückwand (X2).',
+         parts=[P('midi', 'f30', 'F30 80 A -> X2', -202.5, 54.0, rot=90, pot='15'),
+                P('midi', 'f15f', 'F15f EPB (4. MIDI fehlt)', -172.5, 54.0, rot=90, pot='15'),
+                P('midi', 'f15c', 'F15c Lüfter (nur Lüfter-Variante A)', -142.5, 54.0, rot=90, pot='15'),
+                P('midi', 'fzl', 'FZL vor ZL180', -89.5, 54.0, rot=90, pot='30'),
+                P('fuse6', 'fuse6', '6-fach Kl. 15', -174.0, 166.0, rot=180),
+                P('zl180', 'zl180', 'ZL180', -104.0, 160.0, rot=180)]),
     dict(key='C', end='vorn', title='C: Schiene vorn (offene Frage), sonst wie A',
          why='Nur zum Vergleich: ZL180/F30 vorn, die 16 mm2 F30 -> X2 und die Batterieleitung laufen dann über die ganze Länge zur Rückwand.',
          mirror='A', compare=True),
@@ -172,17 +169,17 @@ def carrier(end):
 
 def place(p):
     d = LIB[p['lib']]
-    cs, sn = (1, 0) if p['rot'] == 0 else (0, 1)
+    cs, sn = {0: (1, 0), 90: (0, 1), 180: (-1, 0)}[p['rot']]
 
     def tf(u, v):
         return p['x'] + u * cs - v * sn, p['y'] + u * sn + v * cs
     boxes = []
     for (u, v, z, a, b, h, sub) in d['boxes']:
         cx, cy = tf(u, v)
-        ax, by = (a, b) if p['rot'] == 0 else (b, a)
+        ax, by = (b, a) if p['rot'] == 90 else (a, b)
         boxes.append(dict(aabb=[cx - ax / 2, cx + ax / 2, cy - by / 2, cy + by / 2, p['z0'] + z, p['z0'] + z + h], sub=sub))
     a, b, h = d['size']
-    ax, by = (a, b) if p['rot'] == 0 else (b, a)
+    ax, by = (b, a) if p['rot'] == 90 else (a, b)
     env = [p['x'] - ax / 2, p['x'] + ax / 2, p['y'] - by / 2, p['y'] + by / 2, p['z0'], p['z0'] + h]
     bolts = []
     for (u, v, zt, th, pot, lug) in d['bolts']:
@@ -201,7 +198,8 @@ def resolve(v):
     if not v.get('mirror'):
         return v
     src = next(w for w in VARIANTS if w['key'] == v['mirror'])
-    return dict(v, parts=[dict(p, x=-p['x']) for p in src['parts']])
+    flip = {0: 180, 180: 0, 90: 90}
+    return dict(v, parts=[dict(p, x=-p['x'], rot=flip[p['rot']]) for p in src['parts']])
 
 
 # --- checks --------------------------------------------------------------------------------------------------
@@ -314,7 +312,8 @@ def check_variant(v, car):
 
 
 def routes(v, parts, car, rear_free):
-    """Rough cable lengths (Hypothese): Manhattan path in the plane + 2 x 100 mm allowance (same formula as the plan)."""
+    """Rough cable lengths (Hypothese): path through the listed points, Manhattan per leg, + 2 x 100 mm allowance (formula
+    of the plan). Cables to the other pocket go round the strip end of the bus (gap bus <-> fuse boxes)."""
     pp = {p['key']: p for p in parts}
     out = []
 
@@ -322,21 +321,28 @@ def routes(v, parts, car, rear_free):
         b = pp[key]['bolts'][i]
         return b['x'], b['y']
 
-    def add(name, a, b, qmm):
-        d = abs(a[0] - b[0]) + abs(a[1] - b[1])
+    def add(name, pts, qmm):
+        d = sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(pts, pts[1:]))
         out.append(dict(name=name, mm2=qmm, way=round(d), len=round(d + 200, -1)))
     small = next(c for c in car['clamps'] if c['kind'] == 'small')
     rear_y = max(rear_free, key=lambda r: r[1] - r[0])
     rear = (-X_IN, (rear_y[0] + rear_y[1]) / 2)
     notch = (-150.0 if car['s'] < 0 else 150.0, LY_IN)
-    add('Schiene kleine Klemme -> FZL', (small['x'], small['y']), bolt('fzl', 0), 16)
-    add('FZL -> ZL180 30', bolt('fzl', 1), bolt('zl180', 0), 16)
-    add('ZL180 87 -> F30', bolt('zl180', 1), bolt('f30', 0), 16)
-    add('F30 -> X2 (Rückwand)', bolt('f30', 1), rear, 16)
-    add('ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21)', bolt('zl180', 1), bolt('fuse6', 0), 2.5)
-    add('ZL180 Spule -> Steuerseite (Ausschnitt)', (pp['zl180']['x'], pp['zl180']['y']), notch, 0.5)
-    add('6-fach -> Steuerseite F15a/F15b (Ausschnitt)', (pp['fuse6']['x'], pp['fuse6']['y']), notch, 1.0)
-    add('Batterie (Rückwand) -> Schiene große Klemme', rear, next((c['x'], c['y']) for c in car['clamps'] if c['kind'] == 'big'), 25)
+    xr = car['bus_in'] - car['s'] * 5.0             # round the bus at its strip end
+
+    def cross(a, b):
+        return [a, (xr, a[1]), (xr, b[1]), b] if (a[1] - CY) * (b[1] - CY) < 0 else [a, b]
+    zl30, zl87 = bolt('zl180', 0), bolt('zl180', 1)
+    add('Schiene kleine Klemme -> FZL', cross((small['x'], small['y']), bolt('fzl', 1)), 16)
+    add('FZL -> ZL180 30 (gesichert durch FZL)', cross(bolt('fzl', 0), zl30), 16)
+    add('ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21: kurz)', cross(zl87, bolt('fuse6', 0)), 2.5)
+    add('ZL180 87 -> F15c (gesichert durch FZL)', cross(zl87, bolt('f15c', 1)), 16)
+    add('Brücke F15c -> F15f', [bolt('f15c', 1), bolt('f15f', 1)], 16)
+    add('Brücke F15f -> F30', [bolt('f15f', 1), bolt('f30', 1)], 16)
+    add('F30 -> X2 (Rückwand)', [bolt('f30', 0), rear], 16)
+    add('ZL180 Spule -> Steuerseite (Ausschnitt)', [(pp['zl180']['x'], pp['zl180']['y']), notch], 0.5)
+    add('6-fach -> Steuerseite F15a/F15b (Ausschnitt)', cross((pp['fuse6']['x'], pp['fuse6']['y']), notch), 1.0)
+    add('Batterie (Rückwand) -> Schiene große Klemme', [rear, next((c['x'], c['y']) for c in car['clamps'] if c['kind'] == 'big')], 25)
     return out
 
 
@@ -370,7 +376,7 @@ def main():
         lines.append(f'== Variante {v["key"]} ({v["title"]}): {len(fails)} FAIL, {sum(r["level"] == "HINW" for r in res)} HINW')
         lines += [f'{r["level"]:4} {r["text"]}' for r in res]
         rt = routes(v, parts, car, free)
-        lines += [f'     Leitung {r["name"]}: {r["mm2"]} mm2, Weg {r["way"]}, Länge ca. {r["len"]:.0f} (Hypothese)' for r in rt]
+        lines += [f'     Leitung {r["name"]}: {r["mm2"] or "?"} mm2, Weg {r["way"]}, Länge ca. {r["len"]:.0f} (Hypothese)' for r in rt]
         solids = [solid_box(it['aabb']) for it in car['items']]
         export_stl(Compound(solids), str(OUT / f'traeger-{v["end"]}.stl'))
         ps = []
