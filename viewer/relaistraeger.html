@@ -20,6 +20,7 @@
   #draw .t-mid { font-size: 13px; font-weight: 600; }
   #draw .t-sm { font-size: 11.5px; fill: #c8c8c8; }
   #draw .t-xs { font-size: 10px; fill: #c8c8c8; }
+  #draw .t-tag { fill: #9fe0ff; }
   #draw .t-gender { font-size: 11.5px; font-weight: 600; fill: #f2a65a; }
   #draw .t-gender.open { fill: #f2d13d; }
   #draw .t-num { font-size: 22px; font-weight: 700; }
@@ -110,7 +111,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const KEY = (id) => `relaistraeger_${id}`;
 const isDone = (id) => localStorage.getItem(KEY(id)) === '1';
 const ST_CSS = { gebaut: '#4caf50', festgelegt: '#2f8fe0', 'Plan User': '#b48ce8', Vorschlag: '#e8a33d', offen: '#e05555' };
-const KIND = { kl30: 'Kl. 30 Schiene → Relais 30', zuSicherung: 'Relais 87 → Sicherung', ausgang: 'Sicherung → Stecker', spulePlus: 'Spulen-Plus (86)', spuleMinus: 'Spule 85 → JST-Stecker Treiberplatine', zuleitung: 'FK1 → Spleiß Spulen-Plus', diode: 'Freilaufdiode' };
+const KIND = { kl30: 'Kl. 30 Schiene → Relais 30', zuSicherung: 'Relais 87 → Sicherung', zuSpleiss: 'Sicherung → Spleiß (eine Ader)', ausgang: 'Sicherung → Stecker', spulePlus: 'Spulen-Plus (86)', spuleMinus: 'Spule 85 → JST-Stecker Treiberplatine', zuleitung: 'FK1 → Spleiß Spulen-Plus', diode: 'Freilaufdiode' };
 
 let side, model, car, lay, routes, view, sel = null;
 
@@ -124,9 +125,11 @@ const tag = (st) => `<span class="tag" style="background:${ST_CSS[st] ?? '#888'}
 
 // several wires on one fuse output: shown separately so it is not forgotten when wiring (User 2026-12-21)
 function splitNote(f, tagName = 'dd') {
-  const n = f?.outWires?.length ?? 0;
+  const n = f?.splitWires?.length ?? 0;
   if (n < 2) return '';
-  const html = `<div class="split"><b>${n} Adern an ${esc(f.id)} aus</b> (Aufteilung an der Sicherung): ${f.outTargets.map(esc).join(', ')}. <span class="hint">Wie anschlagen ist offen (E29).</span></div>`;
+  const html = f.splice
+    ? `<div class="split"><b>Spleiß hinter ${esc(f.id)}</b>: eine Ader ab Sicherung, am Spleiß ${n} Adern: ${f.outTargets.map(esc).join(', ')}. <span class="hint">Mehr als 3 Adern nicht in eine Hülse (Festgelegt User 2026-12-23).</span></div>`
+    : `<div class="split"><b>${n} Adern an ${esc(f.id)} aus</b> (gemeinsam in einer Hülse): ${f.outTargets.map(esc).join(', ')}. <span class="hint">Bis 3 Adern in eine Hülse (Festgelegt User 2026-12-23).</span></div>`;
   return tagName === 'dd' ? `<dt>Aufteilung</dt><dd>${html}</dd>` : html;
 }
 
@@ -137,6 +140,8 @@ function endShort(key) {
   if (m) return `Relais ${Number(m[1])} · ${['30', '87', '86', '85', '87a'][p.idx - 1]}`;
   const f = car.fuses.find((x) => x.inKey === key || x.outKey === key);
   if (f) return `${f.id} ${f.inKey === key ? 'ein' : 'aus'}`;
+  const fs = car.fuses.find((x) => x.splice === key);
+  if (fs) return `Spleiß ${fs.id}`;
   if (c.kind === 'splice') { const l = car.loops.find((q) => q.splice === key); return `Spleiß Spulen-Plus ${l?.leiste === 'aussen' ? 'außen' : 'innen'}`; }
   if (/^Kl\.-30-Verteilerschiene/.test(c.label)) return 'Schiene';
   if (/^Freilaufdiode/.test(c.label)) return `Freilaufdiode ${p.idx === 1 ? 'Kathode' : 'Anode'}`;
@@ -158,7 +163,7 @@ function select(s) {
 function relayInfo(n) {
   const s = car.sockets.find((q) => q.n === n), p = car.paths.get(n), f = p.fuse;
   const ws = car.wires.filter((i) => p.own.has(i.w.id) || p.shared.has(i.w.id));
-  const fz = f ? `${f.id} ${f.rating == null ? '<b class="open">Wert offen</b>' : String(f.rating).replace('.', ',') + ' A'}${f.spec.why ? ` <span class="hint">${esc(f.spec.why)}</span>` : ''}` : '<b class="open">keine</b>';
+  const fz = f ? `${f.id}${f.spec.tag ? ` · Etikett <b>${esc(f.spec.tag)}</b> <span class="hint">(${esc(f.spec.tagSrc)})</span>` : ''} ${f.rating == null ? '<b class="open">Wert offen</b>' : String(f.rating).replace('.', ',') + ' A'}${f.spec.why ? ` <span class="hint">${esc(f.spec.why)}</span>` : ''}` : '<b class="open">keine</b>';
   const exits = p.exits.map((e) => `<b>${esc(e.name)}</b>`).join(', ') || '<b class="open">offen</b>';
   const further = p.further.length ? `<dt>weiter</dt><dd>über die Diode → ${p.further.map((e) => `<b>${esc(e.name)}</b>`).join(', ')}</dd>` : '';
   const ctrl = p.ctrl.map((c) => `${c.role}: ${esc(c.name)}`).join(' · ');
@@ -226,14 +231,14 @@ function renderList() {
     const w = i.w, d = isDone(w.id);
     return `<label class="wl${d ? ' done' : ''}"><input type="checkbox" data-id="${esc(w.id)}"${d ? ' checked' : ''}><span class="t" data-wire="${esc(w.id)}">${sw(w)}${colorText(w)} ${w.mm2 ? String(w.mm2).replace('.', ',') + ' mm²' : ''} · ${wireWay(w)}${w.status === 'offen' ? ' <b class="open">(offen)</b>' : ''}</span></label>`;
   }).join('');
-  const order = { kl30: 0, zuSicherung: 1, ausgang: 2, spulePlus: 3, zuleitung: 4, spuleMinus: 5, diode: 7 };
+  const order = { kl30: 0, zuSicherung: 1, zuSpleiss: 1.5, ausgang: 2, spulePlus: 3, zuleitung: 4, spuleMinus: 5, diode: 7 };
   const sortK = (a, b) => order[a.kind] - order[b.kind];
   let h = '';
   for (const s of car.sockets) {
     const p = car.paths.get(s.n), f = p.fuse;
     const ws = car.wires.filter((i) => i.owner === s.n).sort(sortK);
     h += `<tr data-relay="${s.n}"><td class="n">${s.n}<div class="hint">${s.leiste === 'innen' ? 'innen' : 'außen'} · R${s.row}</div></td>
-      <td>${esc(s.func)}<div>${f ? `${f.id} ${f.rating == null ? '<b class="open">offen</b>' : String(f.rating).replace('.', ',') + ' A'}` : ''}</div><div class="hint">→ ${p.exits.map((e) => esc(e.name)).join(', ')}${p.further.length ? ' → ' + p.further.map((e) => esc(e.name)).join(', ') : ''}</div>${splitNote(f, 'div')}</td>
+      <td>${esc(s.func)}<div>${f ? `${f.id}${f.spec?.tag ? ` <b>${esc(f.spec.tag)}</b>` : ''} ${f.rating == null ? '<b class="open">offen</b>' : String(f.rating).replace('.', ',') + ' A'}` : ''}</div><div class="hint">→ ${p.exits.map((e) => esc(e.name)).join(', ')}${p.further.length ? ' → ' + p.further.map((e) => esc(e.name)).join(', ') : ''}</div>${splitNote(f, 'div')}</td>
       <td>${rowsOf(ws)}</td></tr>`;
   }
   for (const l of car.loops) {
@@ -270,7 +275,7 @@ function renderJst() {
 function legend() {
   const items = [['Red', 'rot: Kl. 30 Schiene → 30'], ['Blue', 'blau 2,5: 87 → Sicherung'], ['Blue|White', 'blau-weiß 1,0: Sicherung → Stecker'], ['Black', 'schwarz: Spulen-Plus-Schleife 86 (nicht Masse!)'], ['Gray', 'grau: Spulen-Plus zur Leiste'], ['Violet|White', 'violett-weiß 0,5: Spule 85 / Steuerung']];
   $('legend').innerHTML = items.map(([c, t]) => { const [a, b] = c.split('|'); return `<span>${sw({ color: a, stripeColor: b })}${esc(t)}</span>`; }).join('') +
-    '<span><b style="background:#f08a24;color:#111;border-radius:10px;padding:0 6px;margin-right:6px">3×</b>orange Zahl am Sicherungsausgang = so viele Adern gehen dort ab</span><span><span class="sw" style="background:#4a4320;border-color:#f2d13d"></span><span class="open">gelb = offen (Wert, Farbe oder Ziel fehlt)</span></span><span>Steuerseite links: JST-XH-Stecker auf der Treiberplatine (Plan User 2026-12-21), Längen = Zuschnitt mit Zugabe (Hypothese)</span><span><b style="color:#f2a65a;margin-right:6px">Stift ▶ male / Buchse ◀ female</b>Metallkontakt am Stecker in der Box (DT04 = Stift, DT06 = Buchse); JST: Kabel Buchse, Platine Stift</span>';
+    '<span><b style="background:#f08a24;color:#111;border-radius:10px;padding:0 6px;margin-right:6px">3×</b>orange Zahl am Sicherungsausgang = so viele Adern in einer Hülse (bis 3); weißer Kreis = Spleiß direkt hinter der Sicherung (eine Ader ab Sicherung). Kürzel neben der Nummer = Etikett</span><span><span class="sw" style="background:#4a4320;border-color:#f2d13d"></span><span class="open">gelb = offen (Wert, Farbe oder Ziel fehlt)</span></span><span>Steuerseite links: JST-XH-Stecker auf der Treiberplatine (Plan User 2026-12-21), Längen = Zuschnitt mit Zugabe (Hypothese)</span><span><b style="color:#f2a65a;margin-right:6px">Stift ▶ male / Buchse ◀ female</b>Metallkontakt am Stecker in der Box (DT04 = Stift, DT06 = Buchse); JST: Kabel Buchse, Platine Stift</span>';
 }
 
 async function main() {

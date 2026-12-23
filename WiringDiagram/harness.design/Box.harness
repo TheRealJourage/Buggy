@@ -2534,6 +2534,13 @@
         "x": 2700,
         "y": -2000
       }
+    },
+    {
+      "id": "spF3aa",
+      "schematicPosition": {
+        "x": 2900,
+        "y": -2400
+      }
     }
   ],
   "wires": [
@@ -4600,45 +4607,55 @@
       "stripeColor": "White"
     },
     {
-      "id": "fvcond",
+      "id": "F3spfd",
       "color": "Blue",
       "source": {
         "id": "s45PRB",
         "handle": "y-ktrQ"
       },
       "target": {
+        "id": "spF3aa"
+      },
+      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> Spleiß F3 (eine Ader, ca. 0,2 m Vorschlag Claude; Festgelegt User 2026-12-23: mehr als 3 Adern nicht in eine Hülse, dann Spleiß)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "fvcond",
+      "color": "Blue",
+      "source": {
+        "id": "spF3aa"
+      },
+      "target": {
         "id": "4slUt4",
         "handle": "W21SiP"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X1B/3 Standlicht / Ruecklicht / Kennzeichen",
+      "identLabel": "[Vorschlag] 1,0 mm2 Spleiß F3 -> X1B/3 Standlicht / Ruecklicht / Kennzeichen",
       "stripeColor": "White"
     },
     {
       "id": "BKw-W7",
       "color": "Blue",
       "source": {
-        "id": "s45PRB",
-        "handle": "y-ktrQ"
+        "id": "spF3aa"
       },
       "target": {
         "id": "A5ZyJ-",
         "handle": "OMy2n8"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X3/3 Standlicht / Ruecklicht / Kennzeichen",
+      "identLabel": "[Vorschlag] 1,0 mm2 Spleiß F3 -> X3/3 Standlicht / Ruecklicht / Kennzeichen",
       "stripeColor": "White"
     },
     {
       "id": "GkZDXv",
       "color": "Blue",
       "source": {
-        "id": "s45PRB",
-        "handle": "y-ktrQ"
+        "id": "spF3aa"
       },
       "target": {
         "id": "A5ZyJ-",
         "handle": "eLiqEH"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X3/10 Standlicht / Ruecklicht / Kennzeichen",
+      "identLabel": "[Vorschlag] 1,0 mm2 Spleiß F3 -> X3/10 Standlicht / Ruecklicht / Kennzeichen",
       "stripeColor": "White"
     },
     {
@@ -5267,14 +5284,13 @@
       "id": "sjXeoT",
       "color": "Blue",
       "source": {
-        "id": "s45PRB",
-        "handle": "y-ktrQ"
+        "id": "spF3aa"
       },
       "target": {
         "id": "X8ahk",
         "handle": "HOktAR"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X8/5 Anhaenger Ruecklicht R",
+      "identLabel": "[Vorschlag] 1,0 mm2 Spleiß F3 -> X8/5 Anhaenger Ruecklicht R",
       "stripeColor": "White"
     },
     {
@@ -5295,14 +5311,13 @@
       "id": "rfCWw3",
       "color": "Blue",
       "source": {
-        "id": "s45PRB",
-        "handle": "y-ktrQ"
+        "id": "spF3aa"
       },
       "target": {
         "id": "X8ahk",
         "handle": "hEFpqU"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 F3 aus -> X8/7 Anhaenger Ruecklicht L",
+      "identLabel": "[Vorschlag] 1,0 mm2 Spleiß F3 -> X8/7 Anhaenger Ruecklicht L",
       "stripeColor": "White"
     },
     {

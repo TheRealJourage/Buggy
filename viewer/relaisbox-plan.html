@@ -128,7 +128,7 @@ function showComp(id) {
 
 function fuseLine(k) {
   const fz = fuseById('F' + k);
-  return `<p>Sicherung <b>F${k}</b>: ${fz?.rating ? fmt(fz.rating) + ' A' : '<span class="lvl-offen">offen</span>'} · Last ${fmt(fz?.load)} A ${fz?.loadSrc ? `<span class="hint">(${esc(fz.loadSrc)})</span>` : ''}${fz?.why ? `<br><span class="lvl-entscheiden">${esc(fz.why)}</span>` : ''}${fz?.note ? `<br><span class="hint">${esc(fz.note)}</span>` : ''}</p>`;
+  return `<p>Sicherung <b>F${k}</b>${fz?.tag ? ` · Etikett <b>${esc(fz.tag)}</b>` : ''}: ${fz?.rating ? fmt(fz.rating) + ' A' : '<span class="lvl-offen">offen</span>'} · Last ${fmt(fz?.load)} A ${fz?.loadSrc ? `<span class="hint">(${esc(fz.loadSrc)})</span>` : ''}${fz?.why ? `<br><span class="lvl-entscheiden">${esc(fz.why)}</span>` : ''}${fz?.note ? `<br><span class="hint">${esc(fz.note)}</span>` : ''}</p>`;
 }
 
 function showPlug(key) {
@@ -229,10 +229,10 @@ function checksView() {
   const res = checks(model, side);
   const dec = side.decisions.map((d) => `<li><b class="lvl-${d.level}">${esc(d.id)} ${esc(d.title)}</b><br><span class="hint">${esc(d.text)}</span></li>`).join('');
   const chk = res.map((c) => `<li class="lvl-${c.level}">${esc(c.level)}: ${esc(c.text)}</li>`).join('');
-  const fz = side.fuses.map((f) => `<tr><td>${esc(f.id)}</td><td>${esc(f.what)}</td><td>${fmt(f.load)}</td><td>${f.minMm2 ? fmt(f.minMm2) : '—'}</td><td>${f.rating ? fmt(f.rating) + ' A' : '<span class="lvl-offen">offen</span>'}</td></tr>`).join('');
+  const fz = side.fuses.map((f) => `<tr><td>${esc(f.id)}</td><td><b>${esc(f.tag ?? '')}</b></td><td>${esc(f.what)}</td><td>${fmt(f.load)}</td><td>${f.minMm2 ? fmt(f.minMm2) : '—'}</td><td>${f.rating ? fmt(f.rating) + ' A' : '<span class="lvl-offen">offen</span>'}</td></tr>`).join('');
   $('checks').innerHTML = `<h3 style="font-size:15px">Befunde und offene Entscheidungen</h3><ul>${dec}</ul>
     <h3 style="font-size:15px">Automatische Prüfung</h3><ul>${chk || '<li>keine Befunde</li>'}</ul>
-    <details><summary>Alle Sicherungen (${side.fuses.length})</summary><table><tr><th>Nr.</th><th>Kreis</th><th>Last A</th><th>mm²</th><th>Wert</th></tr>${fz}</table>
+    <details><summary>Alle Sicherungen (${side.fuses.length})</summary><p class="hint">Etikett: BLL/BLR Festgelegt User 2026-12-23, übrige Vorschlag Claude.</p><table><tr><th>Nr.</th><th>Etikett</th><th>Kreis</th><th>Last A</th><th>mm²</th><th>Wert</th></tr>${fz}</table>
     <p class="hint">${esc(side.rules.fuseDeratingSource)}</p></details>`;
 }
 

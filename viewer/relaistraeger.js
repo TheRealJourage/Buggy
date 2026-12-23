@@ -39,7 +39,10 @@ export function endName(model, key) {
   if (/^Speeduino 2-Pin/.test(c.label)) return `Speeduino ${p.signal.split(' ').slice(0, 2).join(' ')}`;
   if (/^Kleinsicherungen/.test(c.label)) return p.signal.split(':')[0].replace(/ aus$/, '');
   if (/^Dioden-ODER Bremslicht/.test(c.label)) return `Dioden-ODER Bremslicht ${p.signal.split(':')[0]}`;
-  if (c.kind === 'splice') return 'Spleiß Spulen-Plus';
+  if (c.kind === 'splice') {
+    const fz = p.wires.map((w) => model.pins.get(w.a === key ? w.b : w.a)).find((q) => isFuseBox(q.comp));
+    return fz ? `Spleiß ${fz.signal.split(' ')[0]}` : 'Spleiß Spulen-Plus';
+  }
   return c.label.replace(/\s*\(.*$/, '');
 }
 
@@ -71,8 +74,9 @@ export function buildCarrier(model, side) {
     });
   }
 
-  // splices joined to a relay pin by a wire belong to the carrier (Spulen-Plus of each Leiste)
-  const carrierSplices = new Set(comps.filter((c) => c.kind === 'splice' && onPin(c.pins[0].key).some((w) => isRelay(compOf(other(w, c.pins[0].key))))));
+  // splices joined to a relay pin (Spulen-Plus of each Leiste) or to a fuse output (more than 3 wires,
+  // Festgelegt User 2026-12-23) belong to the carrier
+  const carrierSplices = new Set(comps.filter((c) => c.kind === 'splice' && onPin(c.pins[0].key).some((w) => { const o = compOf(other(w, c.pins[0].key)); return isRelay(o) || isFuseBox(o); })));
   const inCarrier = (c) => isRelay(c) || isFuseBox(c) || isDiode19(c) || carrierSplices.has(c);
   const wires = model.wires.filter((w) => w.file === 'Box' && (inCarrier(compOf(w.a)) || inCarrier(compOf(w.b))));
   const info = new Map(wires.map((w) => [w.id, { w, kind: null, owner: null }]));
@@ -121,9 +125,17 @@ export function buildCarrier(model, side) {
     if (!fuse) problems.push(`Relais ${s.n}: 87 führt auf keine Sicherung`);
     if (fuse) {
       pinsHi.add(fuse.inKey); pinsHi.add(fuse.outKey);
+      const outs = [];
       for (const w of onPin(fuse.outKey)) {
-        setKind(w, 'ausgang', s.n); own.add(w.id);
         const o = other(w, fuse.outKey);
+        if (compOf(o).kind !== 'splice') { outs.push([w, fuse.outKey]); continue; }
+        setKind(w, 'zuSpleiss', s.n); own.add(w.id); pinsHi.add(o);
+        fuse.splice = o;
+        for (const w2 of onPin(o)) if (w2 !== w) outs.push([w2, o]);
+      }
+      for (const [w, from] of outs) {
+        setKind(w, 'ausgang', s.n); own.add(w.id);
+        const o = other(w, from);
         pinsHi.add(o);
         exits.push({ key: o, name: endName(model, o), wire: w.id });
         for (const l of model.pins.get(o).links) {
@@ -178,11 +190,15 @@ export function buildCarrier(model, side) {
   });
 
   for (const i of info.values()) if (i.owner == null) problems.push(`Ader ohne Zuordnung: ${i.w.label}`);
-  // several wires on one fuse output = split at the fuse (User 2026-12-21: show it, easy to forget)
+  // several wires on one fuse output = split at the fuse (User 2026-12-21: show it, easy to forget);
+  // splitWires/Targets: the wires after a splice behind the fuse (or straight on the output)
   for (const f of fuses) {
     const ws = onPin(f.outKey);
     f.outWires = ws.map((w) => w.id);
-    f.outTargets = ws.map((w) => endName(model, w.a === f.outKey ? w.b : w.a));
+    const from = f.splice ?? f.outKey;
+    const split = onPin(from).filter((w) => !(f.splice && ws.includes(w)));
+    f.splitWires = split.map((w) => w.id);
+    f.outTargets = split.map((w) => endName(model, w.a === from ? w.b : w.a));
   }
   // JST plugs on the driver board: each pin with its wire and target (for the drawing and the list)
   const jst = comps.filter(isJst).map((c) => ({

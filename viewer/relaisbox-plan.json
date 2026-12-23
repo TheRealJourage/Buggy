@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-22 (Kl. 15 am ZL180: 6-fach-Kasten statt Verteiler)",
+ "stand": "2026-12-23 (E29: F3 über Spleiß; Sicherungs-Etiketten)",
  "files": [
   "Box",
   "Strang",
@@ -1219,6 +1219,8 @@
   {
    "id": "F1",
    "what": "Blinker links",
+   "tag": "BLL",
+   "tagSrc": "Festgelegt User 2026-12-23",
    "load": 0.47,
    "loadSrc": "B: vorn 0,22 + hinten 0,25 A",
    "minMm2": 1,
@@ -1227,6 +1229,8 @@
   {
    "id": "F2",
    "what": "Blinker rechts",
+   "tag": "BLR",
+   "tagSrc": "Festgelegt User 2026-12-23",
    "load": 0.47,
    "loadSrc": "B",
    "minMm2": 1,
@@ -1235,6 +1239,8 @@
   {
    "id": "F3",
    "what": "Stand/Rücklicht/Kennzeichen",
+   "tag": "STL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 0.7,
    "loadSrc": "B + S (Kennzeichen)",
    "minMm2": 1,
@@ -1243,6 +1249,8 @@
   {
    "id": "F4",
    "what": "Nachlaufpumpe V51",
+   "tag": "NLP",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 3,
    "loadSrc": "S",
    "minMm2": null,
@@ -1252,6 +1260,8 @@
   {
    "id": "F5",
    "what": "Zusatz-Rückfahrlicht X3/8",
+   "tag": "ZRF",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 3.4,
    "loadSrc": "B (siehe F10)",
    "minMm2": 1,
@@ -1260,6 +1270,8 @@
   {
    "id": "F6",
    "what": "Abblendlicht",
+   "tag": "ABL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 1.5,
    "loadSrc": "B (Messung 2026-03)",
    "minMm2": 1,
@@ -1268,6 +1280,8 @@
   {
    "id": "F7",
    "what": "Fernlicht",
+   "tag": "FRL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 1.9,
    "loadSrc": "B",
    "minMm2": 1,
@@ -1276,6 +1290,8 @@
   {
    "id": "F8",
    "what": "Nebelscheinwerfer vorn",
+   "tag": "NSW",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 5,
    "loadSrc": "B",
    "minMm2": 1,
@@ -1284,6 +1300,8 @@
   {
    "id": "F9",
    "what": "Nebelschlussleuchte",
+   "tag": "NSL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 1,
    "loadSrc": "B",
    "minMm2": 1,
@@ -1292,6 +1310,8 @@
   {
    "id": "F10",
    "what": "Rückfahrlicht X3/2",
+   "tag": "RFL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 3.4,
    "loadSrc": "B, 0,55 oder 3,4 A (Widerspruch Audit) → 3,4 angesetzt",
    "minMm2": 1,
@@ -1300,6 +1320,8 @@
   {
    "id": "F11",
    "what": "Bremslicht (über 1N5819, 1 A)",
+   "tag": "BRL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 0.45,
    "loadSrc": "B; drittes Bremslicht nicht gemessen",
    "minMm2": 1,
@@ -1309,6 +1331,8 @@
   {
    "id": "F12",
    "what": "Spiegelheizung",
+   "tag": "SPH",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 2,
    "loadSrc": "S",
    "minMm2": 1,
@@ -1317,6 +1341,8 @@
   {
    "id": "F13",
    "what": "Zusatz-Fernlicht (X1B/9, weiß 1,5 mm²)",
+   "tag": "ZFL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 8.3,
    "loadSrc": "B gemessen 2026-10-25",
    "minMm2": 1.5,
@@ -1327,6 +1353,8 @@
   {
    "id": "F14",
    "what": "Offroad Mitte",
+   "tag": "ORM",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 2.85,
    "loadSrc": "B",
    "minMm2": 1,
@@ -1335,6 +1363,8 @@
   {
    "id": "F15",
    "what": "Offroad Heck",
+   "tag": "ORH",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 2.7,
    "loadSrc": "B",
    "minMm2": 1,
@@ -1343,6 +1373,8 @@
   {
    "id": "F16",
    "what": "Rundumleuchte (später)",
+   "tag": "RKL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "minMm2": null,
    "rating": null,
@@ -1351,6 +1383,8 @@
   {
    "id": "F17",
    "what": "Nahfeldlicht (später)",
+   "tag": "NFL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "minMm2": null,
    "rating": null,
@@ -1359,6 +1393,8 @@
   {
    "id": "F18",
    "what": "Suchscheinwerfer (später)",
+   "tag": "SSW",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "minMm2": null,
    "rating": null,
@@ -1367,6 +1403,8 @@
   {
    "id": "F19",
    "what": "Motor-Gruppe (Pumpe, Spulen, Düsen, Lambda), Motor-Relais 19",
+   "tag": "MOT",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 17.5,
    "loadSrc": "S (Pumpe nicht gemessen)",
    "minMm2": 2.5,
@@ -1376,6 +1414,8 @@
   {
    "id": "F20",
    "what": "Servolenkung Einschalten (Signal)",
+   "tag": "SRV",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 0.2,
    "loadSrc": "S (Kit-Eingang nicht gemessen)",
    "minMm2": 1,
@@ -1384,6 +1424,8 @@
   {
    "id": "FK1",
    "what": "+12V_STEUER: 19 Relaisspulen + Parkmodus + ULN-COM",
+   "tag": "STG",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 2.9,
    "loadSrc": "gerechnet: 20 × 0,146 A (82 Ω gemessen), alle an",
    "minMm2": 0.5,
@@ -1393,6 +1435,8 @@
   {
    "id": "FK2",
    "what": "Kl. 30 vorn (X1B/8): Front-Controller, Lenkrad, Diagnose",
+   "tag": "K30V",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 1,
    "loadSrc": "S",
    "minMm2": 1,
@@ -1401,6 +1445,8 @@
   {
    "id": "FK3",
    "what": "Hilfsrelais → Zünd-Plus (ZL180-Spule, Wandler, Lenkrad über FZ)",
+   "tag": "HRL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 1.5,
    "loadSrc": "S: ZL180-Spule ~0,4 A (Bordnetz-Konzept, messen E12), Wandler 10 W ≈ 1 A",
    "minMm2": 0.5,
@@ -1409,6 +1455,8 @@
   {
    "id": "FK4",
    "what": "Batteriemessung J6/2",
+   "tag": "BAT",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 0.01,
    "loadSrc": "Teiler 12 kΩ",
    "minMm2": 0.5,
@@ -1417,6 +1465,8 @@
   {
    "id": "FA",
    "what": "Anlasser-Relais → Kl. 50 (2,5 mm²)",
+   "tag": "ANL",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "minMm2": 2.5,
    "rating": null,
@@ -1425,6 +1475,8 @@
   {
    "id": "F30",
    "what": "X2 Kl. 15 nach vorn (Servo, ABS, Unterdruckpumpe, V9, V10)",
+   "tag": "K15V",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 28,
    "loadSrc": "S: Servo 15 + ABS 1 + Pumpe 5 + 5-V-Wandler vorn 7 A",
    "minMm2": 16,
@@ -1434,6 +1486,8 @@
   {
    "id": "F15a",
    "what": "Speeduino",
+   "tag": "SPD",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 0.5,
    "loadSrc": "S",
    "minMm2": 1,
@@ -1442,6 +1496,8 @@
   {
    "id": "F15b",
    "what": "Kl.-15-Messung + PWM-Pull-up",
+   "tag": "K15M",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 0.02,
    "loadSrc": "gerechnet",
    "minMm2": 0.5,
@@ -1450,6 +1506,8 @@
   {
    "id": "F15c",
    "what": "Lüfter-Leistung",
+   "tag": "LUE",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 40,
    "loadSrc": "B (500 W)",
    "minMm2": null,
@@ -1459,6 +1517,8 @@
   {
    "id": "F15d",
    "what": "12-V-Dose (1 Stück, an der Box unter dem Beifahrersitz)",
+   "tag": "DOS",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "loadSrc": "S",
    "minMm2": null,
@@ -1468,6 +1528,8 @@
   {
    "id": "FK5",
    "what": "Parkmodus-Kontakt → Dioden-ODER → 5-V-Wandler",
+   "tag": "PRK",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 1,
    "loadSrc": "S: Wandler 10 W",
    "minMm2": 0.5,
@@ -1476,6 +1538,8 @@
   {
    "id": "FZ",
    "what": "Zünd-Plus vorn X7/2 (Lenkrad + 2 × MCP2003)",
+   "tag": "ZPV",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": 0.3,
    "loadSrc": "S",
    "minMm2": 0.5,
@@ -1484,6 +1548,8 @@
   {
    "id": "FZL",
    "what": "ZL180-Zuleitung 16 mm² (Kl. 15 gesamt)",
+   "tag": "K15",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "minMm2": 16,
    "rating": null,
@@ -1492,6 +1558,8 @@
   {
    "id": "F15e",
    "what": "Ventilbox 12 V Steuerung",
+   "tag": "VBS",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "minMm2": null,
    "rating": null,
@@ -1500,6 +1568,8 @@
   {
    "id": "F15f",
    "what": "Ventilbox 12 V EPB",
+   "tag": "EPB",
+   "tagSrc": "Vorschlag Claude 2026-12-23",
    "load": null,
    "minMm2": null,
    "rating": null,
@@ -1677,9 +1747,9 @@
   },
   {
    "id": "E29",
-   "level": "entscheiden",
-   "title": "Mehrere Adern an einem Sicherungsausgang (F1, F2, F3, F9, F10)",
-   "text": "Box.harness führt jede Ausgangsader direkt am Flachstecker der Sicherung (Aufteilung an der Sicherung): F1 3 Adern (X1B/5, X3/11, X8/1), F2 3 (X1B/4, X3/4, X8/4), F3 5 (X1B/3, X3/3, X3/10, X8/5, X8/7), F9 2 (X3/5, X8/2), F10 2 (X3/2, X8/8), je blau-weiß 1,0 mm². Wie sie angeschlagen werden, ist nirgends festgelegt. Hypothese Claude (kein Datenblatt geprüft): eine Flachsteckhülse nimmt nicht 3–5 × 1,0 mm² auf. Möglichkeiten (Vorschlag Claude): eine Ader ab Sicherung + Spleiß/Verteiler kurz dahinter, oder Hülse für den Summenquerschnitt. Entscheidung User offen. Im Viewer relaistraeger.html als orange Zahl am Sicherungsausgang markiert (2026-12-21)."
+   "level": "festgelegt",
+   "title": "Mehrere Adern an einem Sicherungsausgang: bis 3 in eine Hülse, mehr über einen Spleiß (F3)",
+   "text": "Festgelegt User 2026-12-23: bis 3 Adern gemeinsam in die Hülse am Sicherungsausgang (F1, F2 so gecrimpt; F9, F10 je 2). Mehr als 3 passen nicht: eine Ader ab Sicherung + Spleiß direkt dahinter. Betrifft F3 (X1B/3, X3/3, X3/10, X8/5, X8/7), in Box.harness als Spleiß F3 eingetragen (Zuleitung ca. 0,2 m, Vorschlag Claude). Im Viewer relaistraeger.html: orange Zahl = Adern in einer Hülse, weißer Kreis = Spleiß."
   },
   {
    "id": "E30",

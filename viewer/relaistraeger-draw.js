@@ -4,7 +4,7 @@
 import { COLOR_CSS } from './strang.js';
 import { plugShort, endName, contactGender } from './relaistraeger.js';
 
-const L = { rowH: 92, relW: 124, relH: 66, lane: 7, track: 7, pinPitch: 26, fuseW: 78, fuseH: 30, textW: 150 };
+const L = { rowH: 92, relW: 124, relH: 66, lane: 7, track: 7, pinPitch: 26, fuseW: 78, fuseH: 36, textW: 150 };
 const OPEN = '#f2d13d';
 const r1 = (x) => Math.round(x * 10) / 10;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,10 +27,7 @@ export function layoutCarrier(car, model) {
     const c = [...model.comps.values()].find((x) => x.file === 'Box' && x.label.startsWith(`${name} Pigtail`));
     if (c) addComp(c);
   }
-  for (const i of outWires) {
-    const f = car.fuses.find((x) => x.outKey === i.w.a || x.outKey === i.w.b);
-    addComp(comp(i.w.a === f.outKey ? i.w.b : i.w.a));
-  }
+  for (const i of outWires) addComp(comp(exitEnd(car, i)));
 
   // x columns
   const nOdd = outWires.filter((i) => own(i) % 2 === 1).length, nEven = outWires.length - nOdd;
@@ -80,7 +77,7 @@ export function layoutCarrier(car, model) {
     const pa = pinXY.get(exitKey(a)), pb = pinXY.get(exitKey(b));
     return pa[0] - pb[0];
   });
-  function exitKey(i) { const f = car.fuses.find((x2) => x2.outKey === i.w.a || x2.outKey === i.w.b); return i.w.a === f.outKey ? i.w.b : i.w.a; }
+  function exitKey(i) { return exitEnd(car, i); }
   const yTrack0 = yPlug + 50;
   const trackY = new Map(outSorted.map((i, k) => [i.w.id, yTrack0 + k * L.track]));
   const ySchiene = yTrack0 + outSorted.length * L.track + 20;
@@ -120,6 +117,7 @@ export function layoutCarrier(car, model) {
       const inXY = [odd ? xFuse : xFuse + L.fuseW, fy + L.fuseH / 2];
       const outXY = [odd ? xFuse + L.fuseW : xFuse, fy + L.fuseH / 2];
       pinXY.set(f.inKey, inXY); pinXY.set(f.outKey, outXY);
+      if (f.splice) pinXY.set(f.splice, [outXY[0] + (odd ? 7 : -7), outXY[1]]);
       fuses.set(f.id, { x: xFuse, y: fy, w: L.fuseW, h: L.fuseH, inXY, outXY, f });
     }
   }
@@ -183,11 +181,14 @@ export function layoutCarrier(car, model) {
       const k = (s.row - 1) % 5;
       const lx = left ? xBlueL + k * 6 : xBlueR + (4 - k) * 6;
       pts = [pin, [lx, pin[1]], [lx, fz.inXY[1]], fz.inXY];
+    } else if (i.kind === 'zuSpleiss') {
+      const fz = fuses.get(s.fuse.id);
+      pts = [fz.outXY, pinXY.get(fz.f.splice)];
     } else if (i.kind === 'ausgang') {
       const fz = fuses.get(s.fuse.id);
-      const ek = w.a === fz.f.outKey ? w.b : w.a;
+      const ek = exitEnd(car, i), st = fz.f.splice ? pinXY.get(fz.f.splice) : fz.outXY;
       const [px, py] = pinXY.get(ek), lx = outLane.get(w.id), ty = trackY.get(w.id);
-      pts = [fz.outXY, [lx, fz.outXY[1]], [lx, ty], [px, ty], [px, py]];
+      pts = [st, [lx, st[1]], [lx, ty], [px, ty], [px, py]];
     } else if (ctlIdx.has(w.id)) {
       // relay pin (or splice) -> own coil lane -> up to the Steuerkanal -> collector lane -> control column pin
       const k = ctlIdx.get(w.id), end = ctlEnd(i), [px, py] = pinXY.get(end);
@@ -302,16 +303,19 @@ export function renderCarrier(lay, car, model, { selected = null, extraPins = ne
     }
     s += '</g>';
   }
-  // fuses
+  // fuses (split badges drawn after the wires so they stay readable)
+  let badges = '';
   for (const [id, fz] of lay.fuses) {
     const on = hiP?.has(fz.f.inKey);
     const openR = fz.f.rating == null;
     s += `<g class="${dim(on)}" data-kind="fuse" data-id="${id}"><rect x="${fz.x}" y="${fz.y}" width="${fz.w}" height="${fz.h}" rx="4" fill="${openR ? '#4a4320' : on ? '#233446' : '#2e3238'}" stroke="${openR ? OPEN : on ? '#8cf' : '#888'}"/>`;
-    s += `<text x="${fz.x + fz.w / 2}" y="${fz.y + 20}" class="t-mid" text-anchor="middle">${id} ${openR ? 'offen' : String(fz.f.rating).replace('.', ',') + ' A'}</text></g>`;
-    const nOut = fz.f.outWires?.length ?? 0;
+    const tag = fz.f.spec?.tag;
+    s += `<text x="${fz.x + fz.w / 2}" y="${fz.y + 15}" class="t-mid" text-anchor="middle">${id}${tag ? ` · <tspan class="t-tag">${esc(tag)}</tspan>` : ''}</text>`;
+    s += `<text x="${fz.x + fz.w / 2}" y="${fz.y + 30}" class="t-xs" text-anchor="middle">${openR ? 'offen' : String(fz.f.rating).replace('.', ',') + ' A'}</text></g>`;
+    const nOut = fz.f.splitWires?.length ?? 0;
     if (nOut > 1) {
-      const [ox, oy] = fz.outXY, bx = ox + (ox > fz.x + fz.w / 2 ? 2 : -2);
-      s += `<g class="split${dim(on)}" data-kind="fuse" data-id="${id}"><circle cx="${bx}" cy="${oy}" r="11" fill="#f08a24" stroke="#111" stroke-width="1.5"/><text x="${bx}" y="${oy + 4.5}" class="t-split" text-anchor="middle">${nOut}×</text></g>`;
+      const [ox, oy] = fz.f.splice ? lay.pinXY.get(fz.f.splice) : fz.outXY, bx = ox + (ox > fz.x + fz.w / 2 ? 2 : -2);
+      badges += `<g class="split${dim(on)}" data-kind="fuse" data-id="${id}"><circle cx="${bx}" cy="${oy}" r="11" fill="${fz.f.splice ? '#fff' : '#f08a24'}" stroke="${fz.f.splice ? '#f08a24' : '#111'}" stroke-width="${fz.f.splice ? 3 : 1.5}"/><text x="${bx}" y="${oy + 4.5}" class="t-split" text-anchor="middle">${nOut}×</text></g>`;
     }
   }
   // diodes
@@ -319,9 +323,15 @@ export function renderCarrier(lay, car, model, { selected = null, extraPins = ne
   // wires on top, highlighted last
   const order = [...car.wires].sort((a, b) => (hiW?.has(a.w.id) ? 1 : 0) - (hiW?.has(b.w.id) ? 1 : 0));
   for (const i of order) s += wireSvg(i, lay.wires.get(i.w.id), `${dim(hiW?.has(i.w.id))}${selected?.wire === i.w.id ? ' sel' : ''}${checked(i.w.id) ? ' done' : ''}`);
-  return s;
+  return s + badges;
 }
 
+// plug-side end of an output wire (from the fuse output or from the splice behind it)
+function exitEnd(car, i) {
+  const f = car.fuses.find((x) => [x.outKey, x.splice].some((k) => k && (k === i.w.a || k === i.w.b)));
+  const from = [f.outKey, f.splice].find((k) => k === i.w.a || k === i.w.b);
+  return i.w.a === from ? i.w.b : i.w.a;
+}
 const exitTitle = (l) => (/^Dioden-ODER Brems/.test(l) ? 'Brems-ODER' : /^Nachlaufpumpe/.test(l) ? 'V51 (offen)' : /^Motor-Gruppe/.test(l) ? 'Motor (offen)' : /^Spaeter/.test(l) ? 'Später (offen)' : l.replace(/\s*\(.*$/, ''));
 const shortFunc = (f) => { const t = f.replace(/\s*\(.*$/, '').replace('Standlicht / Ruecklicht / Kennzeichen', 'Stand/Rück/Kennz.').replace('Ruec', 'Rüc').replace('Nebelschlussleuchte', 'Nebelschluss').replace('Nebelscheinwerfer', 'Nebel').replace('Servolenkung Einschalten', 'Servo ein').replace('Suchscheinwerfer + Pan/Tilt', 'Suchscheinw.'); return t.length > 20 ? t.slice(0, 19) + '…' : t; };
 const isRelayKey = (car, a, b) => car.sockets.some((s) => Object.values(s.pins).includes(a)) && car.sockets.some((s) => Object.values(s.pins).includes(b));

@@ -97,11 +97,17 @@ test('layout: every carrier wire gets a polyline, every relay and fuse a box', (
   for (const pt of [...lay.wires.values()].flat()) assert.ok(Number.isFinite(pt[0]) && Number.isFinite(pt[1]));
 });
 
-test('split at the fuse: number of wires on each fuse output (Box.harness)', () => {
-  const n = Object.fromEntries(car.fuses.map((f) => [f.id, f.outWires.length]));
+test('split at the fuse: at most 3 wires per fuse output, more over a splice behind it (User 2026-12-23)', () => {
+  const n = Object.fromEntries(car.fuses.map((f) => [f.id, f.splitWires.length]));
   assert.deepEqual({ F1: n.F1, F2: n.F2, F3: n.F3, F9: n.F9, F10: n.F10 }, { F1: 3, F2: 3, F3: 5, F9: 2, F10: 2 });
-  for (const f of car.fuses) if (!['F1', 'F2', 'F3', 'F9', 'F10'].includes(f.id)) assert.equal(f.outWires.length, 1, f.id);
-  assert.deepEqual(car.fuses.find((f) => f.id === 'F3').outTargets.sort(), ['X1B/3', 'X3/10', 'X3/3', 'X8/5', 'X8/7']);
+  for (const f of car.fuses) if (!['F1', 'F2', 'F3', 'F9', 'F10'].includes(f.id)) assert.equal(f.splitWires.length, 1, f.id);
+  for (const f of car.fuses) assert.ok(f.outWires.length <= 3, `${f.id}: ${f.outWires.length} Adern in einer Hülse`);
+  const f3 = car.fuses.find((f) => f.id === 'F3');
+  assert.equal(f3.outWires.length, 1);
+  assert.ok(f3.splice);
+  assert.deepEqual(f3.outTargets.sort(), ['X1B/3', 'X3/10', 'X3/3', 'X8/5', 'X8/7']);
+  assert.deepEqual(exitsOf(3).sort(), ['X1B/3', 'X3/10', 'X3/3', 'X8/5', 'X8/7']);
+  assert.deepEqual(car.problems, []);
 });
 
 test('JST plugs on the driver board (Plan User 2026-12-21): A, B, C with 6 pins, OUT7 with 3; each used pin one coil wire', () => {
