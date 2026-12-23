@@ -17,12 +17,17 @@
   #info td { padding: 0 8px 0 0; vertical-align: top; }
   #hover { position: fixed; pointer-events: none; padding: 4px 7px; background: #000d; border: 1px solid #555; border-radius: 4px; font-size: 12px; display: none; z-index: 3; max-width: 420px; }
   canvas { display: block; }
+  #load { position: fixed; top: 64px; right: 10px; width: 430px; max-height: calc(100% - 90px); overflow: auto; padding: 10px 12px; background: #000c; border-radius: 6px; font-size: 12px; line-height: 1.35; }
+  #load h3 { margin: 0 0 4px; font-size: 12px; color: #8ab; text-transform: uppercase; letter-spacing: .05em; }
+  #load .FAIL { color: #f77; } #load .HINW { color: #fc6; } #load .OK { color: #8c8; }
+  #load details { margin: 4px 0; } #load summary { cursor: pointer; color: #9cf; }
+  #load table { border-collapse: collapse; } #load td { padding: 0 6px 0 0; vertical-align: top; }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
 <div id="bar">
-  <b>Relaisbox – gebaut (Ist-Maße 2026-12-22)</b>
+  <b>Relaisbox – gebaut (Ist-Maße 2026-12-22/23)</b>
   <span>Material:</span>
   <button data-mat="va" class="active">Edelstahl 2 mm (gebaut)</button>
   <button data-mat="alu">Alu 2 mm (Vergleich)</button>
@@ -31,6 +36,11 @@
   <button data-lid="0">Lastseite auf</button>
   <button data-lid="1">Steuerseite auf</button>
   <button data-lid="all">beide ab</button>
+  <span>Lastseite:</span>
+  <button data-var="A" class="active">A</button>
+  <button data-var="B">B</button>
+  <button data-var="C">C</button>
+  <button id="viewLoad">Blick Lastseite</button>
   <label><input type="checkbox" id="walls" checked> Wände</label>
   <label><input type="checkbox" id="inside" checked> Innenleben</label>
   <label><input type="checkbox" id="beams" checked> Sitzquerbalken</label>
@@ -39,7 +49,7 @@
   <span class="hint">Maus: drehen · Rad: zoomen · rechts: verschieben · über Teile fahren = Name</span>
 </div>
 <div id="info">
-  <h3>Stand 2026-12-22 · Vault Buggy/Relaisbox.md („Ist-Maße Stahlbox“, Steuerseite)</h3>
+  <h3>Stand 2026-12-23 · Vault Buggy/Relaisbox.md („Ist-Maße Stahlbox“, „Ist-Maße Lastseite“)</h3>
   Geschweißte Wanne vom Kollegen, gemessen vom User 2026-12-22: Blech 2,1, außen ca. <b>498 × 424 × 110</b> (Breite und Höhe aus den Innenmaßen gerechnet). Plan war 500 × 430 × 107 aus 1,5 mm. Material: <b>Edelstahl</b>, Alu nur zum Vergleich.
   <table>
     <tr><td>Flansch oben</td><td>ca. 22,5 mm nach innen (gemessen), umlaufend, dicht verschweißt</td></tr>
@@ -55,6 +65,7 @@
   <span class="warn">Vorschlag Claude, Maße der Teile innen und Lage von Balken, Kabelverschraubungen und Laschen sind Platzhalter.
   Keine Schraube unter den Sitzquerbalken (rot).</span>
 </div>
+<div id="load"><h3>Lastseite · Vorschlag Claude 2026-12-23 · tools/relaisbox_load.py</h3><div id="loadBody">lädt …</div></div>
 <div id="hover"></div>
 <script type="module">
 import * as THREE from 'three';
@@ -186,7 +197,7 @@ function buildShell(key) {
     lidsG.add(g);
     return g;
   });
-  document.getElementById('open').innerHTML = `<b>${L - 2 * FLANGE} × ${OPEN} mm</b> – Relaisträger ca. 120 × 450 mm passt durch (User 2026-10-30)`;
+  document.getElementById('open').innerHTML = `<b>${L - 2 * FLANGE} × ${OPEN} mm</b> – Relaisträger 150 breit passt senkrecht durch; 490 lang (User 2026-12-23) → Leisten und Schiene einzeln einlegen, je Ende ca. 18 unter dem Stirnflansch`;
   document.getElementById('nScrews').textContent = 2 * (xScrews.length * 2 + 4);
   // tub weight: floor + walls + flange + Pos 2 angle, sheet only
   const area = L * W + 2 * (L + W) * H + 2 * (L + W) * FLANGE + sL * (WEB + leg);
@@ -203,21 +214,8 @@ cable.userData.name = 'Handbremsseil quer unter der Box (beweglich; Lage längs 
 pickables.push(cable);
 beams.add(cable);
 
-// interior placeholders (load side left, control side right)
-// relay carrier from photo 2026-10-30: 2 strips x 10 sockets, 300 mm each, ~120 mm wide, ~450 mm incl. bus bar
+// load side left (+y), control side right (-y)
 const yLoad = WEB / 2 + OPEN / 2, yCtrl = -yLoad, floor = 2;
-const CH_HALF = L / 2 - 1.5, CARRIER_W = 120, STRIP_L = 300, STRIP_W = 40, CARRIER_L = 450;
-const loadX0 = -CH_HALF + 1.5, stripX0 = loadX0, stripX1 = loadX0 + STRIP_L;
-const I = (...a) => box(...a, { parent: inside });
-for (const side of [-1, 1]) {
-  const ys = yLoad + side * (CARRIER_W / 2 - STRIP_W / 2);
-  for (let i = 0; i < 10; i++)
-    I('Relaisleiste (vorhanden): 10 Sockel, Leiste 300 mm (User 2026-10-30), Höhe mit Relais 90–95 mm', STRIP_L / 10 - 2, STRIP_W, 93, stripX0 + (i + .5) * STRIP_L / 10, ys, floor, 0x3c3c3c);
-}
-for (let i = 0; i < 2; i++)
-  I('Sicherungsbox (2 Stück mittig, je ca. 10 Plätze; Maße aus Foto geschätzt)', 120, 35, 40, stripX0 + 80 + i * 140, yLoad, floor, 0x2f6fbf);
-I('12-V-Verteilerschiene am Trägerende, ca. 20 Abgänge (Foto 2026-10-30; welches Ende im Auto offen)', 130, 50, 30, stripX1 + 75, yLoad, floor, 0xb05030, { metal: true });
-I('Steuerleitungs-Stecker (baut der User neu)', 25, 20, 25, stripX1 + 25, yLoad + CARRIER_W / 2 + 15, floor, 0x222222);
 // control side: printed PETG trays (Wannen) with an air gap, from tools/relaisbox_inner.py (Vorschlag Claude 2026-11-25;
 // trays fill the channel + air gap, no heat sinks = User 2026-11-25). Files + layout.json in downloads/relaisbox-innen/.
 const INNER = 'downloads/relaisbox-innen/';
@@ -226,7 +224,6 @@ const TRAY_COLOR = { S: 0xd9d2b8, N: 0xcfd8c0, K: 0xd8c8c8, U: 0xc8d0dc };
 const stl = new STLLoader();
 const tags = new THREE.Group(), TAG_PX = .00045;
 scene.add(tags);
-queueMicrotask(() => tag('ZL180', ZL.x, ZL.y, floor + ZL.s + 14, '#ffe08a', 2));
 // text label that stays readable from every angle; lift = mm above the part, low = put it at the tray's outer edge
 function tag(text, x, y, z, color = '#ffe08a', prio = 0) {
   const c = document.createElement('canvas'), ctx = c.getContext('2d'), font = 'bold 30px system-ui';
@@ -240,11 +237,59 @@ function tag(text, x, y, z, color = '#ffe08a', prio = 0) {
   sp.renderOrder = 10;
   sp.userData.prio = prio;
   tags.add(sp);
+  return sp;
 }
-// ZL180 on the load side at the bus bar end (Plan User 2026-11-25); placeholder, cube 45 + 2 studs on top
-const ZL = { x: CH_HALF - 1.5 - 22.5, y: yLoad, s: 45 };
-I('200-A-Relais ZL180 (45 × 45 × 45, Teile-Bestand) auf der Lastseite an der Verteilerschiene (Plan User 2026-11-25): kurze Brücke Kl. 30, Spule 4,8 W weg vom ULN; nur Spule − und Source (J2, je ca. 0,5 A) gehen durch einen Wandausschnitt zur Steuerseite. Lage am Trägerende = Vorschlag Claude', ZL.s, ZL.s, ZL.s, ZL.x, ZL.y, floor, 0x777777);
-for (const dy of [-12, 12]) cyl('ZL180 Hauptbolzen (30 / 87)', 4, 10, ZL.x, ZL.y + dy, floor + ZL.s, 0xc0a060, inside);
+// load side: relay carrier as measured (user 2026-12-23) + ZL180 / 6-way box / MIDI holders in variants (Vorschlag
+// Claude), all from tools/relaisbox_load.py -> downloads/relaisbox-last/layout.json (boxes + checks + cable lengths)
+const LOAD = 'downloads/relaisbox-last/';
+const LOAD_COLOR = { strip: 0x3c3c3c, fusebox: 0x2f6fbf, busbase: 0x5a4a3a, busmetal: 0xb05030, zl: 0xc9a227, midi: 0x9a3a3a, fuse6: 0x2a8a8a, ph: 0x777777 };
+const POT_COLOR = { 30: 0xff3030, 15: 0xff9a30 };
+const loadG = new THREE.Group();
+inside.add(loadG);
+let loadData = null, loadVar = 'A';
+const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+function loadBox(name, a, color) {
+  const m = box(name, a[1] - a[0], a[3] - a[2], a[5] - a[4], (a[0] + a[1]) / 2, (a[2] + a[3]) / 2, a[4], color, { parent: loadG, metal: color === LOAD_COLOR.busmetal });
+  m.userData.load = true;
+}
+function drawLoad() {
+  if (!loadData) return;
+  pickables = pickables.filter(m => !m.userData.load);
+  loadG.clear();
+  for (const sp of tags.children.filter(t => t.userData.load)) tags.remove(sp);
+  const v = loadData.variants.find(x => x.key === loadVar);
+  for (const it of v.carrier.items) loadBox(it.name, it.aabb, LOAD_COLOR[it.color]);
+  for (const c of v.carrier.clamps) { const m = cyl(`${c.name}: Kl. 30`, 4, 6, c.x, c.y, c.z, POT_COLOR[30], loadG); m.userData.load = true; }
+  for (const p of v.parts) {
+    for (const b of p.boxes) loadBox(p.name + (b.sub ? ` – ${b.sub}` : ''), b.aabb, LOAD_COLOR[p.color]);
+    for (const b of p.bolts) {
+      const m = cyl(`${p.label}: Bolzen ${b.thread}, Kl. ${b.pot} (blank, Gummikappe; Abstand zum Stahl s. Prüfungen)`, b.thread.includes('M6') ? 3 : 2.5, 10, b.x, b.y, b.z - 10, POT_COLOR[b.pot] ?? 0xcccccc, loadG);
+      m.userData.load = true;
+    }
+    const sp = tag(p.label.split(' (')[0], (p.env[0] + p.env[1]) / 2, (p.env[2] + p.env[3]) / 2, p.env[5] + 6, '#ffe08a', 2);
+    sp.userData.load = true;
+  }
+  const bus = v.carrier.items.find(i => i.key === 'bus');
+  const sp = tag('Kl.-30-Schiene', (bus.aabb[0] + bus.aabb[1]) / 2, (bus.aabb[2] + bus.aabb[3]) / 2, bus.aabb[5] + 20, '#ff9a8a', 3);
+  sp.userData.load = true;
+  const by = lv => v.checks.filter(c => c.level === lv);
+  const row = c => `<div class="${c.level}">${c.level === 'OK' ? '✓' : c.level === 'FAIL' ? '✗' : '!'} ${esc(c.text)}</div>`;
+  document.getElementById('loadBody').innerHTML = `
+    <b>${esc(v.title)}</b>${v.compare ? ' <span class="HINW">(nur Vergleich)</span>' : ''}<br>${esc(v.why)}
+    <div style="margin-top:4px">Prüfungen: <span class="FAIL">${by('FAIL').length} FAIL</span> · <span class="HINW">${by('HINW').length} Hinweis</span> · <span class="OK">${by('OK').length} OK</span></div>
+    ${by('FAIL').map(row).join('')}${by('HINW').map(row).join('')}
+    <details><summary>alle ${v.checks.length} Prüfungen</summary>${v.checks.map(row).join('')}</details>
+    <details open><summary>Leitungen (Weg + 2 × 100 mm, Hypothese)</summary><table>${v.routes.map(r => `<tr><td>${esc(r.name)}</td><td>${r.mm2} mm²</td><td>ca. ${r.len}</td></tr>`).join('')}</table></details>
+    <details><summary>Nicht auf der Lastseite</summary>${loadData.elsewhere.map(e => `<div>${esc(e.name)} → ${esc(e.where)}</div>`).join('')}</details>
+    <div style="color:#888;margin-top:4px">Regeln: Abstand blankes Kl.-30/15-Metall ↔ Stahl ≥ ${loadData.rules.clr_steel} mm (Hypothese, Box = Masse), Schlüsselradius ${loadData.rules.wrench_r} mm, Sicherung ≥ ${loadData.rules.fuse_margin} mm innerhalb der Öffnung. Bolzen rot = Kl. 30, orange = Kl. 15.</div>`;
+  document.querySelectorAll('[data-var]').forEach(b => b.classList.toggle('active', b.dataset.var === loadVar));
+}
+fetch(LOAD + 'layout.json').then(r => r.json()).then(d => { loadData = d; drawLoad(); });
+document.querySelectorAll('[data-var]').forEach(b => b.onclick = () => { loadVar = b.dataset.var; drawLoad(); });
+document.getElementById('viewLoad').onclick = () => {
+  mode = 'all'; applyLids();
+  camera.position.set(-60, 430, 700); controls.target.set(-90, 105, 30); controls.update();
+};
 const SHORT = { speeduino: 'Speeduino + Mega', nucleo: 'Nucleo-F446RE', uln: 'ULN2003 (3×)', kleinrelais: 'Relaissockel 2-fach', dioden: 'Dioden-ODER', masse: 'Massepunkt' };
 const addStl = (file, name, color, opacity, label) => stl.load(INNER + file, geo => {
   geo.computeVertexNormals();
