@@ -515,7 +515,7 @@
       "kind": "small"
      }
     ],
-    "stl": "traeger-hinten.stl"
+    "stl": "traeger-A.stl"
    },
    "parts": [
     {
@@ -828,7 +828,17 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "Träger mittig unter der Öffnung (y 32.5..182.5): alle Relais von oben, frei zur Mittelwand 33, zur Außenwand 28"
+     "text": "Träger y 32.5..182.5, Öffnung 27.5..187.5: frei zur Mittelwand 33, zur Außenwand 28 (gemessene 215 am Boden: 32)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Relaisreihe innen: ganz unter der Öffnung, senkrecht ziehbar"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Relaisreihe außen: ganz unter der Öffnung, senkrecht ziehbar"
     },
     {
      "ok": false,
@@ -1118,7 +1128,1236 @@
      "len": 290.0
     }
    ],
-   "stl": "variante-A.stl"
+   "stl": "variante-A.stl",
+   "elsewhere": [
+    {
+     "key": "fk",
+     "name": "FK-Block FK1-FK5 + FZ (Teil offen, Platzhalter 60 x 40 x 35)",
+     "size": [
+      60.0,
+      40.0,
+      35.0
+     ],
+     "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): auf der Lastseite kein Platz"
+    },
+    {
+     "key": "fa",
+     "name": "FA Anlasser (Wert offen; Platzhalter in MIDI-Größe)",
+     "size": [
+      53.0,
+      28.0,
+      25.0
+     ],
+     "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): auf der Lastseite kein Platz"
+    },
+    {
+     "key": "anl",
+     "name": "Anlasser-Relais Hella 4RD im gedruckten Sockel (Platzhalter 33 x 33 x 60, Hypothese)",
+     "size": [
+      33.0,
+      33.0,
+      60.0
+     ],
+     "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): auf der Lastseite kein Platz"
+    }
+   ]
+  },
+  {
+   "key": "B",
+   "end": "hinten",
+   "title": "B: Träger an der Außenwand, Kl. 30/15 an der Mittelwand",
+   "why": "Große Tasche hinten innen (ca. 150 x 105): 6-fach, ZL180, darunter FZL direkt an der kleinen Klemme. Streifen längs der Mittelwand von hinten: FA, Anlasser-Relais, dann F30 -> F15f -> F15c gebrückt. Nichts läuft um die Schiene, alles direkt an den Ausschnitten. Preis: äußere Relaisreihe halb unter dem Flansch.",
+   "fails": 0,
+   "compare": false,
+   "carrier": {
+    "items": [
+     {
+      "key": "strip-innen-1",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 1 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       -60.0,
+       -30.5,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-2",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 2 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       -29.5,
+       0.0,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-3",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 3 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       1.0,
+       30.5,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-4",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 4 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       31.5,
+       61.0,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-5",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 5 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       62.0,
+       91.5,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-6",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 6 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       92.5,
+       122.0,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-7",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 7 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       123.0,
+       152.5,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-8",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 8 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       153.5,
+       183.0,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-9",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 9 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       184.0,
+       213.5,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-innen-10",
+      "name": "Relaisleiste innen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 10 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       214.5,
+       244.0,
+       58.0,
+       93.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-1",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 1 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       -60.0,
+       -30.5,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-2",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 2 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       -29.5,
+       0.0,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-3",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 3 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       1.0,
+       30.5,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-4",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 4 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       31.5,
+       61.0,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-5",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 5 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       62.0,
+       91.5,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-6",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 6 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       92.5,
+       122.0,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-7",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 7 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       123.0,
+       152.5,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-8",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 8 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       153.5,
+       183.0,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-9",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 9 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       184.0,
+       213.5,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "strip-außen-10",
+      "name": "Relaisleiste außen (vorhanden, 10 Sockel, 305 lang, 35 breit), Platz 10 ab Schiene: Hella 4RD, Höhe mit Relais 90 (gemessen 2026-12-23)",
+      "aabb": [
+       214.5,
+       244.0,
+       173.0,
+       208.0,
+       2.1,
+       92.1
+      ],
+      "color": "strip"
+     },
+     {
+      "key": "fusebox-1",
+      "name": "Sicherungskasten 1 (vorhanden, 10 Plätze in einer Spalte, 140 x 30 x 45; Oberkante 80 = Hypothese)",
+      "aabb": [
+       -55.0,
+       85.0,
+       118.0,
+       148.0,
+       37.099999999999994,
+       82.1
+      ],
+      "color": "fusebox"
+     },
+     {
+      "key": "fusebox-2",
+      "name": "Sicherungskasten 2 (vorhanden, 10 Plätze in einer Spalte, 140 x 30 x 45; Oberkante 80 = Hypothese)",
+      "aabb": [
+       85.0,
+       225.0,
+       118.0,
+       148.0,
+       37.099999999999994,
+       82.1
+      ],
+      "color": "fusebox"
+     },
+     {
+      "key": "bus",
+      "name": "Kl.-30-Schiene: Kunststoffbasis 180 x 50 x 40 (gemessen), Adern geklemmt, kein Bolzen",
+      "aabb": [
+       -245.0,
+       -65.0,
+       108.0,
+       158.0,
+       2.1,
+       42.1
+      ],
+      "color": "busbase"
+     },
+     {
+      "key": "bus-metal",
+      "name": "Schiene Kl. 30, Metall (Lage und Höhe auf der Basis geschätzt, Hypothese)",
+      "aabb": [
+       -235.0,
+       -75.0,
+       118.0,
+       148.0,
+       42.1,
+       54.1
+      ],
+      "color": "busmetal",
+      "live": "30"
+     }
+    ],
+    "fuses": [
+     {
+      "name": "Sicherung 1",
+      "x": -48.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 2",
+      "x": -34.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 3",
+      "x": -20.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 4",
+      "x": -6.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 5",
+      "x": 8.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 6",
+      "x": 22.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 7",
+      "x": 36.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 8",
+      "x": 50.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 9",
+      "x": 64.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 10",
+      "x": 78.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 11",
+      "x": 92.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 12",
+      "x": 106.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 13",
+      "x": 120.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 14",
+      "x": 134.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 15",
+      "x": 148.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 16",
+      "x": 162.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 17",
+      "x": 176.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 18",
+      "x": 190.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 19",
+      "x": 204.0,
+      "y": 133.0
+     },
+     {
+      "name": "Sicherung 20",
+      "x": 218.0,
+      "y": 133.0
+     }
+    ],
+    "clamps": [
+     {
+      "name": "Schiene große Klemme (Lage Hypothese)",
+      "x": -220.0,
+      "y": 133.0,
+      "z": 54.1,
+      "kind": "big"
+     },
+     {
+      "name": "Schiene kleine Klemme (Lage Hypothese)",
+      "x": -85.0,
+      "y": 133.0,
+      "z": 54.1,
+      "kind": "small"
+     }
+    ],
+    "stl": "traeger-B.stl"
+   },
+   "parts": [
+    {
+     "key": "fuse6",
+     "label": "6-fach Kl. 15",
+     "name": "6-fach Kl. 15: 6-fach-Flachsicherungskasten 85 x 63 x 36 (Produktseite), flach, Eingangsbolzen #10-32",
+     "short": "6-fach",
+     "color": "fuse6",
+     "env": [
+      -216.5,
+      -131.5,
+      43.0,
+      106.0,
+      2.1,
+      38.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        -216.5,
+        -131.5,
+        43.0,
+        106.0,
+        2.1,
+        38.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": -140.0,
+       "y": 74.5,
+       "z": 46.1,
+       "thread": "#10-32 (ca. M5)",
+       "pot": "15",
+       "lug": 6.0
+      }
+     ],
+     "fuse_field": [
+      -204.0,
+      -159.0,
+      64.5,
+      84.5
+     ]
+    },
+    {
+     "key": "zl180",
+     "label": "ZL180",
+     "name": "ZL180: ZL180 200 A (45 x 45 x 45, mit Kontakten max. 90), Kontakte nach oben in gedruckter Schale (Vorschlag Claude): Lasche mit Loch O 7 unten in einem Schlitz, Schale 2 mm Boden",
+     "short": "ZL180",
+     "color": "zl",
+     "env": [
+      -129.5,
+      -78.5,
+      54.5,
+      105.5,
+      2.1,
+      94.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        -129.5,
+        -78.5,
+        54.5,
+        105.5,
+        2.1,
+        21.1
+       ],
+       "sub": "Schale (PETG, Vorschlag)"
+      },
+      {
+       "aabb": [
+        -126.5,
+        -81.5,
+        57.5,
+        102.5,
+        21.1,
+        66.1
+       ],
+       "sub": "Gehäuse 45"
+      }
+     ],
+     "bolts": [
+      {
+       "x": -89.0,
+       "y": 80.0,
+       "z": 94.1,
+       "thread": "M6 (vermutlich)",
+       "pot": "30",
+       "lug": 8.0
+      },
+      {
+       "x": -119.0,
+       "y": 80.0,
+       "z": 94.1,
+       "thread": "M6 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "fzl",
+     "label": "FZL vor ZL180",
+     "name": "FZL vor ZL180: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "short": "MIDI",
+     "color": "midi",
+     "env": [
+      -129.5,
+      -76.5,
+      24.0,
+      52.0,
+      2.1,
+      27.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        -129.5,
+        -76.5,
+        24.0,
+        52.0,
+        2.1,
+        27.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": -119.5,
+       "y": 38.0,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "30",
+       "lug": 8.0
+      },
+      {
+       "x": -86.5,
+       "y": 38.0,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "30",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "fa",
+     "label": "FA Anlasser",
+     "name": "FA Anlasser: FA Anlasser (Wert offen; Platzhalter in MIDI-Größe)",
+     "short": "FA",
+     "color": "ph",
+     "env": [
+      -57.9,
+      -4.9,
+      27.5,
+      55.5,
+      2.1,
+      27.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        -57.9,
+        -4.9,
+        27.5,
+        55.5,
+        2.1,
+        27.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": -47.9,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "30",
+       "lug": 6.0
+      },
+      {
+       "x": -14.9,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "30",
+       "lug": 6.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "anl",
+     "label": "Anlasser-Relais",
+     "name": "Anlasser-Relais: Anlasser-Relais Hella 4RD im gedruckten Sockel (Platzhalter 33 x 33 x 60, Hypothese)",
+     "short": "Anlasser-Relais",
+     "color": "ph",
+     "env": [
+      -1.9,
+      31.1,
+      23.0,
+      56.0,
+      2.1,
+      62.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        -1.9,
+        31.1,
+        23.0,
+        56.0,
+        2.1,
+        62.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [],
+     "fuse_field": null
+    },
+    {
+     "key": "f30",
+     "label": "F30 80 A -> X2",
+     "name": "F30 80 A -> X2: MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "short": "MIDI",
+     "color": "midi",
+     "env": [
+      34.1,
+      87.1,
+      27.5,
+      55.5,
+      2.1,
+      27.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        34.1,
+        87.1,
+        27.5,
+        55.5,
+        2.1,
+        27.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": 44.1,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      },
+      {
+       "x": 77.1,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "f15f",
+     "label": "F15f EPB (4. MIDI fehlt)",
+     "name": "F15f EPB (4. MIDI fehlt): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "short": "MIDI",
+     "color": "midi",
+     "env": [
+      90.1,
+      143.1,
+      27.5,
+      55.5,
+      2.1,
+      27.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        90.1,
+        143.1,
+        27.5,
+        55.5,
+        2.1,
+        27.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": 100.1,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      },
+      {
+       "x": 133.1,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    },
+    {
+     "key": "f15c",
+     "label": "F15c Lüfter (nur Lüfter-Variante A)",
+     "name": "F15c Lüfter (nur Lüfter-Variante A): MIDI-Halter 53 x 28 x 25 (PA66), Löcher 45 diagonal",
+     "short": "MIDI",
+     "color": "midi",
+     "env": [
+      146.1,
+      199.1,
+      27.5,
+      55.5,
+      2.1,
+      27.1
+     ],
+     "boxes": [
+      {
+       "aabb": [
+        146.1,
+        199.1,
+        27.5,
+        55.5,
+        2.1,
+        27.1
+       ],
+       "sub": ""
+      }
+     ],
+     "bolts": [
+      {
+       "x": 156.1,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      },
+      {
+       "x": 189.1,
+       "y": 41.5,
+       "z": 35.1,
+       "thread": "M5 (vermutlich)",
+       "pot": "15",
+       "lug": 8.0
+      }
+     ],
+     "fuse_field": null
+    }
+   ],
+   "checks": [
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Träger 150 breit geht senkrecht durch die Öffnung 160 (je Seite 5 Luft)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Längstes starres Stück 305 (Leisten) < Öffnung längs 453: Leisten und Schiene einzeln einlegen, gesamt 490 liegt je Ende ca. 18 unter dem Stirnflansch"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Träger + Schiene 490 in Innenlänge 493.8 (Luft 3.8)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "Träger y 58.0..208.0, Öffnung 27.5..187.5: frei zur Mittelwand 59, zur Außenwand 2 (gemessene 215 am Boden: 6) - Träger liegt teils unter Flansch/Steg"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Relaisreihe innen: ganz unter der Öffnung, senkrecht ziehbar"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "Relaisreihe außen: 17 von 28 mm unter dem Flansch, 11 mm greifbar; über dem Relais 16 mm bis Flansch (Stifte ca. 9, Hypothese) -> hochziehen, dann schräg heraus. 6 Plätze an einer Nietmutter (nur 6 mm): dort Träger lösen. Am Muster prüfen."
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "Relais an den Enden von oben ziehbar (2 Plätze reichen unter den Stirnflansch, Relais-Oberkante 92, Flansch unten 108: dort Träger anheben)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Sicherungen 1-20 von oben ziehbar: äußerste 8.5 mm innerhalb der Öffnung (min. 5, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Schiene große Klemme (Lage Hypothese) von oben erreichbar: 6.5 mm innerhalb der Öffnung"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Schiene kleine Klemme (Lage Hypothese) von oben erreichbar: 141.5 mm innerhalb der Öffnung"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Schiene große Klemme (Lage Hypothese), Kabelschuh R 8 bis Stahl 19 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Schiene kleine Klemme (Lage Hypothese), Kabelschuh R 8 bis Stahl 44 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Schienen-Metall bis Stirnwand 11.9 mm (min. 10, Hypothese; Metalllage auf der Basis messen)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "6-fach Kl. 15: in 494 x 211 und unter 106 (Oberkante 36 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180: in 494 x 211 und unter 106 (Oberkante 92 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180: reicht unter Flansch/Steg, Oberkante 27 <= 98 (Nietmutter, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FA Anlasser: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Anlasser-Relais: in 494 x 211 und unter 106 (Oberkante 60 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Anlasser-Relais: reicht unter Flansch/Steg, Oberkante 62 <= 98 (Nietmutter, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F30 80 A -> X2: in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt): in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A): in 494 x 211 und unter 106 (Oberkante 25 über Boden)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): Kabelschuh R 6 bis Stahlgehäuse 38 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "6-fach Kl. 15 Bolzen 1 (#10-32 (ca. M5), Kl. 15): liegt unter einem Sitzquerbalken (x -140); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "6-fach Kl. 15: Sicherungsfeld von oben erreichbar (22.5 mm innerhalb der Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 1 (M6 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 46 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 46 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "ZL180 Bolzen 2 (M6 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x -119); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "FZL vor ZL180 Bolzen 1 (M5 (vermutlich), Kl. 30): liegt unter einem Sitzquerbalken (x -120); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FZL vor ZL180 Bolzen 2 (M5 (vermutlich), Kl. 30): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FA Anlasser Bolzen 1 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FA Anlasser Bolzen 1 (M5 (vermutlich), Kl. 30): Kabelschuh R 6 bis Stahlgehäuse 27 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FA Anlasser Bolzen 2 (M5 (vermutlich), Kl. 30): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "FA Anlasser Bolzen 2 (M5 (vermutlich), Kl. 30): Kabelschuh R 6 bis Stahlgehäuse 27 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F30 80 A -> X2 Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F30 80 A -> X2 Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F30 80 A -> X2 Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F30 80 A -> X2 Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15f EPB (4. MIDI fehlt) Bolzen 2 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x 133); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": false,
+     "level": "HINW",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 1 (M5 (vermutlich), Kl. 15): liegt unter einem Sitzquerbalken (x 156); Luft Balken <-> Box nicht gemessen"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): Schlüssel von oben (R 10 frei bis zur Öffnung)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "F15c Lüfter (nur Lüfter-Variante A) Bolzen 2 (M5 (vermutlich), Kl. 15): Kabelschuh R 8 bis Stahlgehäuse 25 mm (min. 10, Hypothese)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Ausschnitt x -150: Streifen 20 mm vor der Mittelwand frei"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Ausschnitt x +0: Streifen 20 mm vor der Mittelwand frei"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Ausschnitt x +150: Streifen 20 mm vor der Mittelwand frei"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Rückwand: 30 mm tief frei auf 161 mm Breite (y -1..108, y 158..210; min. 120 für 6 Kabelverschraubungen, Hypothese)"
+    }
+   ],
+   "routes": [
+    {
+     "name": "Schiene kleine Klemme -> FZL (ungesichert, kurz halten)",
+     "mm2": 16,
+     "way": 96,
+     "len": 300.0
+    },
+    {
+     "name": "FZL -> ZL180 30 (gesichert durch FZL)",
+     "mm2": 16,
+     "way": 72,
+     "len": 270.0
+    },
+    {
+     "name": "ZL180 87 -> 6-fach (ohne Sicherung, Festgelegt User 2026-12-21: kurz)",
+     "mm2": 2.5,
+     "way": 26,
+     "len": 230.0
+    },
+    {
+     "name": "ZL180 87 -> F30 (gesichert durch FZL)",
+     "mm2": 16,
+     "way": 202,
+     "len": 400.0
+    },
+    {
+     "name": "Brücke F30 -> F15f -> F15c",
+     "mm2": 16,
+     "way": 112,
+     "len": 310.0
+    },
+    {
+     "name": "F30 -> X2 (Rückwand)",
+     "mm2": 16,
+     "way": 336,
+     "len": 540.0
+    },
+    {
+     "name": "Schiene kleine Klemme -> FA (ungesichert, kurz halten)",
+     "mm2": null,
+     "way": 129,
+     "len": 330.0
+    },
+    {
+     "name": "FA -> Anlasser-Relais 30",
+     "mm2": 2.5,
+     "way": 32,
+     "len": 230.0
+    },
+    {
+     "name": "Anlasser-Relais 87 -> Kl. 50 (Rückwand)",
+     "mm2": 2.5,
+     "way": 276,
+     "len": 480.0
+    },
+    {
+     "name": "ZL180 Spule -> Steuerseite (Ausschnitt)",
+     "mm2": 0.5,
+     "way": 127,
+     "len": 330.0
+    },
+    {
+     "name": "6-fach -> Steuerseite F15a/F15b (Ausschnitt)",
+     "mm2": 1.0,
+     "way": 99,
+     "len": 300.0
+    },
+    {
+     "name": "Batterie (Rückwand) -> Schiene große Klemme",
+     "mm2": 25,
+     "way": 106,
+     "len": 310.0
+    }
+   ],
+   "stl": "variante-B.stl",
+   "elsewhere": [
+    {
+     "key": "fk",
+     "name": "FK-Block FK1-FK5 + FZ (Teil offen, Platzhalter 60 x 40 x 35)",
+     "size": [
+      60.0,
+      40.0,
+      35.0
+     ],
+     "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): auf der Lastseite kein Platz"
+    }
+   ]
   },
   {
    "key": "C",
@@ -1561,7 +2800,7 @@
       "kind": "small"
      }
     ],
-    "stl": "traeger-vorn.stl"
+    "stl": "traeger-C.stl"
    },
    "parts": [
     {
@@ -1874,7 +3113,17 @@
     {
      "ok": true,
      "level": "OK",
-     "text": "Träger mittig unter der Öffnung (y 32.5..182.5): alle Relais von oben, frei zur Mittelwand 33, zur Außenwand 28"
+     "text": "Träger y 32.5..182.5, Öffnung 27.5..187.5: frei zur Mittelwand 33, zur Außenwand 28 (gemessene 215 am Boden: 32)"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Relaisreihe innen: ganz unter der Öffnung, senkrecht ziehbar"
+    },
+    {
+     "ok": true,
+     "level": "OK",
+     "text": "Relaisreihe außen: ganz unter der Öffnung, senkrecht ziehbar"
     },
     {
      "ok": false,
@@ -2169,39 +3418,39 @@
      "len": 760.0
     }
    ],
-   "stl": "variante-C.stl"
-  }
- ],
- "elsewhere": [
-  {
-   "key": "fk",
-   "name": "FK-Block FK1-FK5 + FZ (Teil offen, Platzhalter 60 x 40 x 35)",
-   "size": [
-    60.0,
-    40.0,
-    35.0
-   ],
-   "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): neben der Schiene kein Platz mehr"
-  },
-  {
-   "key": "fa",
-   "name": "FA Anlasser (Wert offen; Platzhalter in MIDI-Größe)",
-   "size": [
-    53.0,
-    28.0,
-    25.0
-   ],
-   "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): neben der Schiene kein Platz mehr"
-  },
-  {
-   "key": "anl",
-   "name": "Anlasser-Relais Hella 4RD im gedruckten Sockel (Platzhalter 33 x 33 x 60, Hypothese)",
-   "size": [
-    33.0,
-    33.0,
-    60.0
-   ],
-   "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): neben der Schiene kein Platz mehr"
+   "stl": "variante-C.stl",
+   "elsewhere": [
+    {
+     "key": "fk",
+     "name": "FK-Block FK1-FK5 + FZ (Teil offen, Platzhalter 60 x 40 x 35)",
+     "size": [
+      60.0,
+      40.0,
+      35.0
+     ],
+     "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): auf der Lastseite kein Platz"
+    },
+    {
+     "key": "fa",
+     "name": "FA Anlasser (Wert offen; Platzhalter in MIDI-Größe)",
+     "size": [
+      53.0,
+      28.0,
+      25.0
+     ],
+     "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): auf der Lastseite kein Platz"
+    },
+    {
+     "key": "anl",
+     "name": "Anlasser-Relais Hella 4RD im gedruckten Sockel (Platzhalter 33 x 33 x 60, Hypothese)",
+     "size": [
+      33.0,
+      33.0,
+      60.0
+     ],
+     "where": "Steuerseite Wanne U (Vorschlag Claude 2026-12-21): auf der Lastseite kein Platz"
+    }
+   ]
   }
  ]
 }
