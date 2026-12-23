@@ -332,7 +332,7 @@ function exitEnd(car, i) {
   const from = [f.outKey, f.splice].find((k) => k === i.w.a || k === i.w.b);
   return i.w.a === from ? i.w.b : i.w.a;
 }
-const exitTitle = (l) => (/^Dioden-ODER Brems/.test(l) ? 'Brems-ODER' : /^Nachlaufpumpe/.test(l) ? 'V51 (offen)' : /^Motor-Gruppe/.test(l) ? 'Motor (offen)' : /^Spaeter/.test(l) ? 'Später (offen)' : l.replace(/\s*\(.*$/, ''));
+const exitTitle = (l) => (/^Nachlaufpumpe/.test(l) ? 'V51 (offen)' : /^Motor-Gruppe/.test(l) ? 'Motor (offen)' : /^Spaeter/.test(l) ? 'Später (offen)' : l.replace(/\s*\(.*$/, ''));
 const shortFunc = (f) => { const t = f.replace(/\s*\(.*$/, '').replace('Standlicht / Ruecklicht / Kennzeichen', 'Stand/Rück/Kennz.').replace('Ruec', 'Rüc').replace('Nebelschlussleuchte', 'Nebelschluss').replace('Nebelscheinwerfer', 'Nebel').replace('Servolenkung Einschalten', 'Servo ein').replace('Suchscheinwerfer + Pan/Tilt', 'Suchscheinw.'); return t.length > 20 ? t.slice(0, 19) + '…' : t; };
 const isRelayKey = (car, a, b) => car.sockets.some((s) => Object.values(s.pins).includes(a)) && car.sockets.some((s) => Object.values(s.pins).includes(b));
 // a pin drawn on the carrier itself (relay, fuse, splice); everything else is drawn in the control column

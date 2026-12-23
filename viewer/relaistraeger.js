@@ -38,7 +38,6 @@ export function endName(model, key) {
   if (/^Treiberplatine ULN2003 Ausgaenge/.test(c.label)) return `ULN ${p.signal.replace(/\s*\(.*$/, '')}`;
   if (/^Speeduino 2-Pin/.test(c.label)) return `Speeduino ${p.signal.split(' ').slice(0, 2).join(' ')}`;
   if (/^Kleinsicherungen/.test(c.label)) return p.signal.split(':')[0].replace(/ aus$/, '');
-  if (/^Dioden-ODER Bremslicht/.test(c.label)) return `Dioden-ODER Bremslicht ${p.signal.split(':')[0]}`;
   if (c.kind === 'splice') {
     const fz = p.wires.map((w) => model.pins.get(w.a === key ? w.b : w.a)).find((q) => isFuseBox(q.comp));
     return fz ? `Spleiß ${fz.signal.split(' ')[0]}` : 'Spleiß Spulen-Plus';

@@ -1773,28 +1773,6 @@
       ]
     },
     {
-      "id": "5OkjJ0",
-      "label": "Dioden-ODER Bremslicht (2 x 1N5819, Prinzip festgelegt 2026-10-24)",
-      "schematicPosition": {
-        "x": 4500,
-        "y": -600
-      },
-      "cavities": [
-        {
-          "id": "TyXihf",
-          "signal": "1 Anode A: Relais 11 ueber F11"
-        },
-        {
-          "id": "lKCUqH",
-          "signal": "2 Anode B: Not-Leitung X7/4"
-        },
-        {
-          "id": "XmhhUO",
-          "signal": "3 Kathode gemeinsam -> X3/6 + X3/9"
-        }
-      ]
-    },
-    {
       "id": "X2ZiB2",
       "label": "Motor-Gruppe Unterverteilung (offen)",
       "schematicPosition": {
@@ -1984,7 +1962,7 @@
         },
         {
           "id": "ASHz2l",
-          "signal": "6 Bremslicht R"
+          "signal": "6 Bremslicht System B (2 Lampen, direkt X7/4)"
         },
         {
           "id": "boxG-q",
@@ -1996,7 +1974,7 @@
         },
         {
           "id": "xhj4s0",
-          "signal": "9 Bremslicht L"
+          "signal": "9 Bremslicht System A (1 Lampe, Relais 11)"
         },
         {
           "id": "eLiqEH",
@@ -2034,7 +2012,7 @@
         },
         {
           "id": "VvoPHb",
-          "signal": "4 Bremslicht-Not-Leitung -> Dioden-ODER"
+          "signal": "4 Bremslicht direkt vom Schalter -> X3/6"
         },
         {
           "id": "TBjl-N",
@@ -4812,59 +4790,45 @@
       "stripeColor": "White"
     },
     {
-      "id": "M-kD1b",
+      "id": "BrA39x",
       "color": "Blue",
       "source": {
         "id": "29nQb6",
         "handle": "Onv8DO"
       },
       "target": {
-        "id": "5OkjJ0",
-        "handle": "TyXihf"
+        "id": "A5ZyJ-",
+        "handle": "xhj4s0"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 F11 aus -> Dioden-ODER A",
+      "identLabel": "[festgelegt] 1,0 mm2 F11 aus -> X3/9 Bremslicht (1 Lampe; System A: CAN -> Nucleo -> Relais 11, Festgelegt User 2026-12-23)",
       "stripeColor": "White"
     },
     {
-      "id": "PstZgH",
-      "color": "Violet",
+      "id": "BrA86x",
+      "color": "Blue",
+      "source": {
+        "id": "29nQb6",
+        "handle": "Onv8DO"
+      },
+      "target": {
+        "id": "X8ahk",
+        "handle": "mMuI3A"
+      },
+      "identLabel": "[festgelegt] 1,0 mm2 F11 aus -> X8/6 Anhaenger Bremslicht (ueber Relais 11, Festgelegt User 2026-12-23)",
+      "stripeColor": "White"
+    },
+    {
+      "id": "BrB36x",
+      "color": "Blue",
       "source": {
         "id": "dVG4mY",
         "handle": "VvoPHb"
       },
       "target": {
-        "id": "5OkjJ0",
-        "handle": "lKCUqH"
-      },
-      "identLabel": "[festgelegt] 0,5 mm2 X7/4 Not-Leitung -> Dioden-ODER B",
-      "stripeColor": "White"
-    },
-    {
-      "id": "4JjfUN",
-      "color": "Blue",
-      "source": {
-        "id": "5OkjJ0",
-        "handle": "XmhhUO"
-      },
-      "target": {
         "id": "A5ZyJ-",
         "handle": "ASHz2l"
       },
-      "identLabel": "[Vorschlag] 1,0 mm2 Dioden-ODER -> X3/6 Bremslicht R",
-      "stripeColor": "White"
-    },
-    {
-      "id": "Yic181",
-      "color": "Blue",
-      "source": {
-        "id": "5OkjJ0",
-        "handle": "XmhhUO"
-      },
-      "target": {
-        "id": "A5ZyJ-",
-        "handle": "xhj4s0"
-      },
-      "identLabel": "[Vorschlag] 1,0 mm2 Dioden-ODER -> X3/9 Bremslicht L",
+      "identLabel": "[festgelegt] 1,0 mm2 X7/4 Bremslicht direkt -> X3/6 Bremslicht (2 Lampen; System B: Bremslichtschalter ohne Relais/Sicherung in der Box, Festgelegt User 2026-12-23; Querschnitt Vorschlag)",
       "stripeColor": "White"
     },
     {
@@ -5291,20 +5255,6 @@
         "handle": "HOktAR"
       },
       "identLabel": "[Vorschlag] 1,0 mm2 Spleiß F3 -> X8/5 Anhaenger Ruecklicht R",
-      "stripeColor": "White"
-    },
-    {
-      "id": "pl6FYK",
-      "color": "Blue",
-      "source": {
-        "id": "5OkjJ0",
-        "handle": "XmhhUO"
-      },
-      "target": {
-        "id": "X8ahk",
-        "handle": "mMuI3A"
-      },
-      "identLabel": "[Vorschlag] 1,0 mm2 Dioden-ODER -> X8/6 Anhaenger Bremslicht (Diode 1 A, siehe E28)",
       "stripeColor": "White"
     },
     {

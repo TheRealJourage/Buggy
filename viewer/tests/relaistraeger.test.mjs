@@ -55,7 +55,8 @@ test('Stichproben gegen Relaisbox.md (Tabelle Verkabelungsplan komplett)', () =>
   assert.deepEqual(exitsOf(13), ['X1B/9']);
   assert.deepEqual(exitsOf(1).sort(), ['X1B/5', 'X3/11', 'X8/1']);
   assert.deepEqual(exitsOf(5), ['X3/8']);
-  assert.deepEqual(car.paths.get(11).further.map((e) => e.name).sort(), ['X3/6', 'X3/9', 'X8/6']);
+  assert.deepEqual(exitsOf(11).sort(), ['X3/9', 'X8/6']);
+  assert.deepEqual(car.paths.get(11).further, []);
   assert.equal(car.paths.get(12).ctrl.find((c) => c.role === '85').name, 'JST B/6 (ULN B OUT6)');
   assert.equal(car.paths.get(1).ctrl.find((c) => c.role === '85').name, 'JST A/1 (ULN A OUT1)');
   assert.equal(car.paths.get(1).ctrl.find((c) => c.role === '86').name, 'FK1');
@@ -99,8 +100,8 @@ test('layout: every carrier wire gets a polyline, every relay and fuse a box', (
 
 test('split at the fuse: at most 3 wires per fuse output, more over a splice behind it (User 2026-12-23)', () => {
   const n = Object.fromEntries(car.fuses.map((f) => [f.id, f.splitWires.length]));
-  assert.deepEqual({ F1: n.F1, F2: n.F2, F3: n.F3, F9: n.F9, F10: n.F10 }, { F1: 3, F2: 3, F3: 5, F9: 2, F10: 2 });
-  for (const f of car.fuses) if (!['F1', 'F2', 'F3', 'F9', 'F10'].includes(f.id)) assert.equal(f.splitWires.length, 1, f.id);
+  assert.deepEqual({ F1: n.F1, F2: n.F2, F3: n.F3, F9: n.F9, F10: n.F10, F11: n.F11 }, { F1: 3, F2: 3, F3: 5, F9: 2, F10: 2, F11: 2 });
+  for (const f of car.fuses) if (!['F1', 'F2', 'F3', 'F9', 'F10', 'F11'].includes(f.id)) assert.equal(f.splitWires.length, 1, f.id);
   for (const f of car.fuses) assert.ok(f.outWires.length <= 3, `${f.id}: ${f.outWires.length} Adern in einer Hülse`);
   const f3 = car.fuses.find((f) => f.id === 'F3');
   assert.equal(f3.outWires.length, 1);

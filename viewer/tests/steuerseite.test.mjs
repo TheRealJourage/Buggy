@@ -26,13 +26,13 @@ test('every Box wire touching a module of the Steuerseite appears exactly once',
   const want = model.wires.filter((w) => w.file === 'Box' && (steuer(w.a) || steuer(w.b))).map((w) => w.id).sort();
   const got = cs.wires.map((i) => i.w.id).sort();
   assert.deepEqual(got, want);
-  assert.ok(got.length >= 100, `nur ${got.length} Adern`);
+  assert.ok(got.length >= 95, `nur ${got.length} Adern`); // 100 until the brake Dioden-ODER was dropped (2026-12-23)
 });
 
 test('modules from Heck to vorn as in the plan, Speeduino first', () => {
   const ids = cs.modules.map((m) => m.id);
   assert.equal(ids[0], 'speeduino');
-  for (const id of ['nucleo', 'uln', 'klein', 'bremsoder', 'masse', 'wandler', 'fk', 'anlasser']) assert.ok(ids.includes(id), id);
+  for (const id of ['nucleo', 'uln', 'klein', 'masse', 'wandler', 'fk', 'anlasser']) assert.ok(ids.includes(id), id);
   const y = (id) => side.components.find((c) => c.id === id).rect[1];
   for (let k = 1; k < ids.length; k++) assert.ok(y(ids[k - 1]) <= y(ids[k]), `${ids[k - 1]} vor ${ids[k]}`);
 });

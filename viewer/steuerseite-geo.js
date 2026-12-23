@@ -109,7 +109,6 @@ export function outlines() {
   for (const [chip, cu] of Object.entries(ULN_CHIP)) add(partRect('uln', cu - 9.9, cu + 9.9, -3.3, 3.3), `ULN ${chip}`, 'chip', 'uln');
   add(partRect('kleinrelais', -30, 30, -20, 20), 'Kleinrelais-Platine (Vorschlag)', 'board', 'klein');
   for (const [nm, cu] of [['Hilfsrelais', -15], ['Parkmodus-Relais', 15]]) add(partRect('kleinrelais', cu - 9, cu + 9, -10, 6), nm, 'chip', 'klein');
-  add(partRect('dioden', -22, 22, -9, 9), 'Dioden-ODER Bremslicht', 'board', 'bremsoder');
   add(partRect('masse', -28, 28, -6, 6), 'Massebolzen / Masseschiene', 'board', 'masse');
   for (const [k, p] of Object.entries(U_PARTS)) add(p.rect, p.name, 'board', { wandler: 'wandler', fk: 'fk', fa: 'fk', anlasser: 'anlasser' }[k]);
   return o;
@@ -152,7 +151,6 @@ export function placePins(model, side, keys) {
     else if (/^Sicherung FZ /.test(L)) xy = partXY('kleinrelais', i === 1 ? -24 : -12, -16);
     else if (/^Diode Warnblinker/.test(L)) xy = partXY('kleinrelais', i === 1 ? 21 : 9, 12);
     else if (/^Dioden-ODER 5-V/.test(L)) xy = partXY('kleinrelais', -2 + i * 7, -16);
-    else if (/^Dioden-ODER Bremslicht/.test(L)) xy = partXY('dioden', -15 + (i - 1) * 15, 0);
     else if (/^Massebolzen/.test(L)) xy = partXY('masse', -25 + (i - 1) * 5, 0);
     else if (/^Kleiner 5-V-Wandler/.test(L)) xy = [[129, 350], [129, 360], [181, 350], [181, 360]][i - 1];
     else if (/^Kl\.-15-Sicherungskasten/.test(L)) xy = i === 1 ? KASTEN.feed : KASTEN.out(i - 1);

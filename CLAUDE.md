@@ -47,7 +47,7 @@ genannten Datei; andere Notizen und Memory verlinken, statt zu wiederholen.
   - Freigabe-Kette hält den Zustand: Lenkrad-Code nur beim Einschalten, Kl. 15 bleibt bis „Zündung aus", Kontaktverlust warnt nur.
   - Hauptsicherung Batterie → Relaisbox fehlt noch und kommt; Relaisbox mit Einzelsicherungen existiert.
   - Winde direkt an der Batterie, am Hauptschalter vorbei. Kompressor direkt ab Batterie mit eigenem Relais.
-  - Bremslicht-Not-Leitung mit Dioden-ODER in der Relaisbox.
+  - Bremslicht als zwei getrennte Systeme (2026-12-23, ersetzt Dioden-ODER): A CAN → Relais 11 → F11 → X3/9 + Anhänger X8/6, B Bremslichtschalter direkt über X7/4 → X3/6.
   - Warnblinker ohne Zündung über Schalter an der Relaisbox; mit Zündung gelbe Lenkradtaste.
   - Lüfter RIDEX 508R0028, PWM vom Relaisbox-Controller (Speeduino-Mega kann kein PWM, D47 nur Ein/Aus).
   - Ausgleichsbehälter nur am Kühlernippel. Front-Lampen LED außer Zusatz-Fernlicht. X1-Belegung wie gecrimpt 2026-10-19.

@@ -168,7 +168,6 @@ export const BOX_PARTS = {
   nucleo: { s: 'Nucleo F446RE', l: ['nucleo-heck.html', 'steuerseite.html'] },
   uln: { s: 'ULN', l: ['relaistreiber.html', 'steuerseite.html'] },
   klein: { s: 'Kleinrelais', l: ['steuerseite.html'] },
-  bremsoder: { s: 'Brems-ODER', l: ['steuerseite.html'] },
   masse: { s: 'Masse', l: ['steuerseite.html'] },
   wandler: { s: '5 V', l: ['steuerseite.html'] },
   kl15: { s: 'Kl.-15-Kasten', l: ['steuerseite.html'] },

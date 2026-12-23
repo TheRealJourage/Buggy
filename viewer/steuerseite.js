@@ -30,7 +30,6 @@ const NAMES = [
   [/^Freilaufdiode Hilfsrelais/, () => 'Freilaufdiode Hilfsrelais', 'word'],
   [/^Freilaufdiode ZL180/, () => 'Freilaufdiode ZL180', 'word'],
   [/^Dioden-ODER 5-V/, () => 'Dioden-ODER 5 V', 'head'],
-  [/^Dioden-ODER Bremslicht/, () => 'Brems-ODER', 'head'],
   [/^Diode Warnblinker/, () => 'Diode Warnblinker', 'word'],
   [/^Massebolzen/, () => 'Massebolzen', 'idx'],
   [/^Masseband/, () => 'Masseband → Batterie −', 'none'],

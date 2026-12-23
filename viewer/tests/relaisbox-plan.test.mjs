@@ -24,7 +24,7 @@ test('sidecar resolves: every mate and bridge finds its parts, no wire end witho
 });
 
 // Rule 1 errors are expected until the plugs at the divider exist (Bauabschnitt 2); then set KNOWN_RULE1 to 0.
-const KNOWN_RULE1 = 34; // 35 until 2026-12-21: Parkmodus 85 now runs through the JST OUT7 plug
+const KNOWN_RULE1 = 33; // 35 until 2026-12-21 (Parkmodus 85 via JST OUT7), 34 until 2026-12-23 (brake Dioden-ODER dropped)
 test('no check reports an error except the known missing plugs (open items are allowed)', () => {
   const errs = checks(model, side).filter((c) => c.level === 'fehler');
   assert.deepEqual(errs.filter((c) => !c.text.startsWith('Ohne Stecker')), []);
@@ -73,13 +73,15 @@ test('Blinker links traces from the Nucleo pin to both lamps (front + rear harne
   assert.ok(names.some((n) => n.startsWith('RearHarnessCon · 11')), 'rear X3/11');
 });
 
-test('brake light: relay path and emergency line meet only behind the diodes', () => {
+test('brake light: two separate systems (User 2026-12-23): X3/9 + X8/6 over relay 11/F11, X3/6 straight from X7/4', () => {
   const { netOf } = nets(model);
-  const or = box('Dioden-ODER Bremslicht');
-  assert.notEqual(netOf.get(or.pins[0].key), netOf.get(or.pins[1].key));
-  assert.equal(netOf.get(or.pins[1].key), netOf.get(box('X7 Pigtail').pins[3].key));
-  assert.equal(netOf.get(or.pins[2].key), netOf.get(box('X3 Pigtail').pins[5].key));
-  assert.equal(netOf.get(or.pins[2].key), netOf.get(box('X3 Pigtail').pins[8].key));
+  const x3 = box('X3 Pigtail').pins, x7 = box('X7 Pigtail').pins, x8 = box('X8 Pigtail').pins;
+  const f11 = side.bridges.find((b) => b.kind === 'sicherung' && b.pairs.some((q) => q[2] === 'F11'));
+  assert.ok(!model.comps.values().some((c) => c.file === 'Box' && /^Dioden-ODER Bremslicht/.test(c.label)), 'no brake diode OR any more');
+  assert.equal(netOf.get(x3[5].key), netOf.get(x7[3].key), 'X3/6 on the direct line');
+  assert.equal(netOf.get(x3[8].key), netOf.get(x8[5].key), 'X3/9 and trailer X8/6 together');
+  assert.notEqual(netOf.get(x3[5].key), netOf.get(x3[8].key), 'systems A and B do not touch');
+  assert.ok(f11);
 });
 
 test('ZL180 coil+ is fed only by the ignition auxiliary relay, not by the Parkmodus path', () => {
@@ -132,24 +134,20 @@ test('relay table: relay name, fuse text and exit pins agree (numbering 2026-11-
   assert.ok(relay(13).label.includes('Zusatz-Fernlicht') && relay(12).label.includes('Spiegel') && relay(14).label.includes('Offroad Mitte'));
 });
 
-test('X7 pins: 1 aux relay 85, 2 via FZ, 4 brake diode B, 5 motor relay 86, 6 starter relay 86', () => {
+test('X7 pins: 1 aux relay 85, 2 via FZ, 4 brake light X3/6, 5 motor relay 86, 6 starter relay 86', () => {
   const { netOf } = nets(model);
   const x7 = box('X7 Pigtail').pins.map((p) => netOf.get(p.key));
   assert.equal(x7[0], netOf.get(box('Hilfsrelais').pins[3].key));
   assert.equal(x7[1], netOf.get(box('Sicherung FZ ').pins[1].key));
-  assert.equal(x7[3], netOf.get(box('Dioden-ODER Bremslicht').pins[1].key));
+  assert.equal(x7[3], netOf.get(box('X3 Pigtail').pins[5].key));
   assert.equal(x7[4], netOf.get(relay(19).pins[2].key));
   assert.equal(x7[5], netOf.get(box('Anlasser-Relais').pins[2].key));
 });
 
-test('diodes conduct one way: brake lamp traces back to relay 11 only through the blocked diodes', () => {
-  const lamp = box('X3 Pigtail').pins[5].key;
-  const steps = trace(model, lamp, { maxNets: 40 });
-  assert.ok(steps[0].blocked.length >= 2, 'both brake diodes blocked backwards');
-  const names = steps.flatMap((s) => s.pins).map((k) => pinName(model, k));
-  assert.ok(!names.some((n) => n.startsWith('X7 Pigtail')), 'no path back to the emergency line');
-  const fwd = trace(model, box('X7 Pigtail').pins[3].key, { maxNets: 5 }).flatMap((s) => s.pins);
-  assert.ok(fwd.includes(lamp), 'emergency line reaches the brake lamp forward');
+test('brake systems stay apart in a trace: the direct lamp never reaches relay 11, the relay lamp never the switch line', () => {
+  const names = (k) => trace(model, k, { maxNets: 40 }).flatMap((s) => s.pins).map((q) => pinName(model, q));
+  assert.ok(!names(box('X3 Pigtail').pins[5].key).some((n) => /^Relais 11/.test(n)), 'X3/6 without relay 11');
+  assert.ok(!names(box('X3 Pigtail').pins[8].key).some((n) => n.startsWith('X7 Pigtail')), 'X3/9 without X7');
 });
 
 test('5-V converter: ignition plus and Parkmodus meet only behind diodes; hazard switch pulls the Parkmodus coil through a diode', () => {
@@ -175,16 +173,6 @@ test('only ground is black, only permanent plus is red (except E11 Kl.-15 16 mm2
 const clone = () => JSON.parse(JSON.stringify(files));
 const rebuilt = (f) => buildModel(f, side);
 const wireBy = (f, re) => f.Box.wires.find((w) => re.test(w.identLabel));
-
-test('mutation: emergency line wired straight to the brake lamp is caught', () => {
-  const f = clone();
-  const w = wireBy(f, /X7\/4 Not-Leitung -> Dioden-ODER B/);
-  const x3 = f.Box.connectors.find((c) => c.label.startsWith('X3 Pigtail'));
-  w.target = { id: x3.id, handle: x3.cavities[5].id };
-  const m = rebuilt(f), { netOf } = nets(m);
-  const bb = (l) => [...m.comps.values()].find((c) => c.file === 'Box' && c.label.startsWith(l));
-  assert.equal(netOf.get(bb('X7 Pigtail').pins[3].key), netOf.get(bb('X3 Pigtail').pins[5].key), 'mutation joins the nets');
-});
 
 test('mutation: a red wire on ground and a black wire on plus raise colour warnings', () => {
   const f = clone();
